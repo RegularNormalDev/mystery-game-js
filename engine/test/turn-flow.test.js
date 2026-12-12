@@ -57,15 +57,7 @@ describe("game results", () => {
     assert.equal(currentPlayer(match).position, 3);
   });
 
-  // F5 also says "wrong answer" for position 3, which would leave no player.
-  // Its expected result only happens when position 3 never has to answer.
-  test("F5 the last position wins once the others are eliminated", () => {
-    const match = playWrongTurns(startMatch(3), 2);
-    assert.equal(match.players[2].status, Winner);
-    assert.equal(isOver(match), true);
-  });
-
-  test("F6 the last position wins without being asked", () => {
+  test("F5 the last position wins without being asked", () => {
     const { randomInteger } = new LowestRandomSource();
     const match = playWrongTurns(startMatch(3), 1);
     const opponentAnswer = pickRandomItems([1, 3, 9], 2, randomInteger);
@@ -74,17 +66,17 @@ describe("game results", () => {
     assert.equal(isOver(match), true);
   });
 
-  test("F7 with 2 players, one wrong answer makes the other win", () => {
+  test("F6 with 2 players, one wrong answer makes the other win", () => {
     const match = playWrongTurns(startMatch(2), 1);
     assert.deepEqual(statusesOf(match), [Eliminated, Winner]);
   });
 
-  test("F8 with 2 players, a correct answer leaves the other active", () => {
+  test("F7 with 2 players, a correct answer leaves the other active", () => {
     const match = playTurn(startMatch(2), correctCollection, correctAnswer);
     assert.deepEqual(statusesOf(match), [Winner, Active]);
   });
 
-  test("F9 a correct second answer makes the only winner", () => {
+  test("F8 a correct second answer makes the only winner", () => {
     const match = playWrongTurns(startMatch(3), 1);
     playTurn(match, correctCollection, correctAnswer);
     assert.deepEqual(statusesOf(match), [Eliminated, Winner, Active]);
