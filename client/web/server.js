@@ -1,0 +1,79 @@
+// Browser terminal for the CLI. Each browser session runs bin/mystery.js in
+// shell mode, so Playwright MCP can drive the same client a person uses.
+import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+
+import { WebSocketServer } from "ws";
+
+const PORT = Number(process.env.PORT ?? 4173);
+const HOST = "127.0.0.1";
+const CLI_PATH = fileURLToPath(new URL("../bin/mystery.js", import.meta.url));
+
+/** @type {Record<string, [string, string]>} Path to [file, content type]. */
+const STATIC_FILES = {
+  "/": ["./index.html", "text/html; charset=utf-8"],
+  "/xterm.js": ["../node_modules/@xterm/xterm/lib/xterm.js", "text/javascript"],
+  "/xterm.css": ["../node_modules/@xterm/xterm/css/xterm.css", "text/css"],
+};
+
+/**
+ * Server events are structured JSON, as the repository's logging rule asks.
+ *
+ * @param {string} event
+ * @param {Record<string, unknown>} [fields]
+ */
+function logEvent(event, fields = {}) {
+  console.log(
+    JSON.stringify({ time: new Date().toISOString(), event, ...fields }),
+  );
+}
+
+/**
+ * @param {import("node:http").IncomingMessage} request
+ * @param {import("node:http").ServerResponse} response
+ */
+async function serveStatic(request, response) {
+  const entry = STATIC_FILES[new URL(request.url, "http://localhost").pathname];
+  if (!entry) {
+    response.writeHead(404, { "content-type": "text/plain" }).end("Not found");
+    return;
+  }
+  const body = await readFile(new URL(entry[0], import.meta.url));
+  response.writeHead(200, { "content-type": entry[1] }).end(body);
+}
+
+/**
+ * Pipes one browser session to its own CLI process.
+ *
+ * @param {import("ws").WebSocket} socket
+ */
+function startSession(socket) {
+  const cli = spawn(process.execPath, [CLI_PATH], { stdio: "pipe" });
+  logEvent("session.start", { pid: cli.pid });
+  const forward = (chunk) => socket.send(chunk.toString());
+  cli.stdout.on("data", forward);
+  cli.stderr.on("data", forward);
+  socket.on("message", (message) => cli.stdin.write(message.toString()));
+  socket.on("close", () => cli.kill());
+  cli.on("exit", (code) => {
+    logEvent("session.end", { pid: cli.pid, code });
+    socket.send("\n[session ended]\n");
+    socket.close();
+  });
+}
+
+const server = createServer((request, response) => {
+  serveStatic(request, response).catch((error) => {
+    logEvent("request.error", { url: request.url, message: error.message });
+    response.writeHead(500).end();
+  });
+});
+new WebSocketServer({ server, path: "/terminal" }).on(
+  "connection",
+  startSession,
+);
+server.listen(PORT, HOST, () =>
+  logEvent("server.ready", { url: `http://localhost:${PORT}` }),
+);

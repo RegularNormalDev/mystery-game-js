@@ -17,6 +17,14 @@ One module per prototype module, with the same name. Each file appears only when
 
 Code that several modules need lives in a small file named after its domain concept, such as `src/item-set.js`.
 
+## Public API
+
+The engine is a Node library named `mystery-game-engine`. Its only entry is `src/index.js`, set in the `exports` field of `package.json`, so clients cannot import internal files.
+
+- Clients (such as `client/`) import from `"mystery-game-engine"` only.
+- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`item-set`, `advance`, `resolveLastRemaining`) stay internal.
+- Adding or removing an export is a deliberate API change: update `test/index.test.js` in the same commit.
+
 ## From pseudocode to JavaScript
 
 - Keep the pseudocode's names, in camelCase for functions and PascalCase for records and errors.

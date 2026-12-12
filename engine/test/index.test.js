@@ -1,0 +1,39 @@
+// The package entry is the engine's public API: what a client may use.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import * as engine from "mystery-game-engine";
+
+const publicApi = [
+  // final-answer
+  "AnswerOutcome",
+  "AnswerVerdict",
+  "InvalidFinalAnswer",
+  "evaluateFinalAnswer",
+  "resolveFinalAnswer",
+  // randomness
+  "INVALID_SELECTION",
+  "pickRandomItems",
+  // turn-flow
+  "PlayerStatus",
+  "currentPlayer",
+  "isOver",
+  "playTurn",
+  "startMatch",
+  // config
+  "ScenarioStatus",
+  "buildGlobalItemSet",
+  "runScale",
+  "runScenario",
+  "validateConfig",
+];
+
+test("the package entry exports exactly the public API", () => {
+  assert.deepEqual(Object.keys(engine).sort(), [...publicApi].sort());
+});
+
+test("engine internals are not reachable through the package", async () => {
+  await assert.rejects(import("mystery-game-engine/src/item-set.js"), {
+    code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
+  });
+});
