@@ -4,10 +4,47 @@
 
 This repository implements, in JavaScript, the game specified as pseudocode in `prototype/`.
 
+## Layout
+
+| Folder | Contents | Rules |
+|---|---|---|
+| `prototype/` | The specification (git submodule) | Read-only |
+| `engine/` | The game. All source code of the first delivery lives here. | `engine/CLAUDE.md` |
+| `client/` | End-to-end testing and demonstration, after interaction 4 | `client/CLAUDE.md` |
+
 ## The prototype
 
 - `prototype/` is a git submodule of `RegularNormalDev/engine-game-vibe-pseudocoding`. Treat it as read-only: never edit files in it or move it by hand. A GitHub Action keeps it up to date.
 - The pseudocode is the source of truth. If a rule must change, it changes in the prototype repository first.
-- Implement the last interaction of the latest deliverable (currently `prototype/deliverable1/interaction4/`). Read its `intent.md` and module files before writing code.
-- Turn each module's given / when / then test cases into tests.
 - `prototype/CLAUDE.md` applies to the prototype repository only. Its rule against creating source code does not apply here.
+
+## Build order
+
+Implement deliverable 1 one interaction at a time, from 1 to 4. Start an interaction only when the user asks for it.
+
+- Before writing code, read `prototype/deliverable1/interactionN/intent.md` and its module files.
+- Follow that interaction as written, even when a later one changes the rule. For example, a wrong-size answer is `Incorrect` in interaction 1 and raises `InvalidFinalAnswer` in interaction 4.
+- Do not build ahead for later interactions (YAGNI).
+- Turn each module's given / when / then test cases into tests.
+
+## Engineering principles
+
+- **Clean Code**: meaningful names, small single-purpose functions, no duplication, clear control flow.
+- **TDD**: write the test for a behaviour before the behaviour.
+- **DDD**: use the prototype's ubiquitous language, and keep the domain separate from I/O and presentation.
+- **XP**: small steps, the simplest design that passes the tests, refactor when the design shows friction.
+
+## Git flow
+
+- `main` holds releases. `develop` integrates finished work.
+- Each interaction has its own branch from `develop`:
+
+| Interaction | Branch |
+|---|---|
+| 1 | `feature/final-answer` |
+| 2 | `feature/randomness` |
+| 3 | `feature/turn-flow` |
+| 4 | `feature/config` |
+
+- Push the branch and open a pull request into `develop`. The user merges it; never merge it yourself.
+- Before creating a feature branch, merge `origin/main` into `develop`: the `update-prototype` workflow commits to `main` daily.
