@@ -20,7 +20,7 @@ This repository implements, in JavaScript, the game specified as pseudocode in `
 
 ## Build order
 
-Implement deliverable 1 one interaction at a time, from 1 to 4. Start an interaction only when the user asks for it.
+Implement deliverable 1 one interaction at a time, from 1 to 5. Start an interaction only when the user asks for it.
 
 - Before writing code, read `prototype/deliverable1/interactionN/intent.md` and its module files.
 - Follow that interaction as written, even when a later one changes the rule. For example, a wrong-size answer is `Incorrect` in interaction 1 and raises `InvalidFinalAnswer` in interaction 4.
@@ -45,6 +45,7 @@ Implement deliverable 1 one interaction at a time, from 1 to 4. Start an interac
 | 2 | `feature/randomness` |
 | 3 | `feature/turn-flow` |
 | 4 | `feature/config` |
+| 5 (bug fixes) | `bugfix/single-winner` |
 
 - Push the branch and open a pull request into `develop`. The user merges it; never merge it yourself.
 - Before creating a feature branch, merge `origin/main` into `develop`: the `update-prototype` workflow commits to `main` daily.

@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable1/interaction4/config
+// Spec: prototype/deliverable1/interaction5/config
 // Builds and runs scenarios. It holds no game rules of its own.
 import { InvalidFinalAnswer } from "./final-answer.js";
 import { pickRandomItems } from "./randomness.js";
@@ -21,7 +21,7 @@ import { PlayerStatus, isOver, playTurn, startMatch } from "./turn-flow.js";
  * @property {"Completed" | "Invalid"} status
  * @property {string | null} reason Why the scenario is invalid.
  * @property {PlayerState | null} clientStatus
- * @property {number | null} winnerPosition
+ * @property {number | null} winnerPosition Null only when invalid.
  */
 /** @typedef {{ status: "Valid" } | { status: "Invalid", reason: string }} ConfigCheck */
 
@@ -197,6 +197,6 @@ function completedResult(match) {
     status: ScenarioStatus.Completed,
     reason: null,
     clientStatus: match.players[0].status,
-    winnerPosition: winner?.position ?? null,
+    winnerPosition: winner.position,
   };
 }

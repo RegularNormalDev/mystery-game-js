@@ -1,6 +1,6 @@
-// Cases T1-T12 and W1-W6: prototype/deliverable1/interaction4/final-answer
+// Cases T, W, I and P: prototype/deliverable1/interaction5/final-answer
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 
 import {
   AnswerOutcome,
@@ -12,24 +12,7 @@ import {
 } from "../src/final-answer.js";
 
 const { Correct, Incorrect } = AnswerVerdict;
-
-const verdictCases = [
-  ["T1 the same items are correct", [1, 3, 9], [1, 3, 9], Correct],
-  ["T2 order is ignored", [1, 3, 9], [9, 1, 3], Correct],
-  ["T5 one missing item is incorrect", [1, 3, 9], [1, 3, 8], Incorrect],
-  ["T9 a single item is correct", [1], [1], Correct],
-  ["T10 a single wrong item is incorrect", [1], [2], Incorrect],
-];
-
-const wrongSize = "size differs from the correct collection";
-const invalidCases = [
-  ["T3 fewer items are invalid", [1, 3, 9], [1, 3], wrongSize],
-  ["T4 more items are invalid", [1, 3, 9], [1, 3, 9, 5], wrongSize],
-  ["T6 an empty answer is invalid", [1, 3, 9], [], "empty answer"],
-  ["T7 a duplicate with the same size", [1, 3, 9], [1, 1, 3], "duplicate item"],
-  ["T8 a duplicate with more items", [1, 3, 9], [1, 1, 3, 9], "duplicate item"],
-  ["T11 an empty answer to one item", [1], [], "empty answer"],
-];
+const { Won, Lost, Undecided } = AnswerOutcome;
 
 function assertInvalidAnswer(judge, reason) {
   assert.throws(judge, (error) => {
@@ -40,55 +23,94 @@ function assertInvalidAnswer(judge, reason) {
   });
 }
 
-for (const [name, correctCollection, finalAnswer, verdict] of verdictCases) {
-  test(name, () => {
-    assert.equal(evaluateFinalAnswer(correctCollection, finalAnswer), verdict);
+// A broken contract must not look like a player's invalid answer.
+function assertPreconditionFails(call, message) {
+  assert.throws(call, (error) => {
+    assert.ok(!(error instanceof InvalidFinalAnswer));
+    assert.match(error.message, message);
+    return true;
   });
 }
 
-for (const [name, correctCollection, finalAnswer, reason] of invalidCases) {
-  test(name, () => {
+describe("game results", () => {
+  const verdictCases = [
+    ["T1 the same items are correct", [1, 3, 9], [1, 3, 9], Correct],
+    ["T2 order is ignored", [1, 3, 9], [9, 1, 3], Correct],
+    ["T3 one missing item is incorrect", [1, 3, 9], [1, 3, 8], Incorrect],
+    ["T4 a single item is correct", [1], [1], Correct],
+    ["T5 a single wrong item is incorrect", [1], [2], Incorrect],
+  ];
+
+  for (const [name, correctCollection, finalAnswer, verdict] of verdictCases) {
+    test(name, () => {
+      assert.equal(
+        evaluateFinalAnswer(correctCollection, finalAnswer),
+        verdict,
+      );
+    });
+  }
+
+  test("W1 a correct answer wins", () => {
+    assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 9]), Won);
+  });
+
+  test("W2 an incorrect answer loses", () => {
+    assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 8]), Lost);
+  });
+
+  test("W3 the only player remaining wins", () => {
+    assert.equal(resolveLastRemaining(1), Won);
+  });
+
+  test("W4 two players remaining are undecided", () => {
+    assert.equal(resolveLastRemaining(2), Undecided);
+  });
+});
+
+describe("invalid input", () => {
+  const wrongSize = "size differs from the correct collection";
+  const invalidCases = [
+    ["I1 fewer items", [1, 3, 9], [1, 3], wrongSize],
+    ["I2 more items", [1, 3, 9], [1, 3, 9, 5], wrongSize],
+    ["I3 an empty answer", [1, 3, 9], [], "empty answer"],
+    ["I4 a duplicate, same size", [1, 3, 9], [1, 1, 3], "duplicate item"],
+    ["I5 a duplicate, more items", [1, 3, 9], [1, 1, 3, 9], "duplicate item"],
+    ["I6 an empty answer to one item", [1], [], "empty answer"],
+  ];
+
+  for (const [name, correctCollection, finalAnswer, reason] of invalidCases) {
+    test(name, () => {
+      assertInvalidAnswer(
+        () => evaluateFinalAnswer(correctCollection, finalAnswer),
+        reason,
+      );
+    });
+  }
+
+  test("I7 an invalid answer has no outcome", () => {
     assertInvalidAnswer(
-      () => evaluateFinalAnswer(correctCollection, finalAnswer),
-      reason,
+      () => resolveFinalAnswer([1, 3, 9], []),
+      "empty answer",
     );
   });
-}
+});
 
-test("T12 an empty correct collection is an invalid setup", () => {
-  assert.throws(() => evaluateFinalAnswer([], [1]), {
-    message: /must not be empty.*got \[\]/,
+describe("precondition failures", () => {
+  test("P1 the correct collection is empty", () => {
+    assertPreconditionFails(
+      () => evaluateFinalAnswer([], [1]),
+      /must not be empty.*got \[\]/,
+    );
   });
-});
 
-test("a correct collection with duplicates is an invalid setup", () => {
-  assert.throws(() => evaluateFinalAnswer([1, 1], [1, 1]), {
-    message: /must not contain duplicates.*got \[1,1\]/,
+  test("P2 the correct collection has a duplicate", () => {
+    assertPreconditionFails(
+      () => evaluateFinalAnswer([1, 1, 3], [1, 3, 9]),
+      /must not contain duplicates.*got \[1,1,3\]/,
+    );
   });
-});
 
-const { Won, Lost, Undecided } = AnswerOutcome;
-
-test("W1 a correct answer wins", () => {
-  assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 9]), Won);
-});
-
-test("W2 an incorrect answer loses", () => {
-  assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 8]), Lost);
-});
-
-test("W3 the only player remaining wins", () => {
-  assert.equal(resolveLastRemaining(1), Won);
-});
-
-test("W4 two players remaining are undecided", () => {
-  assert.equal(resolveLastRemaining(2), Undecided);
-});
-
-test("W5 no player remaining is undecided", () => {
-  assert.equal(resolveLastRemaining(0), Undecided);
-});
-
-test("W6 an invalid answer has no outcome", () => {
-  assertInvalidAnswer(() => resolveFinalAnswer([1, 3, 9], []), "empty answer");
+  test("P3 zero players remain", () => {
+    assertPreconditionFails(() => resolveLastRemaining(0), /at least 1.*got 0/);
+  });
 });
