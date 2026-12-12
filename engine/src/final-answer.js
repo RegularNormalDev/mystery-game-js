@@ -1,6 +1,7 @@
 // Spec: prototype/deliverable1/interaction1/final-answer
+import { hasDuplicate } from "./item-set.js";
 
-/** @typedef {number} Item */
+/** @typedef {import("./item-set.js").Item} Item */
 /** @typedef {"Correct" | "Incorrect"} Verdict */
 
 /** The two results a final answer can have. */
@@ -59,12 +60,4 @@ function rejectCorrectCollection(reason, correctCollection) {
   throw new Error(
     `the correct collection ${reason}: expected one or more distinct items, got ${received}`,
   );
-}
-
-/**
- * @param {Item[]} items
- * @returns {boolean}
- */
-function hasDuplicate(items) {
-  return new Set(items).size !== items.length;
 }
