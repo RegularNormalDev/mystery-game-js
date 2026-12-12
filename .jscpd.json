@@ -1,0 +1,18 @@
+{
+  "path": [
+    "engine/src",
+    "engine/test",
+    "client/src",
+    "client/bin",
+    "client/web",
+    "client/test"
+  ],
+  "format": ["javascript"],
+  "ignore": ["**/node_modules/**"],
+  "minTokens": 50,
+  "minLines": 5,
+  "threshold": 0,
+  "reporters": ["console"],
+  "exitCode": 1,
+  "gitignore": true
+}

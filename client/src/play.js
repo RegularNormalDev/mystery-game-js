@@ -52,7 +52,7 @@ export async function playMatch(options, context) {
  * @param {CommandContext} context
  * @returns {PlayState | null} Null when the engine rejects the sizes.
  */
-function setUpMatch(options, { terminal, randomInteger, debugLog }) {
+function setUpMatch(options, context) {
   const sizes = {
     globalSize: options.global,
     subsetSize: options.subset,
@@ -60,9 +60,20 @@ function setUpMatch(options, { terminal, randomInteger, debugLog }) {
   };
   const check = validateConfig(sizes);
   if (check.status !== "Valid") {
-    terminal.print(`Cannot play: ${check.reason}`);
+    context.terminal.print(`Cannot play: ${check.reason}`);
     return null;
   }
+  return dealMatch(sizes, context);
+}
+
+/**
+ * Draws the correct collection for valid sizes and tells the player the rules.
+ *
+ * @param {{ globalSize: number, subsetSize: number, playerCount: number }} sizes
+ * @param {CommandContext} context
+ * @returns {PlayState}
+ */
+function dealMatch(sizes, { terminal, randomInteger, debugLog }) {
   const globalItemSet = buildGlobalItemSet(sizes.globalSize);
   const correctCollection = pickRandomItems(
     globalItemSet,

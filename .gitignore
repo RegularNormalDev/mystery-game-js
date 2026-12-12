@@ -5,3 +5,4 @@ coverage/
 Thumbs.db
 test-results/
 playwright-report/
+report/
