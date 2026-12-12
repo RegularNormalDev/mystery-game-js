@@ -1,8 +1,14 @@
-// Cases T1-T12: prototype/deliverable1/interaction1/final-answer
+// Cases T1-T12 and W1-W5: prototype/deliverable1/interaction3/final-answer
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { AnswerVerdict, evaluateFinalAnswer } from "../src/final-answer.js";
+import {
+  AnswerOutcome,
+  AnswerVerdict,
+  evaluateFinalAnswer,
+  resolveFinalAnswer,
+  resolveLastRemaining,
+} from "../src/final-answer.js";
 
 const { Correct, Incorrect } = AnswerVerdict;
 
@@ -36,4 +42,26 @@ test("a correct collection with duplicates is an invalid setup", () => {
   assert.throws(() => evaluateFinalAnswer([1, 1], [1, 1]), {
     message: /must not contain duplicates.*got \[1,1\]/,
   });
+});
+
+const { Won, Lost, Undecided } = AnswerOutcome;
+
+test("W1 a correct answer wins", () => {
+  assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 9]), Won);
+});
+
+test("W2 an incorrect answer loses", () => {
+  assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3]), Lost);
+});
+
+test("W3 the only player remaining wins", () => {
+  assert.equal(resolveLastRemaining(1), Won);
+});
+
+test("W4 two players remaining are undecided", () => {
+  assert.equal(resolveLastRemaining(2), Undecided);
+});
+
+test("W5 no player remaining is undecided", () => {
+  assert.equal(resolveLastRemaining(0), Undecided);
 });
