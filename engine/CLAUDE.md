@@ -1,0 +1,79 @@
+# engine/CLAUDE.md
+
+## Context
+
+The core of the mystery game, in plain JavaScript (no TypeScript, since the code base is small), on Node 22 with ES modules. The domain has no I/O, UI or logging. The root `CLAUDE.md` sets the build order and git flow.
+
+## Modules
+
+One module per prototype module, with the same name. Each file appears only when its interaction introduces it.
+
+| Module | Source | Tests | Introduced in |
+|---|---|---|---|
+| `final-answer` | `src/final-answer.js` | `test/final-answer.test.js` | Interaction 1 |
+| `randomness` | `src/randomness.js` | `test/randomness.test.js` | Interaction 2 |
+| `turn-flow` | `src/turn-flow.js` | `test/turn-flow.test.js` | Interaction 3 |
+| `config` | `src/config.js` | `test/config.test.js` | Interaction 4 |
+
+Code that several modules need lives in a small file named after its domain concept, such as `src/item-set.js`.
+
+## Public API
+
+The engine is a Node library named `mystery-game-engine`. Its only entry is `src/index.js`, set in the `exports` field of `package.json`, so clients cannot import internal files.
+
+- Clients (such as `client/`) import from `"mystery-game-engine"` only.
+- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`item-set`, `advance`, `resolveLastRemaining`) stay internal.
+- Adding or removing an export is a deliberate API change: update `test/index.test.js` in the same commit.
+
+## From pseudocode to JavaScript
+
+- Keep the pseudocode's names, in camelCase for functions and PascalCase for records and errors.
+- `InvalidFinalAnswer` is an `Error` subclass with a `reason` property.
+- An `assert` precondition throws an `Error`.
+- Randomness is injected as `randomInteger(low, high)`, with both ends inclusive.
+
+## Code style
+
+- Functions: 4-20 lines. Split if longer.
+- Files: under 500 lines. Split by responsibility.
+- One thing per function, one responsibility per module (SRP).
+- Names: specific and unique. Avoid `data`, `handler`, `Manager`. Prefer names that return <5 grep hits in the codebase.
+- Types: explicit, with JSDoc on every exported function and record. No `any`, no untyped `Object`, no untyped functions.
+- No code duplication. Extract shared logic into a function or module.
+- Early returns over nested ifs. Max 2 levels of indentation.
+- Exception messages include the offending value and the expected shape, and keep the reason text of the pseudocode.
+
+## Comments
+
+- Keep your own comments. Don't strip them on refactor: they carry intent and provenance.
+- Write WHY, not WHAT. Skip `// increment counter` above `i++`.
+- Docstrings on public functions: intent plus one usage example.
+- Reference issue numbers or commit SHAs when a line exists because of a specific bug or upstream constraint.
+
+## Tests
+
+- Tests run with a single command, from `engine/`: `npm test` (the built-in `node:test` runner).
+- Write the tests from the given / when / then table first, and start each test name with its case ID (`T1`, `W3`, `F6`).
+- Group tests by kind, as the prototype does: game results, invalid input (`I`: an expected error or `Invalid` return) and precondition failures (`P`: an `assert` fails).
+- Every new function gets a test. Bug fixes get a regression test.
+- Mock external I/O (API, DB, filesystem) with named fake classes, not inline stubs.
+- Tests are F.I.R.S.T: fast, independent, repeatable, self-validating, timely.
+
+## Dependencies
+
+- Inject dependencies through a parameter or constructor, not a global or an import. Domain modules may import each other where the pseudocode calls them.
+- Wrap third-party libraries behind a thin interface owned by this project.
+
+## Structure
+
+- Follow the plain Node package layout: `src/` and `test/`.
+- Prefer small focused modules over god files.
+
+## Formatting
+
+- Use `prettier`. Don't discuss style beyond that.
+
+## Logging
+
+- The domain does not log. Where logging is needed for debugging or observability, use structured JSON.
+- Plain text only for user-facing CLI output.

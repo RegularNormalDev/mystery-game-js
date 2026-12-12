@@ -1,0 +1,138 @@
+// The CLI as a process, from average cases to edge cases. Seeds make every
+// run repeatable.
+import { expect, test } from "@playwright/test";
+
+import { countLines, runCli } from "./run-cli.js";
+
+const scenario = (...args) => runCli(["scenario", "--seed", "7", ...args]);
+
+test.describe("scenario: game results", () => {
+  test("a correct answer wins, with exactly one winner", async () => {
+    const { stdout, code } = await scenario("--answer", "correct");
+    expect(code).toBe(0);
+    expect(stdout).toContain("Client (player 1): Winner");
+    expect(countLines(stdout, /^Winner: player \d+$/)).toBe(1);
+  });
+
+  test("a wrong answer is eliminated and an opponent wins", async () => {
+    const { stdout } = await scenario("--answer", "wrong");
+    expect(stdout).toContain("Client (player 1): Eliminated");
+    expect(stdout).toMatch(/^Winner: player [2-4]$/m);
+  });
+
+  test("the largest allowed subset still runs", async () => {
+    const { stdout } = await scenario(
+      "--global",
+      "5",
+      "--subset",
+      "4",
+      "--players",
+      "2",
+    );
+    expect(stdout).toContain("Status: Completed");
+  });
+});
+
+test.describe("scenario: invalid input", () => {
+  const invalidConfigs = [
+    [["--global", "0"], "global set must have at least 2 items"],
+    [
+      ["--global", "1", "--subset", "1"],
+      "global set must have at least 2 items",
+    ],
+    [
+      ["--global", "5", "--subset", "0"],
+      "correct collection must not be empty",
+    ],
+    [
+      ["--global", "5", "--subset", "5"],
+      "subset must be smaller than the global set",
+    ],
+    [
+      ["--global", "5", "--subset", "6"],
+      "subset must be smaller than the global set",
+    ],
+    [["--players", "1"], "at least 2 players are needed"],
+    [["--players", "0"], "at least 2 players are needed"],
+  ];
+  for (const [args, reason] of invalidConfigs) {
+    test(`config ${args.join(" ")} is invalid: ${reason}`, async () => {
+      const { stdout } = await scenario(...args);
+      expect(stdout).toContain("Status: Invalid");
+      expect(stdout).toContain(`Reason: ${reason}`);
+    });
+  }
+
+  const invalidAnswers = [
+    ["empty", "empty answer"],
+    ["duplicate", "duplicate item"],
+    ["short", "size differs from the correct collection"],
+  ];
+  for (const [answer, reason] of invalidAnswers) {
+    test(`a ${answer} answer is invalid: ${reason}`, async () => {
+      const { stdout } = await scenario("--answer", answer);
+      expect(stdout).toContain(`Reason: ${reason}`);
+    });
+  }
+});
+
+test.describe("scale", () => {
+  test("prints every combination and keeps invalid rows", async () => {
+    const { stdout } = await runCli([
+      "scale",
+      "--global",
+      "2,5",
+      "--subset",
+      "1,4",
+      "--players",
+      "1,3",
+      "--seed",
+      "7",
+    ]);
+    expect(countLines(stdout, /^\d/)).toBe(8);
+    expect(countLines(stdout, /Invalid/)).toBe(5);
+  });
+
+  test("the same seed gives the same report", async () => {
+    const args = [
+      "scale",
+      "--global",
+      "5,10",
+      "--subset",
+      "2",
+      "--players",
+      "3",
+      "--answer",
+      "wrong",
+      "--seed",
+      "11",
+    ];
+    const [first, second] = await Promise.all([runCli(args), runCli(args)]);
+    expect(first.stdout).toBe(second.stdout);
+  });
+});
+
+test.describe("play", () => {
+  test("an invalid answer is asked again, then the match ends with one winner", async () => {
+    const { stdout } = await runCli(["play", "--seed", "7"], "1 1 2\n4 5 6\n");
+    expect(stdout).toContain("Invalid answer: duplicate item. Try again.");
+    expect(stdout).toContain("Player 1 answers 4 5 6: Eliminated");
+    expect(countLines(stdout, /^Winner: player \d+$/)).toBe(1);
+  });
+
+  test("replaying a seed with its correct collection wins", async () => {
+    const first = await runCli(["play", "--seed", "21"], "1 2 3\n");
+    const correct = first.stdout.match(/^Correct collection: (.+)$/m)[1];
+    const second = await runCli(["play", "--seed", "21"], `${correct}\n`);
+    expect(second.stdout).toContain(`Player 1 answers ${correct}: Winner`);
+    expect(second.stdout).toContain("Winner: player 1");
+  });
+});
+
+test.describe("usage errors", () => {
+  test("an unknown answer exits with code 2", async () => {
+    const { stderr, code } = await scenario("--answer", "lucky");
+    expect(code).toBe(2);
+    expect(stderr).toContain('unknown answer "lucky"');
+  });
+});

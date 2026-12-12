@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mystery game terminal</title>
+    <link rel="stylesheet" href="/xterm.css" />
+    <style>
+      body {
+        margin: 0;
+        background: #101418;
+        color: #e6e6e6;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      header {
+        padding: 8px 16px;
+      }
+      #terminal {
+        height: calc(100vh - 48px);
+        padding: 0 8px;
+      }
+      /* The transcript is for screen readers and automation (Playwright MCP
+         snapshots), so it is in the accessibility tree but not on screen. */
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      Mystery game client — type <code>help</code>, then press Enter.
+    </header>
+    <main id="terminal" aria-label="Mystery game terminal"></main>
+    <pre
+      id="transcript"
+      class="visually-hidden"
+      aria-label="Terminal transcript"
+      aria-live="polite"
+    ></pre>
+    <script src="/xterm.js"></script>
+    <script>
+      {
+        // The CLI reads whole lines from a pipe, so the page edits the line
+        // locally (echo, backspace) and sends it on Enter.
+        const terminal = new Terminal({ convertEol: true, cursorBlink: true });
+        const transcript = document.getElementById("transcript");
+        const socket = new WebSocket(`ws://${location.host}/terminal`);
+        let line = "";
+
+        const show = (text) => {
+          terminal.write(text);
+          transcript.textContent += text;
+        };
+        const editLine = (character) => {
+          if (character === "\r") {
+            socket.send(`${line}\n`);
+            show("\n");
+            line = "";
+          } else if (character === "\u007f") {
+            if (line.length > 0) terminal.write("\b \b");
+            line = line.slice(0, -1);
+          } else if (character >= " ") {
+            line += character;
+            show(character);
+          }
+        };
+
+        terminal.open(document.getElementById("terminal"));
+        terminal.focus();
+        terminal.onData((text) => [...text].forEach(editLine));
+        socket.addEventListener("message", (event) => show(event.data));
+        socket.addEventListener("close", () => show("\n[disconnected]\n"));
+      }
+    </script>
+  </body>
+</html>

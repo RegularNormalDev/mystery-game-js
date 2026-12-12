@@ -1,0 +1,20 @@
+{
+  "name": "mystery-game-engine",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "format": "prettier --write package.json src test",
+    "format:check": "prettier --check package.json src test"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
+  }
+}

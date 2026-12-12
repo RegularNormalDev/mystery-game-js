@@ -2,7 +2,39 @@
 
 JavaScript implementation of the [Engine Game Prototype](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding), which describes the game as language-agnostic pseudocode.
 
-There is no code yet.
+The game lives in `engine/` and is built one prototype interaction at a time. It has the four modules of the first delivery: `final-answer`, `randomness`, `turn-flow` and `config`.
+
+## Tests
+
+Node 22 or later.
+
+```sh
+cd engine
+npm install
+npm test
+```
+
+## Client
+
+A command line client in `client/` uses the engine as a Node library (`mystery-game-engine`).
+
+```sh
+cd client
+npm install
+npm start                        # interactive shell
+node bin/mystery.js play --seed 7
+npm run web                      # the same CLI in a browser terminal, http://localhost:4173
+```
+
+Tests:
+
+```sh
+npm test                         # unit tests
+npx playwright install chromium  # once
+npm run test:e2e                 # the CLI and the browser terminal, with Playwright
+```
+
+Claude Code can also test the client through the Playwright MCP server defined in `.mcp.json`; the procedure is in `client/CLAUDE.md`.
 
 ## The `prototype/` folder
 
