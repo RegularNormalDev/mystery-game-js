@@ -1,0 +1,35 @@
+name: Update prototype
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prototype
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Move prototype to the latest main
+        run: git submodule update --init --remote prototype
+
+      - name: Commit and push if it changed
+        run: |
+          if git diff --quiet --ignore-submodules=none -- prototype; then
+            echo "prototype is already up to date"
+            exit 0
+          fi
+          sha=$(git -C prototype rev-parse --short HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update prototype to $sha" -- prototype
+          git push
