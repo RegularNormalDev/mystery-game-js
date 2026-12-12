@@ -45,7 +45,8 @@ Code that several modules need lives in a small file named after its domain conc
 ## Tests
 
 - Tests run with a single command, from `engine/`: `npm test` (the built-in `node:test` runner).
-- Write the tests from the given / when / then table first, and start each test name with its case ID (`T1`, `W3`, `F12`).
+- Write the tests from the given / when / then table first, and start each test name with its case ID (`T1`, `W3`, `F6`).
+- Group tests by kind, as the prototype does: game results, invalid input (`I`: an expected error or `Invalid` return) and precondition failures (`P`: an `assert` fails).
 - Every new function gets a test. Bug fixes get a regression test.
 - Mock external I/O (API, DB, filesystem) with named fake classes, not inline stubs.
 - Tests are F.I.R.S.T: fast, independent, repeatable, self-validating, timely.

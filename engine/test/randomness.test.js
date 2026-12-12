@@ -1,6 +1,6 @@
-// Cases T1-T10: prototype/deliverable1/interaction4/randomness
+// Cases T, I and P: prototype/deliverable1/interaction5/randomness
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 
 import { INVALID_SELECTION, pickRandomItems } from "../src/randomness.js";
 
@@ -29,70 +29,65 @@ function assertDistinctItemsFrom(selection, globalItemSet, count) {
   assert.ok(selection.every((item) => globalItemSet.includes(item)));
 }
 
-test("T1 one item comes from the set", () => {
-  assertDistinctItemsFrom(pickFromSet([1, 3, 9], 1), [1, 3, 9], 1);
-});
+describe("results", () => {
+  test("T1 the smallest count picks one item of the set", () => {
+    assertDistinctItemsFrom(pickFromSet([1, 3, 9], 1), [1, 3, 9], 1);
+  });
 
-test("T2 the whole set cannot be picked", () => {
-  assert.equal(pickFromSet([1, 3, 9], 3), INVALID_SELECTION);
-});
+  test("T2 the largest count picks all items but one", () => {
+    assertDistinctItemsFrom(pickFromSet([1, 3, 9], 2), [1, 3, 9], 2);
+  });
 
-test("T3 two items are distinct and from the set", () => {
-  assertDistinctItemsFrom(pickFromSet([1, 3, 9], 2), [1, 3, 9], 2);
-});
+  test("T3 the lowest random values keep the set order", () => {
+    const { randomInteger } = new LowestRandomSource();
+    assert.deepEqual(pickRandomItems([1, 3, 9], 2, randomInteger), [1, 3]);
+  });
 
-test("T4 a count of zero is invalid", () => {
-  assert.equal(pickFromSet([1, 3, 9], 0), INVALID_SELECTION);
-});
+  test("T4 every item is picked roughly one third of the time", () => {
+    const { randomInteger } = new SeededRandomSource();
+    const picks = new Map([
+      [1, 0],
+      [3, 0],
+      [9, 0],
+    ]);
+    for (let round = 0; round < 3000; round += 1) {
+      const [item] = pickRandomItems([1, 3, 9], 1, randomInteger);
+      picks.set(item, picks.get(item) + 1);
+    }
+    assert.ok([...picks.values()].every((times) => times >= 800));
+  });
 
-test("T5 a count above the set size is invalid", () => {
-  assert.equal(pickFromSet([1, 3, 9], 4), INVALID_SELECTION);
-});
-
-test("T6 a set of one item is an invalid setup", () => {
-  assert.throws(() => pickFromSet([1], 1), {
-    message: /at least 2 items.*got \[1\]/,
+  test("the global set is not modified", () => {
+    const globalItemSet = [1, 3, 9];
+    pickFromSet(globalItemSet, 2);
+    assert.deepEqual(globalItemSet, [1, 3, 9]);
   });
 });
 
-test("T7 the lowest random values keep the set order", () => {
-  const { randomInteger } = new LowestRandomSource();
-  assert.deepEqual(pickRandomItems([1, 3, 9], 2, randomInteger), [1, 3]);
-});
+describe("invalid input", () => {
+  const invalidCounts = [
+    ["I1 a count equal to the set size", 3],
+    ["I2 a count of zero", 0],
+    ["I3 a count above the set size", 4],
+  ];
 
-test("T8 every item is picked roughly one third of the time", () => {
-  const { randomInteger } = new SeededRandomSource();
-  const picks = new Map([
-    [1, 0],
-    [3, 0],
-    [9, 0],
-  ]);
-  for (let round = 0; round < 3000; round += 1) {
-    const [item] = pickRandomItems([1, 3, 9], 1, randomInteger);
-    picks.set(item, picks.get(item) + 1);
+  for (const [name, count] of invalidCounts) {
+    test(name, () => {
+      assert.equal(pickFromSet([1, 3, 9], count), INVALID_SELECTION);
+    });
   }
-  assert.ok([...picks.values()].every((times) => times >= 800));
 });
 
-test("T9 an empty set is an invalid setup", () => {
-  assert.throws(() => pickFromSet([], 1), {
-    message: /at least 2 items.*got \[\]/,
-  });
-});
+describe("precondition failures", () => {
+  const brokenSets = [
+    ["P1 a set of one item", [1], /at least 2 items.*got \[1\]/],
+    ["P2 an empty set", [], /at least 2 items.*got \[\]/],
+    ["P3 a duplicate", [1, 1, 3], /must not contain duplicates.*got \[1,1,3\]/],
+  ];
 
-test("T10 the largest count is one less than the set size", () => {
-  assertDistinctItemsFrom(pickFromSet([1, 3, 9], 1), [1, 3, 9], 1);
-  assertDistinctItemsFrom(pickFromSet([1, 3, 9], 2), [1, 3, 9], 2);
-});
-
-test("a set with duplicates is an invalid setup", () => {
-  assert.throws(() => pickFromSet([1, 1], 1), {
-    message: /must not contain duplicates.*got \[1,1\]/,
-  });
-});
-
-test("the global set is not modified", () => {
-  const globalItemSet = [1, 3, 9];
-  pickFromSet(globalItemSet, 2);
-  assert.deepEqual(globalItemSet, [1, 3, 9]);
+  for (const [name, globalItemSet, message] of brokenSets) {
+    test(name, () => {
+      assert.throws(() => pickFromSet(globalItemSet, 1), { message });
+    });
+  }
 });
