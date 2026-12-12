@@ -9,8 +9,9 @@ This repository implements, in JavaScript, the game specified as pseudocode in `
 | Folder | Contents | Rules |
 |---|---|---|
 | `prototype/` | The specification (git submodule) | Read-only |
-| `engine/` | The game. All source code of the first delivery lives here. | `engine/CLAUDE.md` |
-| `client/` | End-to-end testing and demonstration, after interaction 4 | `client/CLAUDE.md` |
+| `engine/` | The game, as the Node library `mystery-game-engine`. All game rules live here. | `engine/CLAUDE.md` |
+| `client/` | CLI and browser terminal to test the engine by hand and with Playwright (runner and MCP). Uses the engine only through its package API. | `client/CLAUDE.md` |
+| `.mcp.json` | The Playwright MCP server used by the client's automated tests | `client/CLAUDE.md` |
 
 ## The prototype
 
@@ -46,6 +47,7 @@ Implement deliverable 1 one interaction at a time, from 1 to 5. Start an interac
 | 3 | `feature/turn-flow` |
 | 4 | `feature/config` |
 | 5 (bug fixes) | `bugfix/single-winner` |
+| Client | `feature/client` |
 
 - Push the branch and open a pull request into `develop`. The user merges it; never merge it yourself.
 - Before creating a feature branch, merge `origin/main` into `develop`: the `update-prototype` workflow commits to `main` daily.
