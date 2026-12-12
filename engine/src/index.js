@@ -1,0 +1,24 @@
+// The engine's public API. Clients import "mystery-game-engine" and reach the
+// engine only through these names; everything else is internal.
+export {
+  AnswerOutcome,
+  AnswerVerdict,
+  InvalidFinalAnswer,
+  evaluateFinalAnswer,
+  resolveFinalAnswer,
+} from "./final-answer.js";
+export { INVALID_SELECTION, pickRandomItems } from "./randomness.js";
+export {
+  PlayerStatus,
+  currentPlayer,
+  isOver,
+  playTurn,
+  startMatch,
+} from "./turn-flow.js";
+export {
+  ScenarioStatus,
+  buildGlobalItemSet,
+  runScale,
+  runScenario,
+  validateConfig,
+} from "./config.js";
