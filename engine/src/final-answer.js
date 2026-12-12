@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable1/interaction4/final-answer
+// Spec: prototype/deliverable1/interaction5/final-answer
 import { hasDuplicate } from "./item-set.js";
 
 /** @typedef {import("./item-set.js").Item} Item */
@@ -87,15 +87,22 @@ export function resolveFinalAnswer(correctCollection, finalAnswer) {
 }
 
 /**
- * The automatic win: the last player remaining needs no answer.
+ * The automatic win: the last player remaining needs no answer. It applies
+ * only after an elimination, never after a correct answer.
  *
  * @example
  * resolveLastRemaining(1); // "Won"
  *
- * @param {number} remainingCount
+ * @param {number} remainingCount At least 1.
  * @returns {Outcome} "Won" or "Undecided".
+ * @throws {Error} With no player remaining, which a match never reaches.
  */
 export function resolveLastRemaining(remainingCount) {
+  if (remainingCount < 1) {
+    throw new Error(
+      `the remaining count must be at least 1: expected 1 or more players, got ${remainingCount}`,
+    );
+  }
   if (remainingCount === 1) {
     return AnswerOutcome.Won;
   }

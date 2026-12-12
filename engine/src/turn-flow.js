@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable1/interaction4/turn-flow
+// Spec: prototype/deliverable1/interaction5/turn-flow
 import {
   AnswerOutcome,
   resolveFinalAnswer,
@@ -82,7 +82,7 @@ export function advance(match) {
 }
 
 /**
- * A match is over when someone won or nobody is left to act.
+ * A match is over exactly when its one winner exists.
  *
  * @example
  * isOver(startMatch(3)); // false
@@ -91,15 +91,12 @@ export function advance(match) {
  * @returns {boolean}
  */
 export function isOver(match) {
-  const statuses = match.players.map((player) => player.status);
-  return (
-    statuses.includes(PlayerStatus.Winner) ||
-    !statuses.includes(PlayerStatus.Active)
-  );
+  return match.players.some((player) => player.status === PlayerStatus.Winner);
 }
 
 /**
- * Applies the current player's single final answer and passes the turn.
+ * Applies the current player's single final answer. A correct one ends the
+ * match; a wrong one eliminates the player and passes the turn.
  *
  * @example
  * playTurn(startMatch(2), [1, 9], [1, 3]); // position 2 is now "Winner"
@@ -115,10 +112,13 @@ export function playTurn(match, correctCollection, finalAnswer) {
   assertNotOver(match);
 
   const outcome = resolveFinalAnswer(correctCollection, finalAnswer);
-  currentPlayer(match).status =
-    outcome === AnswerOutcome.Won
-      ? PlayerStatus.Winner
-      : PlayerStatus.Eliminated;
+  const player = currentPlayer(match);
+  if (outcome === AnswerOutcome.Won) {
+    player.status = PlayerStatus.Winner;
+    // No automatic win for anyone else, so there is never a second winner.
+    return match;
+  }
+  player.status = PlayerStatus.Eliminated;
   crownLastRemaining(match);
   return advance(match);
 }
@@ -130,7 +130,7 @@ function assertNotOver(match) {
   }
   const received = JSON.stringify(match.players);
   throw new Error(
-    `the match is already over: expected an Active player and no Winner, got ${received}`,
+    `the match is already over: expected a match with no Winner, got ${received}`,
   );
 }
 

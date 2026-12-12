@@ -1,4 +1,4 @@
-// Cases T1-T12 and W1-W6: prototype/deliverable1/interaction4/final-answer
+// Cases T1-T12 and W1-W6: prototype/deliverable1/interaction5/final-answer
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -85,10 +85,12 @@ test("W4 two players remaining are undecided", () => {
   assert.equal(resolveLastRemaining(2), Undecided);
 });
 
-test("W5 no player remaining is undecided", () => {
-  assert.equal(resolveLastRemaining(0), Undecided);
+test("W5 an invalid answer has no outcome", () => {
+  assertInvalidAnswer(() => resolveFinalAnswer([1, 3, 9], []), "empty answer");
 });
 
-test("W6 an invalid answer has no outcome", () => {
-  assertInvalidAnswer(() => resolveFinalAnswer([1, 3, 9], []), "empty answer");
+test("W6 zero remaining players is an invalid setup", () => {
+  assert.throws(() => resolveLastRemaining(0), {
+    message: /at least 1.*got 0/,
+  });
 });

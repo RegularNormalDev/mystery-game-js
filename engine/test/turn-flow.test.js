@@ -1,4 +1,4 @@
-// Cases F1-F12: prototype/deliverable1/interaction4/turn-flow
+// Cases F1-F14: prototype/deliverable1/interaction5/turn-flow
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -45,9 +45,9 @@ test("F2 a match needs at least 2 players", () => {
   });
 });
 
-test("F3 a correct answer wins and ends the match", () => {
+test("F3 a correct answer makes the only winner and ends the match", () => {
   const match = playTurn(startMatch(3), correctCollection, correctAnswer);
-  assert.equal(match.players[0].status, Winner);
+  assert.deepEqual(statusesOf(match), [Winner, Active, Active]);
   assert.equal(isOver(match), true);
 });
 
@@ -62,7 +62,7 @@ test("F5 advance keeps the position order", () => {
   assert.equal(currentPlayer(match).position, 3);
 });
 
-// F6 also says "wrong answer" for position 3, which would eliminate it (D4, F7).
+// F6 also says "wrong answer" for position 3, which would eliminate it as the pseudocode does.
 // Its expected result only happens when position 3 never has to answer.
 test("F6 the last position wins once the others are eliminated", () => {
   const match = playWrongTurns(startMatch(3), 2);
@@ -70,12 +70,10 @@ test("F6 the last position wins once the others are eliminated", () => {
   assert.equal(isOver(match), true);
 });
 
-test("F7 a wrong answer at the last position ends the match", () => {
-  const match = startMatch(2);
-  advance(match);
-  playWrongTurns(match, 1);
-  assert.equal(match.players[1].status, Eliminated);
-  assert.equal(currentPlayer(match), undefined);
+test("F7 the last position wins without being asked", () => {
+  const match = playWrongTurns(startMatch(3), 2);
+  assert.deepEqual(statusesOf(match), [Eliminated, Eliminated, Winner]);
+  assert.equal(isOver(match), true);
 });
 
 test("F8 with 2 players, one wrong answer makes the other win", () => {
@@ -115,11 +113,18 @@ test("F12 an invalid answer changes nothing", () => {
   assert.equal(currentPlayer(match).position, 1);
 });
 
-test("the last active player answering wrong leaves no winner (D4)", () => {
-  const match = startMatch(2);
-  match.players[0].status = Eliminated;
-  advance(match);
-  playWrongTurns(match, 1);
-  assert.deepEqual(statusesOf(match), [Eliminated, Eliminated]);
-  assert.equal(isOver(match), true);
+test("F13 with 2 players, a correct answer leaves the other active", () => {
+  const match = playTurn(startMatch(2), correctCollection, correctAnswer);
+  assert.deepEqual(statusesOf(match), [Winner, Active]);
+});
+
+test("F14 a correct second answer makes the only winner", () => {
+  const match = playWrongTurns(startMatch(3), 1);
+  playTurn(match, correctCollection, correctAnswer);
+  assert.deepEqual(statusesOf(match), [Eliminated, Winner, Active]);
+});
+
+test("advancing past the last position does not wrap around", () => {
+  const match = advance(advance(advance(startMatch(2))));
+  assert.equal(currentPlayer(match), undefined);
 });

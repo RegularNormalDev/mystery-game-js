@@ -1,4 +1,4 @@
-// Cases S1-S3, E1-E11 and R1-R2: prototype/deliverable1/interaction4/config
+// Cases S1-S3, E1-E11 and R1-R2: prototype/deliverable1/interaction5/config
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -116,7 +116,7 @@ test("E8 after a wrong client answer, opponents decide the winner", () => {
   const result = scenario({ playerCount: 3, clientAnswerFor: wrongAnswer });
   assert.equal(result.status, Completed);
   assert.equal(result.clientStatus, Eliminated);
-  assert.ok([2, 3, null].includes(result.winnerPosition));
+  assert.ok([2, 3].includes(result.winnerPosition));
 });
 
 test("E9 a client answer with a duplicate is reported", () => {
