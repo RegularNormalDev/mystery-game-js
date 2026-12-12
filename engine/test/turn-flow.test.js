@@ -1,7 +1,8 @@
-// Cases F1-F11: prototype/deliverable1/interaction3/turn-flow
+// Cases F1-F12: prototype/deliverable1/interaction4/turn-flow
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { InvalidFinalAnswer } from "../src/final-answer.js";
 import { pickRandomItems } from "../src/randomness.js";
 import {
   PlayerStatus,
@@ -100,6 +101,18 @@ test("F11 no turn can be played once the match is over", () => {
   assert.throws(() => playTurn(match, correctCollection, correctAnswer), {
     message: /already over.*Winner/,
   });
+});
+
+test("F12 an invalid answer changes nothing", () => {
+  const match = startMatch(3);
+  for (const invalidAnswer of [[], [1, 1]]) {
+    assert.throws(
+      () => playTurn(match, correctCollection, invalidAnswer),
+      InvalidFinalAnswer,
+    );
+  }
+  assert.deepEqual(statusesOf(match), [Active, Active, Active]);
+  assert.equal(currentPlayer(match).position, 1);
 });
 
 test("the last active player answering wrong leaves no winner (D4)", () => {

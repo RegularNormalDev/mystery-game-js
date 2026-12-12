@@ -1,10 +1,11 @@
-// Cases T1-T12 and W1-W5: prototype/deliverable1/interaction3/final-answer
+// Cases T1-T12 and W1-W6: prototype/deliverable1/interaction4/final-answer
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
   AnswerOutcome,
   AnswerVerdict,
+  InvalidFinalAnswer,
   evaluateFinalAnswer,
   resolveFinalAnswer,
   resolveLastRemaining,
@@ -15,20 +16,42 @@ const { Correct, Incorrect } = AnswerVerdict;
 const verdictCases = [
   ["T1 the same items are correct", [1, 3, 9], [1, 3, 9], Correct],
   ["T2 order is ignored", [1, 3, 9], [9, 1, 3], Correct],
-  ["T3 fewer items are incorrect", [1, 3, 9], [1, 3], Incorrect],
-  ["T4 more items are incorrect", [1, 3, 9], [1, 3, 9, 5], Incorrect],
   ["T5 one missing item is incorrect", [1, 3, 9], [1, 3, 8], Incorrect],
-  ["T6 an empty answer is incorrect", [1, 3, 9], [], Incorrect],
-  ["T7 a duplicate with the same size", [1, 3, 9], [1, 1, 3], Incorrect],
-  ["T8 a duplicate with more items", [1, 3, 9], [1, 1, 3, 9], Incorrect],
   ["T9 a single item is correct", [1], [1], Correct],
   ["T10 a single wrong item is incorrect", [1], [2], Incorrect],
-  ["T11 an empty answer to one item", [1], [], Incorrect],
 ];
+
+const wrongSize = "size differs from the correct collection";
+const invalidCases = [
+  ["T3 fewer items are invalid", [1, 3, 9], [1, 3], wrongSize],
+  ["T4 more items are invalid", [1, 3, 9], [1, 3, 9, 5], wrongSize],
+  ["T6 an empty answer is invalid", [1, 3, 9], [], "empty answer"],
+  ["T7 a duplicate with the same size", [1, 3, 9], [1, 1, 3], "duplicate item"],
+  ["T8 a duplicate with more items", [1, 3, 9], [1, 1, 3, 9], "duplicate item"],
+  ["T11 an empty answer to one item", [1], [], "empty answer"],
+];
+
+function assertInvalidAnswer(judge, reason) {
+  assert.throws(judge, (error) => {
+    assert.ok(error instanceof InvalidFinalAnswer);
+    assert.equal(error.reason, reason);
+    assert.match(error.message, /expected .*, got \[/);
+    return true;
+  });
+}
 
 for (const [name, correctCollection, finalAnswer, verdict] of verdictCases) {
   test(name, () => {
     assert.equal(evaluateFinalAnswer(correctCollection, finalAnswer), verdict);
+  });
+}
+
+for (const [name, correctCollection, finalAnswer, reason] of invalidCases) {
+  test(name, () => {
+    assertInvalidAnswer(
+      () => evaluateFinalAnswer(correctCollection, finalAnswer),
+      reason,
+    );
   });
 }
 
@@ -51,7 +74,7 @@ test("W1 a correct answer wins", () => {
 });
 
 test("W2 an incorrect answer loses", () => {
-  assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3]), Lost);
+  assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 8]), Lost);
 });
 
 test("W3 the only player remaining wins", () => {
@@ -64,4 +87,8 @@ test("W4 two players remaining are undecided", () => {
 
 test("W5 no player remaining is undecided", () => {
   assert.equal(resolveLastRemaining(0), Undecided);
+});
+
+test("W6 an invalid answer has no outcome", () => {
+  assertInvalidAnswer(() => resolveFinalAnswer([1, 3, 9], []), "empty answer");
 });

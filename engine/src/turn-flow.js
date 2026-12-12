@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable1/interaction3/turn-flow
+// Spec: prototype/deliverable1/interaction4/turn-flow
 import {
   AnswerOutcome,
   resolveFinalAnswer,
@@ -109,6 +109,7 @@ export function isOver(match) {
  * @param {Item[]} finalAnswer
  * @returns {Match}
  * @throws {Error} When the match is already over.
+ * @throws {InvalidFinalAnswer} Before any status changes.
  */
 export function playTurn(match, correctCollection, finalAnswer) {
   assertNotOver(match);

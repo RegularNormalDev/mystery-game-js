@@ -1,4 +1,4 @@
-// Cases T1-T9: prototype/deliverable1/interaction2/randomness
+// Cases T1-T10: prototype/deliverable1/interaction4/randomness
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -33,8 +33,8 @@ test("T1 one item comes from the set", () => {
   assertDistinctItemsFrom(pickFromSet([1, 3, 9], 1), [1, 3, 9], 1);
 });
 
-test("T2 the whole set can be picked", () => {
-  assertDistinctItemsFrom(pickFromSet([1, 3, 9], 3), [1, 3, 9], 3);
+test("T2 the whole set cannot be picked", () => {
+  assert.equal(pickFromSet([1, 3, 9], 3), INVALID_SELECTION);
 });
 
 test("T3 two items are distinct and from the set", () => {
@@ -49,8 +49,10 @@ test("T5 a count above the set size is invalid", () => {
   assert.equal(pickFromSet([1, 3, 9], 4), INVALID_SELECTION);
 });
 
-test("T6 a set of one item returns that item", () => {
-  assert.deepEqual(pickFromSet([1], 1), [1]);
+test("T6 a set of one item is an invalid setup", () => {
+  assert.throws(() => pickFromSet([1], 1), {
+    message: /at least 2 items.*got \[1\]/,
+  });
 });
 
 test("T7 the lowest random values keep the set order", () => {
@@ -74,8 +76,13 @@ test("T8 every item is picked roughly one third of the time", () => {
 
 test("T9 an empty set is an invalid setup", () => {
   assert.throws(() => pickFromSet([], 1), {
-    message: /must not be empty.*got \[\]/,
+    message: /at least 2 items.*got \[\]/,
   });
+});
+
+test("T10 the largest count is one less than the set size", () => {
+  assertDistinctItemsFrom(pickFromSet([1, 3, 9], 1), [1, 3, 9], 1);
+  assertDistinctItemsFrom(pickFromSet([1, 3, 9], 2), [1, 3, 9], 2);
 });
 
 test("a set with duplicates is an invalid setup", () => {
@@ -86,6 +93,6 @@ test("a set with duplicates is an invalid setup", () => {
 
 test("the global set is not modified", () => {
   const globalItemSet = [1, 3, 9];
-  pickFromSet(globalItemSet, 3);
+  pickFromSet(globalItemSet, 2);
   assert.deepEqual(globalItemSet, [1, 3, 9]);
 });

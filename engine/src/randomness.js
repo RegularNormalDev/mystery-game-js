@@ -1,10 +1,10 @@
-// Spec: prototype/deliverable1/interaction2/randomness
+// Spec: prototype/deliverable1/interaction4/randomness
 import { hasDuplicate } from "./item-set.js";
 
 /** @typedef {import("./item-set.js").Item} Item */
 /** @typedef {(low: number, high: number) => number} RandomInteger Inclusive. */
 
-/** The answer to a request for fewer than 1 or more items than the set has. */
+/** The answer to a request for fewer than 1 item, or for the whole set or more. */
 export const INVALID_SELECTION = "Invalid";
 
 /**
@@ -14,8 +14,8 @@ export const INVALID_SELECTION = "Invalid";
  * @example
  * pickRandomItems([1, 3, 9], 2, (low) => low); // [1, 3]
  *
- * @param {Item[]} globalItemSet Never empty, no duplicates.
- * @param {number} count From 1 to the size of the set.
+ * @param {Item[]} globalItemSet At least 2 items, no duplicates.
+ * @param {number} count From 1 to one less than the size of the set.
  * @param {RandomInteger} randomInteger
  * @returns {Item[] | "Invalid"}
  * @throws {Error} When the global set breaks its precondition.
@@ -23,7 +23,7 @@ export const INVALID_SELECTION = "Invalid";
 export function pickRandomItems(globalItemSet, count, randomInteger) {
   assertGlobalItemSet(globalItemSet);
 
-  if (count < 1 || count > globalItemSet.length) {
+  if (count < 1 || count >= globalItemSet.length) {
     return INVALID_SELECTION;
   }
   return shuffleFirst([...globalItemSet], count, randomInteger);
@@ -47,8 +47,8 @@ function shuffleFirst(pool, count, randomInteger) {
 
 /** @param {Item[]} globalItemSet */
 function assertGlobalItemSet(globalItemSet) {
-  if (globalItemSet.length === 0) {
-    rejectGlobalItemSet("must not be empty", globalItemSet);
+  if (globalItemSet.length < 2) {
+    rejectGlobalItemSet("must have at least 2 items", globalItemSet);
   }
   if (hasDuplicate(globalItemSet)) {
     rejectGlobalItemSet("must not contain duplicates", globalItemSet);
@@ -63,6 +63,6 @@ function assertGlobalItemSet(globalItemSet) {
 function rejectGlobalItemSet(reason, globalItemSet) {
   const received = JSON.stringify(globalItemSet);
   throw new Error(
-    `the global set ${reason}: expected one or more distinct items, got ${received}`,
+    `the global set ${reason}: expected two or more distinct items, got ${received}`,
   );
 }
