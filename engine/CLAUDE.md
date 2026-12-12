@@ -15,6 +15,8 @@ One module per prototype module, with the same name. Each file appears only when
 | `turn-flow` | `src/turn-flow.js` | `test/turn-flow.test.js` | Interaction 3 |
 | `config` | `src/config.js` | `test/config.test.js` | Interaction 4 |
 
+Code that several modules need lives in a small file named after its domain concept, such as `src/item-set.js`.
+
 ## From pseudocode to JavaScript
 
 - Keep the pseudocode's names, in camelCase for functions and PascalCase for records and errors.
