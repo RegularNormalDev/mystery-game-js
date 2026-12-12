@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable1/interaction3/final-answer
+// Spec: prototype/deliverable1/interaction4/final-answer
 import { hasDuplicate } from "./item-set.js";
 
 /** @typedef {import("./item-set.js").Item} Item */
@@ -12,7 +12,30 @@ export const AnswerOutcome = Object.freeze({
   Undecided: "Undecided",
 });
 
-/** The two results a final answer can have. */
+/**
+ * An answer that cannot be judged. It is an error and not a game result, so it
+ * changes no state and eliminates no one.
+ */
+export class InvalidFinalAnswer extends Error {
+  /**
+   * @example
+   * new InvalidFinalAnswer("empty answer", [], 3).reason; // "empty answer"
+   *
+   * @param {string} reason
+   * @param {Item[]} finalAnswer
+   * @param {number} expectedSize
+   */
+  constructor(reason, finalAnswer, expectedSize) {
+    const received = JSON.stringify(finalAnswer);
+    super(
+      `${reason}: expected ${expectedSize} distinct items, got ${received}`,
+    );
+    this.name = "InvalidFinalAnswer";
+    this.reason = reason;
+  }
+}
+
+/** The two results a valid final answer can have. */
 export const AnswerVerdict = Object.freeze({
   Correct: "Correct",
   Incorrect: "Incorrect",
@@ -29,18 +52,14 @@ export const AnswerVerdict = Object.freeze({
  * @param {Item[]} finalAnswer
  * @returns {Verdict}
  * @throws {Error} When the correct collection breaks its precondition.
+ * @throws {InvalidFinalAnswer} When the answer is empty, repeats an item or has
+ *   another size.
  */
 export function evaluateFinalAnswer(correctCollection, finalAnswer) {
   assertCorrectCollection(correctCollection);
 
-  // Strict size, so extra items never give a player an advantage (D1).
-  if (finalAnswer.length !== correctCollection.length) {
-    return AnswerVerdict.Incorrect;
-  }
-  // Implied by the two other checks, but stated to keep rule D2 readable.
-  if (hasDuplicate(finalAnswer)) {
-    return AnswerVerdict.Incorrect;
-  }
+  assertValidAnswer(finalAnswer, correctCollection.length);
+
   const answered = new Set(finalAnswer);
   if (!correctCollection.every((item) => answered.has(item))) {
     return AnswerVerdict.Incorrect;
@@ -57,6 +76,7 @@ export function evaluateFinalAnswer(correctCollection, finalAnswer) {
  * @param {Item[]} correctCollection
  * @param {Item[]} finalAnswer
  * @returns {Outcome} "Won" or "Lost".
+ * @throws {InvalidFinalAnswer} When the answer cannot be judged.
  */
 export function resolveFinalAnswer(correctCollection, finalAnswer) {
   const verdict = evaluateFinalAnswer(correctCollection, finalAnswer);
@@ -80,6 +100,24 @@ export function resolveLastRemaining(remainingCount) {
     return AnswerOutcome.Won;
   }
   return AnswerOutcome.Undecided;
+}
+
+/**
+ * @param {Item[]} finalAnswer
+ * @param {number} expectedSize
+ */
+function assertValidAnswer(finalAnswer, expectedSize) {
+  if (finalAnswer.length === 0) {
+    throw new InvalidFinalAnswer("empty answer", finalAnswer, expectedSize);
+  }
+  if (hasDuplicate(finalAnswer)) {
+    throw new InvalidFinalAnswer("duplicate item", finalAnswer, expectedSize);
+  }
+  // Strict size, so extra items never give a player an advantage (D1).
+  if (finalAnswer.length !== expectedSize) {
+    const reason = "size differs from the correct collection";
+    throw new InvalidFinalAnswer(reason, finalAnswer, expectedSize);
+  }
 }
 
 /** @param {Item[]} correctCollection */

@@ -2,7 +2,7 @@
 
 JavaScript implementation of the [Engine Game Prototype](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding), which describes the game as language-agnostic pseudocode.
 
-The game lives in `engine/` and is built one prototype interaction at a time. So far it has interactions 1 to 3: judging a final answer, picking random items and playing turns.
+The game lives in `engine/` and is built one prototype interaction at a time. It has the four modules of the first delivery: `final-answer`, `randomness`, `turn-flow` and `config`.
 
 ## Tests
 
