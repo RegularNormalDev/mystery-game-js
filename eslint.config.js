@@ -17,6 +17,7 @@ export default [
       "client/test-results/",
       "client/playwright-report/",
       "report/",
+      "**/results/",
     ],
   },
   js.configs.recommended,

@@ -29,6 +29,8 @@ describe("parseCommandLine", () => {
       answer: "correct",
       seed: undefined,
       debug: false,
+      correct: undefined,
+      finalAnswer: undefined,
     });
   });
 
@@ -71,5 +73,30 @@ describe("splitLine", () => {
       "--seed",
       "3",
     ]);
+  });
+});
+
+describe("parseCommandLine for judge", () => {
+  test("reads the correct collection and the final answer as item lists", () => {
+    const { options } = parseCommandLine([
+      "judge",
+      "--correct",
+      "1,3,9",
+      "--final-answer",
+      "9,1,3",
+    ]);
+    assert.deepEqual(options.correct, [1, 3, 9]);
+    assert.deepEqual(options.finalAnswer, [9, 1, 3]);
+  });
+
+  test("[] is the empty list, so the engine can reject it", () => {
+    const { options } = parseCommandLine(["judge", "--final-answer", "[]"]);
+    assert.deepEqual(options.finalAnswer, []);
+  });
+
+  test("an item that is not a whole number is a usage error", () => {
+    assert.throws(() => parseCommandLine(["judge", "--correct", "1,x"]), {
+      message: 'expected a whole number for --correct, got "x"',
+    });
   });
 });

@@ -1,20 +1,9 @@
 // The same CLI through the browser terminal, the page Playwright MCP drives.
 import { expect, test } from "@playwright/test";
 
-/**
- * @param {import("@playwright/test").Page} page
- * @param {string} line
- */
-async function typeLine(page, line) {
-  await page.keyboard.type(line);
-  await page.keyboard.press("Enter");
-}
+import { openTerminal, typeLine } from "./terminal-page.js";
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#transcript")).toContainText("mystery> ");
-  await page.locator("#terminal").click();
-});
+test.beforeEach(async ({ page }) => openTerminal(page));
 
 test("help lists the commands", async ({ page }) => {
   await typeLine(page, "help");

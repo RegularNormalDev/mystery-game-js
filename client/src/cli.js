@@ -25,8 +25,7 @@ const USAGE_ERROR_CODE = 2;
  */
 export async function runOnce(words, terminal, writeError) {
   try {
-    await runWords(words, terminal, writeError);
-    return 0;
+    return (await runWords(words, terminal, writeError)) ?? 0;
   } catch (error) {
     writeError(`Error: ${error.message}\n`);
     return USAGE_ERROR_CODE;
@@ -75,11 +74,12 @@ async function runShellLine(line, terminal, writeDebugLine) {
  * @param {string[]} words
  * @param {Terminal} terminal
  * @param {WriteLine} writeDebugLine
+ * @returns {Promise<number | void>}
  */
 async function runWords(words, terminal, writeDebugLine) {
   const commandLine = parseCommandLine(words);
   const { seed, debug } = commandLine.options;
-  await runCommand(commandLine, {
+  return runCommand(commandLine, {
     terminal,
     randomInteger: createRandomSource(seed),
     debugLog: createDebugLog(debug, writeDebugLine),
