@@ -1,0 +1,5 @@
+# Blocks the commit unless the staged code is formatted and lint-clean, the
+# code base has no duplicated code, and every unit test passes.
+npx lint-staged
+npm run duplicates
+npm test

@@ -8,12 +8,12 @@ The core of the mystery game, in plain JavaScript (no TypeScript, since the code
 
 One module per prototype module, with the same name. Each file appears only when its interaction introduces it.
 
-| Module | Source | Tests | Introduced in |
-|---|---|---|---|
+| Module         | Source                | Tests                       | Introduced in |
+| -------------- | --------------------- | --------------------------- | ------------- |
 | `final-answer` | `src/final-answer.js` | `test/final-answer.test.js` | Interaction 1 |
-| `randomness` | `src/randomness.js` | `test/randomness.test.js` | Interaction 2 |
-| `turn-flow` | `src/turn-flow.js` | `test/turn-flow.test.js` | Interaction 3 |
-| `config` | `src/config.js` | `test/config.test.js` | Interaction 4 |
+| `randomness`   | `src/randomness.js`   | `test/randomness.test.js`   | Interaction 2 |
+| `turn-flow`    | `src/turn-flow.js`    | `test/turn-flow.test.js`    | Interaction 3 |
+| `config`       | `src/config.js`       | `test/config.test.js`       | Interaction 4 |
 
 Code that several modules need lives in a small file named after its domain concept, such as `src/item-set.js`.
 
@@ -72,6 +72,7 @@ The engine is a Node library named `mystery-game-engine`. Its only entry is `src
 ## Formatting
 
 - Use `prettier`. Don't discuss style beyond that.
+- The size, nesting and duplication rules above are enforced by ESLint and jscpd from the repository root, on every commit. See "Quality checks" in the root `CLAUDE.md`.
 
 ## Logging
 

@@ -6,6 +6,7 @@ import {
 } from "./final-answer.js";
 
 /** @typedef {import("./item-set.js").Item} Item */
+/** @typedef {import("./final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
 /** @typedef {"Active" | "Eliminated" | "Winner"} Status */
 /** @typedef {{ position: number, status: Status }} Player */
 /**

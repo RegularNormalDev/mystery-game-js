@@ -9,8 +9,8 @@ import { createInterface } from "node:readline";
  * const terminal = createLineTerminal(process.stdin, process.stdout);
  * const name = await terminal.ask("Name: ");
  *
- * @param {NodeJS.ReadableStream} input
- * @param {NodeJS.WritableStream} output
+ * @param {import("node:stream").Readable} input
+ * @param {import("node:stream").Writable} output
  * @returns {Terminal & { close: () => void }}
  */
 export function createLineTerminal(input, output) {

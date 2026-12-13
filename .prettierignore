@@ -1,0 +1,6 @@
+prototype/
+**/node_modules/
+**/package-lock.json
+client/test-results/
+client/playwright-report/
+report/
