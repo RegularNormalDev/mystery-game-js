@@ -40,17 +40,19 @@ Implement deliverable 1 one interaction at a time, from 1 to 5. Start an interac
 
 Run `npm install` once at the repository root: it installs the tools and the git hooks (Husky).
 
-| When         | What runs                                                | Fails on                          |
-| ------------ | -------------------------------------------------------- | --------------------------------- |
-| `git commit` | `lint-staged`: prettier, then ESLint on the staged files | Any ESLint error or warning       |
-| `git commit` | `npm run duplicates` (jscpd) on the whole code base      | Any clone of 50 tokens or 5 lines |
-| `git commit` | `npm test`: engine and client unit tests                 | Any failing test                  |
-| `git push`   | `npm run test:e2e`: Playwright, CLI and browser terminal | Any failing test                  |
+| When         | What runs                                                                                | Fails on                                            |
+| ------------ | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `git commit` | `lint-staged`: prettier, then ESLint on the staged files                                 | Any ESLint error or warning                         |
+| `git commit` | `npm run duplicates` (jscpd) on the whole code base                                      | Any clone of 50 tokens or 5 lines                   |
+| `git commit` | `npm test`: engine and client unit tests                                                 | Any failing test                                    |
+| `git push`   | `npm run test:e2e`: Playwright, CLI and browser terminal                                 | Any failing test                                    |
+| Pull request | GitHub Actions `CI`: the same checks, unit tests with coverage, and the end-to-end tests | Any failure; the result is posted as one PR comment |
 
 - `npm run check` runs the commit checks on the whole repository: formatting, lint, duplication, unit tests.
 - ESLint enforces the code style limits of `engine/CLAUDE.md` (functions up to 20 lines, files under 500 lines, depth 2, complexity 6, cognitive complexity 10), sonarjs code smells, and JSDoc on exported functions.
 - Fix a finding instead of silencing it. A real false positive gets a one-line `eslint-disable-next-line` with the reason.
 - Never bypass the hooks with `--no-verify`. If a hook cannot run, say why and ask the user.
+- CI (`.github/workflows/ci.yml`) is the gate; the hooks are the early warning. The `Report` job keeps one comment per pull request up to date (`scripts/ci-report.js`), and the Playwright HTML report with the final-answer screenshots is a run artifact.
 - Tool versions are pinned. Upgrade them on purpose, in their own commit.
 
 ## Git flow
@@ -67,6 +69,7 @@ Run `npm install` once at the repository root: it installs the tools and the git
 | 5 (bug fixes) | `bugfix/single-winner`  |
 | Client        | `feature/client`        |
 | Quality tools | `feature/quality-gates` |
+| CI            | `feature/ci-report`     |
 
 - Push the branch and open a pull request into `develop`. The user merges it; never merge it yourself.
 - Before creating a feature branch, merge `origin/main` into `develop`: the `update-prototype` workflow commits to `main` daily.
