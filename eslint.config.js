@@ -28,7 +28,10 @@ export default [
       "no-var": "error",
       "prefer-const": "error",
       "no-console": "error",
-      "max-lines": ["error", { max: 500, skipBlankLines: true, skipComments: true }],
+      "max-lines": [
+        "error",
+        { max: 500, skipBlankLines: true, skipComments: true },
+      ],
     },
   },
   {

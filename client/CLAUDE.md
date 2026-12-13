@@ -13,13 +13,13 @@ A command line client of the engine, to test it by hand and automatically. The p
 
 ## Layout
 
-| Path | Contents |
-|---|---|
-| `bin/mystery.js` | CLI entry: one command, or the interactive shell when no command is given |
-| `src/` | `arguments`, `commands`, `play`, `answers`, `output`, `random-source`, `debug-log`, `line-terminal`, `cli` |
-| `web/` | Browser terminal: `server.js` runs the CLI shell per WebSocket session, `index.html` shows it with xterm.js |
-| `test/unit/` | `node:test` unit tests for `src/` |
-| `test/e2e/` | Playwright runner: `cli.spec.js` (the CLI as a process) and `web-terminal.spec.js` (the browser terminal) |
+| Path             | Contents                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `bin/mystery.js` | CLI entry: one command, or the interactive shell when no command is given                                   |
+| `src/`           | `arguments`, `commands`, `play`, `answers`, `output`, `random-source`, `debug-log`, `line-terminal`, `cli`  |
+| `web/`           | Browser terminal: `server.js` runs the CLI shell per WebSocket session, `index.html` shows it with xterm.js |
+| `test/unit/`     | `node:test` unit tests for `src/`                                                                           |
+| `test/e2e/`      | Playwright runner: `cli.spec.js` (the CLI as a process) and `web-terminal.spec.js` (the browser terminal)   |
 
 The engine is linked with `"mystery-game-engine": "file:../engine"`.
 
@@ -42,11 +42,11 @@ npm run web                     # browser terminal on http://localhost:4173
 
 ## Tests
 
-| Layer | Command | What it covers |
-|---|---|---|
-| Unit | `npm test` | Every function in `src/` |
-| End to end | `npm run test:e2e` | The CLI as a process, and the same CLI through the browser terminal |
-| Playwright MCP | See below | Claude drives the browser terminal and checks the results |
+| Layer          | Command            | What it covers                                                      |
+| -------------- | ------------------ | ------------------------------------------------------------------- |
+| Unit           | `npm test`         | Every function in `src/`                                            |
+| End to end     | `npm run test:e2e` | The CLI as a process, and the same CLI through the browser terminal |
+| Playwright MCP | See below          | Claude drives the browser terminal and checks the results           |
 
 Before the first end-to-end run: `npx playwright install chromium`.
 
@@ -57,7 +57,11 @@ Before the first end-to-end run: `npx playwright install chromium`.
 The `playwright` MCP server is defined in the repository root `.mcp.json` (Claude Code loads project MCP servers from the folder it starts in, so start it at the repository root):
 
 ```json
-{ "mcpServers": { "playwright": { "command": "npx", "args": ["@playwright/mcp@0.0.87"] } } }
+{
+  "mcpServers": {
+    "playwright": { "command": "npx", "args": ["@playwright/mcp@0.0.87"] }
+  }
+}
 ```
 
 Keep the version pinned. Upgrade it on purpose, in its own commit.
@@ -73,18 +77,18 @@ Keep the version pinned. Upgrade it on purpose, in its own commit.
 
 ### Flows
 
-| # | Type | Expect |
-|---|---|---|
-| M1 | `help` | The list of commands (`play`, `scenario`, `scale`) |
-| M2 | `scenario --answer correct --seed 7` | `Client (player 1): Winner` and one `Winner:` line |
-| M3 | `scenario --answer wrong --seed 7` | `Client (player 1): Eliminated` and one `Winner: player N` with N from 2 to 4 |
-| M4 | `scenario --global 5 --subset 5` | `Reason: subset must be smaller than the global set` |
-| M5 | `scenario --global 1 --subset 1` | `Reason: global set must have at least 2 items` |
-| M6 | `scenario --players 1` | `Reason: at least 2 players are needed` |
-| M7 | `scenario --answer duplicate --seed 7` | `Reason: duplicate item` |
-| M8 | `scenario --answer empty --seed 7` | `Reason: empty answer` |
-| M9 | `scenario --answer short --seed 7` | `Reason: size differs from the correct collection` |
-| M10 | `scale --global 2,5 --subset 1,4 --players 1,3 --seed 7` | 8 rows; the invalid ones keep their reason |
-| M11 | `play --seed 7`, then `1 1 2`, then `4 5 6` | `Invalid answer: duplicate item. Try again.`, then exactly one `Winner:` line |
-| M12 | `play --seed 21`, any 3 numbers; read `Correct collection`; run `play --seed 21` again with it | `Player 1 answers …: Winner` and `Winner: player 1` |
-| M13 | `jump` | `Error: unknown command "jump": type help for the commands`, and the prompt returns |
+| #   | Type                                                                                           | Expect                                                                              |
+| --- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| M1  | `help`                                                                                         | The list of commands (`play`, `scenario`, `scale`)                                  |
+| M2  | `scenario --answer correct --seed 7`                                                           | `Client (player 1): Winner` and one `Winner:` line                                  |
+| M3  | `scenario --answer wrong --seed 7`                                                             | `Client (player 1): Eliminated` and one `Winner: player N` with N from 2 to 4       |
+| M4  | `scenario --global 5 --subset 5`                                                               | `Reason: subset must be smaller than the global set`                                |
+| M5  | `scenario --global 1 --subset 1`                                                               | `Reason: global set must have at least 2 items`                                     |
+| M6  | `scenario --players 1`                                                                         | `Reason: at least 2 players are needed`                                             |
+| M7  | `scenario --answer duplicate --seed 7`                                                         | `Reason: duplicate item`                                                            |
+| M8  | `scenario --answer empty --seed 7`                                                             | `Reason: empty answer`                                                              |
+| M9  | `scenario --answer short --seed 7`                                                             | `Reason: size differs from the correct collection`                                  |
+| M10 | `scale --global 2,5 --subset 1,4 --players 1,3 --seed 7`                                       | 8 rows; the invalid ones keep their reason                                          |
+| M11 | `play --seed 7`, then `1 1 2`, then `4 5 6`                                                    | `Invalid answer: duplicate item. Try again.`, then exactly one `Winner:` line       |
+| M12 | `play --seed 21`, any 3 numbers; read `Correct collection`; run `play --seed 21` again with it | `Player 1 answers …: Winner` and `Winner: player 1`                                 |
+| M13 | `jump`                                                                                         | `Error: unknown command "jump": type help for the commands`, and the prompt returns |

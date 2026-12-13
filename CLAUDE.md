@@ -6,12 +6,13 @@ This repository implements, in JavaScript, the game specified as pseudocode in `
 
 ## Layout
 
-| Folder | Contents | Rules |
-|---|---|---|
-| `prototype/` | The specification (git submodule) | Read-only |
-| `engine/` | The game, as the Node library `mystery-game-engine`. All game rules live here. | `engine/CLAUDE.md` |
-| `client/` | CLI and browser terminal to test the engine by hand and with Playwright (runner and MCP). Uses the engine only through its package API. | `client/CLAUDE.md` |
-| `.mcp.json` | The Playwright MCP server used by the client's automated tests | `client/CLAUDE.md` |
+| Folder                                                                          | Contents                                                                                                                                | Rules                       |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `prototype/`                                                                    | The specification (git submodule)                                                                                                       | Read-only                   |
+| `engine/`                                                                       | The game, as the Node library `mystery-game-engine`. All game rules live here.                                                          | `engine/CLAUDE.md`          |
+| `client/`                                                                       | CLI and browser terminal to test the engine by hand and with Playwright (runner and MCP). Uses the engine only through its package API. | `client/CLAUDE.md`          |
+| `.mcp.json`                                                                     | The Playwright MCP server used by the client's automated tests                                                                          | `client/CLAUDE.md`          |
+| `package.json`, `eslint.config.js`, `.jscpd.json`, `.prettierignore`, `.husky/` | Repository tooling only: lint, duplication, formatting and git hooks for `engine/` and `client/`                                        | This file, "Quality checks" |
 
 ## The prototype
 
@@ -35,19 +36,37 @@ Implement deliverable 1 one interaction at a time, from 1 to 5. Start an interac
 - **DDD**: use the prototype's ubiquitous language, and keep the domain separate from I/O and presentation.
 - **XP**: small steps, the simplest design that passes the tests, refactor when the design shows friction.
 
+## Quality checks
+
+Run `npm install` once at the repository root: it installs the tools and the git hooks (Husky).
+
+| When         | What runs                                                | Fails on                          |
+| ------------ | -------------------------------------------------------- | --------------------------------- |
+| `git commit` | `lint-staged`: prettier, then ESLint on the staged files | Any ESLint error or warning       |
+| `git commit` | `npm run duplicates` (jscpd) on the whole code base      | Any clone of 50 tokens or 5 lines |
+| `git commit` | `npm test`: engine and client unit tests                 | Any failing test                  |
+| `git push`   | `npm run test:e2e`: Playwright, CLI and browser terminal | Any failing test                  |
+
+- `npm run check` runs the commit checks on the whole repository: formatting, lint, duplication, unit tests.
+- ESLint enforces the code style limits of `engine/CLAUDE.md` (functions up to 20 lines, files under 500 lines, depth 2, complexity 6, cognitive complexity 10), sonarjs code smells, and JSDoc on exported functions.
+- Fix a finding instead of silencing it. A real false positive gets a one-line `eslint-disable-next-line` with the reason.
+- Never bypass the hooks with `--no-verify`. If a hook cannot run, say why and ask the user.
+- Tool versions are pinned. Upgrade them on purpose, in their own commit.
+
 ## Git flow
 
 - `main` holds releases. `develop` integrates finished work.
 - Each interaction has its own branch from `develop`:
 
-| Interaction | Branch |
-|---|---|
-| 1 | `feature/final-answer` |
-| 2 | `feature/randomness` |
-| 3 | `feature/turn-flow` |
-| 4 | `feature/config` |
-| 5 (bug fixes) | `bugfix/single-winner` |
-| Client | `feature/client` |
+| Interaction   | Branch                  |
+| ------------- | ----------------------- |
+| 1             | `feature/final-answer`  |
+| 2             | `feature/randomness`    |
+| 3             | `feature/turn-flow`     |
+| 4             | `feature/config`        |
+| 5 (bug fixes) | `bugfix/single-winner`  |
+| Client        | `feature/client`        |
+| Quality tools | `feature/quality-gates` |
 
 - Push the branch and open a pull request into `develop`. The user merges it; never merge it yourself.
 - Before creating a feature branch, merge `origin/main` into `develop`: the `update-prototype` workflow commits to `main` daily.

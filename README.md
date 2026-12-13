@@ -9,10 +9,15 @@ The game lives in `engine/` and is built one prototype interaction at a time. It
 Node 22 or later.
 
 ```sh
+npm install          # at the root: lint, duplication and formatting tools, and git hooks
 cd engine
 npm install
 npm test
 ```
+
+## Quality checks
+
+Every commit runs prettier and ESLint on the staged files, jscpd for duplicated code, and the unit tests of the engine and the client. Every push also runs the Playwright end-to-end tests. Run the commit checks by hand with `npm run check` at the root.
 
 ## Client
 
