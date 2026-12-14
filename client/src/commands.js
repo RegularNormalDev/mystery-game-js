@@ -1,8 +1,10 @@
 // The client's commands. Each one calls the engine's public API; none of them
 // holds a game rule.
-import { runScale, runScenario } from "mystery-game-engine";
+import { Flow, runFinalAnswerScale, runScenario } from "mystery-game-engine";
 
 import { clientAnswerFor } from "./answers.js";
+import { combinations } from "./combinations.js";
+import { guessingScale, guessingScenario } from "./guessing-commands.js";
 import { formatScaleReport, formatScenarioResult } from "./output.js";
 import { playMatch } from "./play.js";
 
@@ -25,26 +27,37 @@ import { playMatch } from "./play.js";
  */
 
 export const HELP_TEXT = `Commands:
-  play      Play a match as player 1 against random opponents.
+  play      Play a final-answer match as player 1 against random opponents.
   scenario  Run one scenario with a ready-made client answer.
   scale     Run every combination of sizes (comma lists) and print a table.
   help      Show this help.
   exit      Leave the shell.
 
 Options:
-  --global N   Size of the global set (default 10)
-  --subset N   Size of the Final Answer Set (default 3)
-  --players N  Number of players (default 4)
-  --answer A   Client answer for scenario and scale:
-               correct, wrong, short, empty, duplicate (default correct)
-  --seed N     Repeat the same random draws
-  --debug      Write JSON debug lines to stderr`;
+  --flow F        final-answer or guessing (default final-answer)
+  --global N      Size of the global set (default 10)
+  --players N     Number of players (default 4)
+  --seed N        Repeat the same random draws
+  --debug         Write JSON debug lines to stderr
+
+Final answer flow:
+  --subset N      Size of the Final Answer Set (default 3)
+  --answer A      Client answer for scenario and scale:
+                  correct, wrong, short, empty, duplicate (default correct)
+
+Guessing flow (scenario and scale):
+  --player-set N  Items each player holds (default 2)
+  --guess N       Items in the guess (default 3)
+  --response R    Client response: valid, skip, outside (default valid)`;
 
 /** @type {Record<string, (options: CommandOptions, context: CommandContext) => Promise<void> | void>} */
 const commands = {
-  play: playMatch,
-  scenario: scenarioCommand,
-  scale: scaleCommand,
+  play: playCommand,
+  scenario: byFlow({
+    "final-answer": scenarioCommand,
+    guessing: guessingScenario,
+  }),
+  scale: byFlow({ "final-answer": scaleCommand, guessing: guessingScale }),
   help: (_options, { terminal }) => terminal.print(HELP_TEXT),
 };
 
@@ -69,11 +82,46 @@ export async function runCommand({ command, options }, context) {
 }
 
 /**
+ * Picks the runner of the flow the user chose.
+ *
+ * @param {Record<string, (options: CommandOptions, context: CommandContext) => void>} runners
+ * @returns {(options: CommandOptions, context: CommandContext) => void}
+ */
+function byFlow(runners) {
+  return (options, context) => {
+    const runner = runners[options.flow];
+    if (!runner) {
+      const names = Object.keys(runners).join(", ");
+      throw new Error(
+        `unknown flow "${options.flow}": expected one of ${names}`,
+      );
+    }
+    runner(options, context);
+  };
+}
+
+/**
+ * @param {CommandOptions} options
+ * @param {CommandContext} context
+ * @returns {Promise<void>}
+ * @throws {Error} For a flow that cannot be played by hand.
+ */
+function playCommand(options, context) {
+  if (options.flow !== "final-answer") {
+    throw new Error(
+      `play runs the final-answer flow only, got "${options.flow}"`,
+    );
+  }
+  return playMatch(options, context);
+}
+
+/**
  * @param {CommandOptions} options
  * @param {CommandContext} context
  */
 function scenarioCommand(options, { terminal, randomInteger, debugLog }) {
   const config = {
+    flow: Flow.FinalAnswer,
     globalSize: options.global,
     subsetSize: options.subset,
     playerCount: options.players,
@@ -95,7 +143,12 @@ function scenarioCommand(options, { terminal, randomInteger, debugLog }) {
  */
 function scaleCommand(options, { terminal, randomInteger, debugLog }) {
   const answer = clientAnswerFor(options.answer);
-  const results = runScale(
+  const sizes = combinations({
+    globalSize: options.global,
+    subsetSize: options.subset,
+    playerCount: options.players,
+  });
+  const results = runFinalAnswerScale(
     options.global,
     options.subset,
     options.players,
@@ -103,23 +156,5 @@ function scaleCommand(options, { terminal, randomInteger, debugLog }) {
     randomInteger,
   );
   debugLog("scale.result", { rows: results.length });
-  terminal.print(formatScaleReport(scaleSizes(options), results).join("\n"));
-}
-
-/**
- * The size of each row, in the order runScale reports them.
- *
- * @param {CommandOptions} options
- * @returns {import("./output.js").ScenarioSizes[]}
- */
-function scaleSizes(options) {
-  return options.global.flatMap((globalSize) =>
-    options.subset.flatMap((subsetSize) =>
-      options.players.map((playerCount) => ({
-        globalSize,
-        subsetSize,
-        playerCount,
-      })),
-    ),
-  );
+  terminal.print(formatScaleReport(sizes, results).join("\n"));
 }

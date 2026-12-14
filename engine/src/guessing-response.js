@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction2/guessing-response
+// Spec: prototype/deliverable2/interaction4/guessing-response
 // How a player may respond to a guess. Who responds, and when, is decided
 // elsewhere.
 import { SubsetKind, findSubset, validateItems } from "./item-collection.js";
@@ -66,10 +66,14 @@ export class InvalidResponse extends Error {
  * @throws {InvalidGuess} When the guess breaks the item rules of a subset.
  */
 export function matchingItems(partition, responderPosition, guess) {
-  const playerSet = findSubset(partition, SubsetKind.Player, responderPosition);
+  const playerSet = findSubset(
+    partition,
+    SubsetKind.PlayerSet,
+    responderPosition,
+  );
   assertPlayerSet(playerSet, responderPosition);
 
-  const check = validateItems(partition.globalItemSet, guess);
+  const check = validateItems(partition.globalItemSet, guess, "guess");
   if (isInvalid(check)) {
     throw new InvalidGuess(check.reason, guess);
   }
@@ -146,6 +150,6 @@ function assertPlayerSet(playerSet, position) {
     return;
   }
   throw new Error(
-    `the responder has no Player Set: expected a Player subset owned by position ${position}, got none`,
+    `the responder has no Player Set: expected a PlayerSet owned by position ${position}, got none`,
   );
 }

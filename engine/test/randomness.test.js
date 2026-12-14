@@ -1,8 +1,8 @@
-// Cases T, I and P: prototype/deliverable1/interaction5/randomness
+// Cases T, I and P: prototype/deliverable2/interaction4/randomness
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { INVALID_SELECTION, pickRandomItems } from "../src/randomness.js";
+import { pickRandomItems } from "../src/randomness.js";
 
 class LowestRandomSource {
   randomInteger = (low) => low;
@@ -65,15 +65,19 @@ describe("results", () => {
 });
 
 describe("invalid input", () => {
+  const tooLarge = "count must be smaller than the size of the set";
   const invalidCounts = [
-    ["I1 a count equal to the set size", 3],
-    ["I2 a count of zero", 0],
-    ["I3 a count above the set size", 4],
+    ["I1 a count equal to the set size", 3, tooLarge],
+    ["I2 a count of zero", 0, "count must be at least 1"],
+    ["I3 a count above the set size", 4, tooLarge],
   ];
 
-  for (const [name, count] of invalidCounts) {
+  for (const [name, count, reason] of invalidCounts) {
     test(name, () => {
-      assert.equal(pickFromSet([1, 3, 9], count), INVALID_SELECTION);
+      assert.deepEqual(pickFromSet([1, 3, 9], count), {
+        status: "Invalid",
+        reason,
+      });
     });
   }
 });

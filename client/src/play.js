@@ -12,7 +12,7 @@ import {
   pickRandomItems,
   playTurn,
   startMatch,
-  validateConfig,
+  validateFinalAnswerConfig,
 } from "mystery-game-engine";
 
 import { splitLine } from "./arguments.js";
@@ -61,7 +61,7 @@ function setUpMatch(options, context) {
     subsetSize: options.subset,
     playerCount: options.players,
   };
-  const check = validateConfig(sizes);
+  const check = validateFinalAnswerConfig(sizes);
   if (check.status !== "Valid") {
     context.terminal.print(`Cannot play: ${check.reason}`);
     return null;

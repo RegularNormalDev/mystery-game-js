@@ -1,4 +1,4 @@
-// Cases G, I and P: prototype/deliverable2/interaction3/turn-flow, section 5
+// Guessing round, cases G, I and P: prototype/deliverable2/interaction4/turn-flow, section 5
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -12,7 +12,7 @@ import {
   startGuessingRound,
   startMatch,
 } from "../src/turn-flow.js";
-import { show, skip, withPlayerSets } from "./player-sets.js";
+import { show, skip, withPlayerSets } from "./support/player-sets.js";
 
 const P = withPlayerSets([3], [4, 5], [6]);
 

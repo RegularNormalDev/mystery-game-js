@@ -126,6 +126,31 @@ test.describe("play", () => {
   });
 });
 
+test.describe("guessing scenario", () => {
+  const guessing = (...args) => scenario("--flow", "guessing", ...args);
+
+  test("a valid response completes the round", async () => {
+    const { stdout, code } = await guessing();
+    expect(code).toBe(0);
+    expect(stdout).toContain("Status: Completed");
+    expect(countLines(stdout, /^Player \d set: /)).toBe(4);
+    expect(countLines(stdout, /^Shown: /)).toBe(1);
+  });
+
+  const invalidScenarios = [
+    [["--player-set", "3"], "not enough items to deal every player set"],
+    [["--guess", "10"], "guess must be smaller than the global set"],
+    [["--response", "outside", "--guess", "9"], "can be shown"],
+  ];
+  for (const [args, reason] of invalidScenarios) {
+    test(`${args.join(" ")} is invalid: ${reason}`, async () => {
+      const { stdout } = await guessing(...args);
+      expect(stdout).toContain("Status: Invalid");
+      expect(stdout).toContain(reason);
+    });
+  }
+});
+
 test.describe("usage errors", () => {
   test("an unknown answer exits with code 2", async () => {
     const { stderr, code } = await scenario("--answer", "lucky");

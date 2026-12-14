@@ -21,7 +21,7 @@ export {
   matchingItems,
   respondToGuess,
 } from "./guessing-response.js";
-export { INVALID_SELECTION, pickRandomItems } from "./randomness.js";
+export { pickRandomItems } from "./randomness.js";
 export {
   PlayerStatus,
   currentPlayer,
@@ -33,9 +33,11 @@ export {
   startMatch,
 } from "./turn-flow.js";
 export {
+  Flow,
   ScenarioStatus,
   buildGlobalItemSet,
-  runScale,
+  runFinalAnswerScale,
+  runGuessingScale,
   runScenario,
-  validateConfig,
+  validateFinalAnswerConfig,
 } from "./config.js";

@@ -10,7 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.js\"",
     "format": "prettier --write package.json src test",
     "format:check": "prettier --check package.json src test"
   },

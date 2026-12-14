@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable2/interaction2/guessing-response
+// Cases T, I and P: prototype/deliverable2/interaction4/guessing-response
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -9,7 +9,7 @@ import {
   matchingItems,
   respondToGuess,
 } from "../src/guessing-response.js";
-import { show, skip, withPlayerSets } from "./player-sets.js";
+import { show, skip, withPlayerSets } from "./support/player-sets.js";
 
 const P = withPlayerSets([3, 4, 5], [6]);
 const allowedFor = (guess) => allowedResponses(matchingItems(P, 1, guess));
@@ -79,14 +79,14 @@ function assertRejected(call, ErrorType, reason) {
   });
 }
 
-const tooLarge = "subset must be smaller than the global set";
+const tooLarge = "guess must be smaller than the global set";
 const mustShow = "a matching item must be shown";
 const mustSkip = "no matching item: the response must be Skip";
 const onlyMatching = "only a matching item can be shown";
 
 describe("invalid input", () => {
   const badGuesses = [
-    ["I1 an empty guess", [], "subset must not be empty"],
+    ["I1 an empty guess", [], "guess must not be empty"],
     ["I2 a duplicate", [3, 3], "duplicate item"],
     ["I3 an unknown item", [3, 99], "item is not in the global set"],
     ["I4 the whole set", [1, 2, 3, 4, 5, 6, 7, 8], tooLarge],

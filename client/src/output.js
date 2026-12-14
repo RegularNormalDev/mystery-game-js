@@ -10,6 +10,24 @@
  * @property {number | null} winnerPosition
  */
 /** @typedef {{ globalSize: number, subsetSize: number, playerCount: number }} ScenarioSizes */
+/**
+ * @typedef {object} GuessingSizes
+ * @property {number} globalSize
+ * @property {number} playerCount
+ * @property {number} playerSetSize
+ * @property {number} guessSize
+ */
+/**
+ * What the engine's runScenario returns for the guessing flow.
+ *
+ * @typedef {object} GuessingResult
+ * @property {"Completed" | "Invalid"} status
+ * @property {string | null} reason
+ * @property {{ subsets: { ownerPosition: number, items: number[] }[], remaining: number[] } | null} partition
+ * @property {number[] | null} guess
+ * @property {number | null} shownBy
+ * @property {number | null} shownItem
+ */
 
 const SCALE_COLUMNS = [
   ["global", 8],
@@ -18,6 +36,17 @@ const SCALE_COLUMNS = [
   ["status", 11],
   ["client", 12],
   ["winner", 8],
+  ["reason", 0],
+];
+
+const GUESSING_COLUMNS = [
+  ["global", 8],
+  ["players", 9],
+  ["set", 5],
+  ["guess", 7],
+  ["status", 11],
+  ["shown by", 10],
+  ["item", 6],
   ["reason", 0],
 ];
 
@@ -65,11 +94,80 @@ export function formatScenarioResult(result) {
  * @returns {string[]} A header line, then one line per row.
  */
 export function formatScaleReport(sizes, results) {
-  const header = tableRow(SCALE_COLUMNS.map(([title]) => title));
-  const rows = results.map((result, index) =>
-    tableRow(scaleCells(sizes[index], result)),
+  const rows = results.map((result, index) => scaleCells(sizes[index], result));
+  return table(SCALE_COLUMNS, rows);
+}
+
+/**
+ * The lines of one guessing scenario: what each player holds, and who showed.
+ *
+ * @example
+ * formatGuessingResult({ status: "Invalid", reason: "guess must not be empty" });
+ *
+ * @param {GuessingResult} result
+ * @returns {string[]}
+ */
+export function formatGuessingResult(result) {
+  if (result.reason !== null) {
+    return [`Status: ${result.status}`, `Reason: ${result.reason}`];
+  }
+  const playerSets = result.partition.subsets.map(
+    ({ ownerPosition, items }) =>
+      `Player ${ownerPosition} set: ${formatItems(items)}`,
   );
-  return [header, ...rows];
+  const shown =
+    result.shownBy === null
+      ? "Shown: nothing, every player skipped"
+      : `Shown: ${result.shownItem} by player ${result.shownBy}`;
+  return [
+    `Status: ${result.status}`,
+    ...playerSets,
+    `Remaining: ${formatItems(result.partition.remaining)}`,
+    `Guess: ${formatItems(result.guess)}`,
+    shown,
+  ];
+}
+
+/**
+ * A table with one row per guessing scenario of a scale run.
+ *
+ * @example
+ * formatGuessingReport(sizes, results);
+ *
+ * @param {GuessingSizes[]} sizes In the same order as the results.
+ * @param {GuessingResult[]} results
+ * @returns {string[]} A header line, then one line per row.
+ */
+export function formatGuessingReport(sizes, results) {
+  const rows = results.map((result, index) => {
+    const size = sizes[index];
+    return [
+      String(size.globalSize),
+      String(size.playerCount),
+      String(size.playerSetSize),
+      String(size.guessSize),
+      result.status,
+      String(result.shownBy ?? "-"),
+      String(result.shownItem ?? "-"),
+      result.reason ?? "",
+    ];
+  });
+  return table(GUESSING_COLUMNS, rows);
+}
+
+/**
+ * @param {[string, number][]} columns Title and width.
+ * @param {string[][]} rows
+ * @returns {string[]}
+ */
+function table(columns, rows) {
+  const header = columns.map(([title]) => title);
+  return [header, ...rows].map((cells) =>
+    cells
+      .map((cell, index) => cell.padEnd(columns[index][1]))
+      .join("")
+      .trimEnd(),
+  );
 }
 
 /**
@@ -87,15 +185,4 @@ function scaleCells(size, result) {
     result.winnerPosition === null ? "-" : String(result.winnerPosition),
     result.reason ?? "",
   ];
-}
-
-/**
- * @param {string[]} cells
- * @returns {string}
- */
-function tableRow(cells) {
-  return cells
-    .map((cell, index) => cell.padEnd(SCALE_COLUMNS[index][1]))
-    .join("")
-    .trimEnd();
 }

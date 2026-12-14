@@ -1,4 +1,4 @@
-// Cases T, W, I and P: prototype/deliverable2/interaction1/final-answer
+// Cases T, W, I and P: prototype/deliverable2/interaction4/final-answer
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -109,7 +109,7 @@ describe("invalid input", () => {
 
 describe("precondition failures", () => {
   test("P1 the partition has no Final Answer Set", () => {
-    const kind = SubsetKind.Player;
+    const kind = SubsetKind.PlayerSet;
     const partition = partitionItemSet(globalItemSet, [
       { kind, items: [1], ownerPosition: 1 },
     ]);

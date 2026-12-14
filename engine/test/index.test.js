@@ -24,7 +24,6 @@ const publicApi = [
   "matchingItems",
   "respondToGuess",
   // randomness
-  "INVALID_SELECTION",
   "pickRandomItems",
   // turn-flow
   "PlayerStatus",
@@ -36,11 +35,13 @@ const publicApi = [
   "playGuessTurn",
   "startGuessingRound",
   // config
+  "Flow",
   "ScenarioStatus",
   "buildGlobalItemSet",
-  "runScale",
+  "runFinalAnswerScale",
+  "runGuessingScale",
   "runScenario",
-  "validateConfig",
+  "validateFinalAnswerConfig",
 ];
 
 test("the package entry exports exactly the public API", () => {

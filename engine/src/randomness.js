@@ -1,11 +1,9 @@
-// Spec: prototype/deliverable2/interaction1/randomness
+// Spec: prototype/deliverable2/interaction4/randomness
 import { assertGlobalItemSet } from "./item-collection.js";
+import { invalid } from "./verdict.js";
 
 /** @typedef {import("./item-collection.js").Item} Item */
 /** @typedef {(low: number, high: number) => number} RandomInteger Inclusive. */
-
-/** The answer to a request for fewer than 1 item, or for the whole set or more. */
-export const INVALID_SELECTION = "Invalid";
 
 /**
  * Picks distinct items with equal chance, so a round can draw its collection
@@ -17,14 +15,17 @@ export const INVALID_SELECTION = "Invalid";
  * @param {Item[]} globalItemSet At least 2 items, no duplicates.
  * @param {number} count From 1 to one less than the size of the set.
  * @param {RandomInteger} randomInteger
- * @returns {Item[] | "Invalid"}
+ * @returns {Item[] | import("./verdict.js").Invalid}
  * @throws {Error} When the global set breaks its precondition.
  */
 export function pickRandomItems(globalItemSet, count, randomInteger) {
   assertGlobalItemSet(globalItemSet);
 
-  if (count < 1 || count >= globalItemSet.length) {
-    return INVALID_SELECTION;
+  if (count < 1) {
+    return invalid("count must be at least 1");
+  }
+  if (count >= globalItemSet.length) {
+    return invalid("count must be smaller than the size of the set");
   }
   return shuffleFirst([...globalItemSet], count, randomInteger);
 }

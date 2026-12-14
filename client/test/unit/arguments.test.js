@@ -26,7 +26,11 @@ describe("parseCommandLine", () => {
       global: 10,
       subset: 3,
       players: 4,
+      "player-set": 2,
+      guess: 3,
+      flow: "final-answer",
       answer: "correct",
+      response: "valid",
       seed: undefined,
       debug: false,
     });

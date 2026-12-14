@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction1/final-answer
+// Spec: prototype/deliverable2/interaction4/final-answer
 import { SubsetKind, findSubset, hasDuplicate } from "./item-collection.js";
 
 /** @typedef {import("./item-collection.js").Item} Item */

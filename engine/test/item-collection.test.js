@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable2/interaction1/item-collection
+// Cases T, I and P: prototype/deliverable2/interaction4/item-collection
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -9,14 +9,18 @@ import {
   partitionItemSet,
 } from "../src/item-collection.js";
 
-const { FinalAnswerSet, Player, Remaining } = SubsetKind;
+const { FinalAnswerSet, PlayerSet, Remaining } = SubsetKind;
 const G = [1, 2, 3, 4, 5];
 const FA = (items) => ({
   kind: FinalAnswerSet,
   items,
   ownerPosition: null,
 });
-const PL = (ownerPosition, items) => ({ kind: Player, items, ownerPosition });
+const PL = (ownerPosition, items) => ({
+  kind: PlayerSet,
+  items,
+  ownerPosition,
+});
 
 function assertInvalid(result, reason) {
   assert.deepEqual(result, { status: "Invalid", reason });
@@ -35,7 +39,7 @@ describe("results", () => {
   });
 
   test("T3 a player subset is owned by a position", () => {
-    assert.deepEqual(createSubset(G, Player, [2, 5], 1), PL(1, [2, 5]));
+    assert.deepEqual(createSubset(G, PlayerSet, [2, 5], 1), PL(1, [2, 5]));
   });
 
   test("T4 the remaining set is what is left over", () => {
@@ -77,7 +81,7 @@ describe("results", () => {
 
   test("T10 a player subset is found by position", () => {
     const partition = partitionItemSet(G, owned);
-    assert.deepEqual(findSubset(partition, Player, 2), PL(2, [3]));
+    assert.deepEqual(findSubset(partition, PlayerSet, 2), PL(2, [3]));
   });
 
   test("T11 a missing subset is none", () => {
@@ -86,7 +90,7 @@ describe("results", () => {
   });
 });
 
-const noOwner = "a player subset needs an owner position";
+const noOwner = "a player set needs an owner position";
 const shared = "subsets share an item";
 
 describe("invalid input", () => {
@@ -99,12 +103,12 @@ describe("invalid input", () => {
       [FinalAnswerSet, G],
       "subset must be smaller than the global set",
     ],
-    ["I5 player without owner", [Player, [1]], noOwner],
-    ["I6 owner position 0", [Player, [1], 0], noOwner],
+    ["I5 player without owner", [PlayerSet, [1]], noOwner],
+    ["I6 owner position 0", [PlayerSet, [1], 0], noOwner],
     [
       "I7 owned final answer set",
       [FinalAnswerSet, [1], 1],
-      "only a player subset has an owner",
+      "only a player set has an owner",
     ],
     [
       "I8 remaining set",

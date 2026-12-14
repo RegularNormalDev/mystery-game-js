@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction1/item-collection
+// Spec: prototype/deliverable2/interaction4/item-collection
 // The sets of items of a game. It receives items; drawing them is randomness.
 import { VALID, invalid, isInvalid } from "./verdict.js";
 
@@ -8,7 +8,7 @@ import { VALID, invalid, isInvalid } from "./verdict.js";
  * @typedef {object} ItemSubset
  * @property {string} kind A SubsetKind, or any later one.
  * @property {Item[]} items
- * @property {number | null} ownerPosition Only a player subset has one.
+ * @property {number | null} ownerPosition Only a Player Set has one.
  */
 /**
  * @typedef {object} Partition
@@ -19,7 +19,7 @@ import { VALID, invalid, isInvalid } from "./verdict.js";
 
 export const SubsetKind = Object.freeze({
   FinalAnswerSet: "FinalAnswerSet",
-  Player: "Player",
+  PlayerSet: "PlayerSet",
   Remaining: "Remaining",
 });
 
@@ -56,7 +56,7 @@ export function assertGlobalItemSet(globalItemSet) {
  * Makes one subset of the global set.
  *
  * @example
- * createSubset([1, 2, 3], SubsetKind.Player, [2], 1).items; // [2]
+ * createSubset([1, 2, 3], SubsetKind.PlayerSet, [2], 1).items; // [2]
  *
  * @param {Item[]} globalItemSet
  * @param {string} kind
@@ -114,7 +114,7 @@ export function partitionItemSet(globalItemSet, subsets) {
 
 /**
  * @example
- * findSubset(partition, SubsetKind.Player, 2);
+ * findSubset(partition, SubsetKind.PlayerSet, 2);
  *
  * @param {Partition} partition
  * @param {string} kind
@@ -154,11 +154,12 @@ function recreateSubsets(globalItemSet, subsets) {
  *
  * @param {Item[]} globalItemSet
  * @param {Item[]} items
+ * @param {string} [name] What is being checked, used in the reasons.
  * @returns {{ status: "Valid" } | Invalid}
  */
-export function validateItems(globalItemSet, items) {
+export function validateItems(globalItemSet, items, name = "subset") {
   if (items.length === 0) {
-    return invalid("subset must not be empty");
+    return invalid(`${name} must not be empty`);
   }
   if (hasDuplicate(items)) {
     return invalid("duplicate item");
@@ -167,7 +168,7 @@ export function validateItems(globalItemSet, items) {
     return invalid("item is not in the global set");
   }
   if (items.length === globalItemSet.length) {
-    return invalid("subset must be smaller than the global set");
+    return invalid(`${name} must be smaller than the global set`);
   }
   return VALID;
 }
@@ -178,12 +179,12 @@ export function validateItems(globalItemSet, items) {
  * @returns {{ status: "Valid" } | Invalid}
  */
 function validateOwner(kind, ownerPosition) {
-  const isPlayer = kind === SubsetKind.Player;
-  if (isPlayer && (ownerPosition === null || ownerPosition < 1)) {
-    return invalid("a player subset needs an owner position");
+  const isPlayerSet = kind === SubsetKind.PlayerSet;
+  if (isPlayerSet && (ownerPosition === null || ownerPosition < 1)) {
+    return invalid("a player set needs an owner position");
   }
-  if (!isPlayer && ownerPosition !== null) {
-    return invalid("only a player subset has an owner");
+  if (!isPlayerSet && ownerPosition !== null) {
+    return invalid("only a player set has an owner");
   }
   return VALID;
 }
@@ -204,7 +205,7 @@ function validateTogether(subsets) {
     return invalid("only one final answer set");
   }
   const owners = subsets
-    .filter((subset) => subset.kind === SubsetKind.Player)
+    .filter((subset) => subset.kind === SubsetKind.PlayerSet)
     .map((subset) => subset.ownerPosition);
   if (hasDuplicate(owners)) {
     return invalid("only one subset per player");

@@ -7,13 +7,29 @@
  * @property {number | number[]} subset Size of the Final Answer Set.
  * @property {number | number[]} players Number of players.
  * @property {string} answer Client answer name, for scenario and scale.
+ * @property {string} flow Which flow to run.
+ * @property {number | number[]} player-set Size of each Player Set.
+ * @property {number | number[]} guess Size of the guess.
+ * @property {string} response Client response name, for the guessing flow.
  * @property {number | undefined} seed Makes the run repeatable.
  * @property {boolean} debug Writes JSON debug lines to stderr.
  */
 /** @typedef {{ command: string, options: CommandOptions }} CommandLine */
 
-const SIZE_OPTIONS = ["global", "subset", "players"];
-const DEFAULT_SIZES = { global: 10, subset: 3, players: 4 };
+const DEFAULT_SIZES = {
+  global: 10,
+  subset: 3,
+  players: 4,
+  "player-set": 2,
+  guess: 3,
+};
+const SIZE_OPTIONS = Object.keys(DEFAULT_SIZES);
+const DEFAULT_NAMES = {
+  flow: "final-answer",
+  answer: "correct",
+  response: "valid",
+};
+const TEXT_OPTIONS = Object.keys(DEFAULT_NAMES);
 
 /**
  * @example
@@ -74,7 +90,7 @@ function defaultOptions(sizesAreLists) {
       return [name, sizesAreLists ? [size] : size];
     }),
   );
-  return { ...sizes, answer: "correct", seed: undefined, debug: false };
+  return { ...sizes, ...DEFAULT_NAMES, seed: undefined, debug: false };
 }
 
 /**
@@ -84,7 +100,7 @@ function defaultOptions(sizesAreLists) {
  */
 function optionName(word) {
   const name = word.replace(/^--/, "");
-  const known = [...SIZE_OPTIONS, "answer", "seed", "debug"];
+  const known = [...SIZE_OPTIONS, ...TEXT_OPTIONS, "seed", "debug"];
   if (!word.startsWith("--") || !known.includes(name)) {
     throw new Error(`unknown option "${word}"`);
   }
@@ -98,7 +114,7 @@ function optionName(word) {
  * @returns {string | number | number[]}
  */
 function readValue(name, value, sizesAreLists) {
-  if (name === "answer") {
+  if (TEXT_OPTIONS.includes(name)) {
     return value ?? "";
   }
   if (name === "seed" || !sizesAreLists) {

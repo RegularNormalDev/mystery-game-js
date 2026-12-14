@@ -1,6 +1,6 @@
 // Shared setup of the guessing tests: responses, and a partition of 1 to 8
 // with the Final Answer Set 1 2 and one Player Set per list.
-import { SubsetKind, partitionItemSet } from "../src/item-collection.js";
+import { SubsetKind, partitionItemSet } from "../../src/item-collection.js";
 
 export const skip = { type: "Skip" };
 export const show = (item) => ({ type: "Show", item });
@@ -13,7 +13,7 @@ export function withPlayerSets(...playerItems) {
     ownerPosition: null,
   };
   const playerSets = playerItems.map((items, index) => ({
-    kind: SubsetKind.Player,
+    kind: SubsetKind.PlayerSet,
     items,
     ownerPosition: index + 1,
   }));

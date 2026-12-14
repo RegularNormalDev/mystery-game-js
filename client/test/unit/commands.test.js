@@ -16,7 +16,16 @@ const noDebug = () => {};
  */
 async function run(command, options, replies = []) {
   const terminal = new FakeTerminal(replies);
-  const defaults = { global: 10, subset: 3, players: 4, answer: "correct" };
+  const defaults = {
+    global: 10,
+    subset: 3,
+    players: 4,
+    "player-set": 2,
+    guess: 3,
+    flow: "final-answer",
+    answer: "correct",
+    response: "valid",
+  };
   await runCommand(
     { command, options: { ...defaults, ...options } },
     { terminal, randomInteger: lowest, debugLog: noDebug },
@@ -57,6 +66,56 @@ describe("scale", () => {
         line.endsWith("subset must be smaller than the global set"),
       ),
     );
+  });
+});
+
+describe("guessing scenario", () => {
+  const guessing = (options) =>
+    run("scenario", { flow: "guessing", ...options });
+
+  test("shows the sets, the guess and who showed", async () => {
+    const { lines } = await guessing({});
+    assert.ok(lines.includes("Player 1 set: 1 2"));
+    assert.ok(lines.includes("Remaining: 9 10"));
+    assert.ok(lines.includes("Guess: 1 2 3"));
+    assert.ok(lines.includes("Shown: 1 by player 1"));
+  });
+
+  test("a skip with a match shows the engine's reason", async () => {
+    const { lines } = await guessing({ response: "skip" });
+    assert.ok(lines.includes("Reason: a matching item must be shown"));
+  });
+
+  test("an item outside the sets shows the engine's reason", async () => {
+    const { lines } = await guessing({ response: "outside" });
+    assert.ok(lines.includes("Reason: only a matching item can be shown"));
+  });
+
+  test("scale prints one row per combination", async () => {
+    const { lines } = await run("scale", {
+      flow: "guessing",
+      global: [6],
+      players: [2],
+      "player-set": [1, 4],
+      guess: [2],
+    });
+    assert.match(lines[1], /^6\s+2\s+1\s+2\s+Completed\s+1\s+1$/);
+    assert.match(lines[2], /Invalid.*not enough items to deal/);
+  });
+
+  test("an unknown response or flow is a usage error", async () => {
+    await assert.rejects(guessing({ response: "lie" }), {
+      message: 'unknown response "lie": expected one of valid, skip, outside',
+    });
+    await assert.rejects(guessing({ flow: "race" }), {
+      message: 'unknown flow "race": expected one of final-answer, guessing',
+    });
+  });
+
+  test("play has no guessing flow", async () => {
+    await assert.rejects(run("play", { flow: "guessing" }), {
+      message: 'play runs the final-answer flow only, got "guessing"',
+    });
   });
 });
 
