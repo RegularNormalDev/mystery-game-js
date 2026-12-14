@@ -46,7 +46,10 @@ test("the package entry exports exactly the public API", () => {
 });
 
 test("engine internals are not reachable through the package", async () => {
-  await assert.rejects(import("mystery-game-engine/src/item-collection.js"), {
-    code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
-  });
+  await assert.rejects(
+    import("mystery-game-engine/src/shared/item-collection.js"),
+    {
+      code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
+    },
+  );
 });

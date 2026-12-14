@@ -8,8 +8,8 @@ import {
   allowedResponses,
   matchingItems,
   acceptResponse,
-} from "../src/guessing-response.js";
-import { show, skip, withPlayerSets } from "./support/player-sets.js";
+} from "../../src/guessing-response/guessing-response.js";
+import { show, skip, withPlayerSets } from "../support/player-sets.js";
 
 const P = withPlayerSets([3, 4, 5], [6]);
 const allowedFor = (guess) => allowedResponses(matchingItems(P, 1, guess));

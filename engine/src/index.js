@@ -7,13 +7,13 @@ export {
   InvalidFinalAnswer,
   evaluateFinalAnswer,
   outcomeOfFinalAnswer,
-} from "./final-answer.js";
+} from "./final-answer/final-answer.js";
 export {
   FinalAnswerPlayerStatus,
   isFinalAnswerMatchOver,
   playFinalAnswerTurn,
   startFinalAnswerMatch,
-} from "./turn-flow.js";
+} from "./shared/turn-flow.js";
 
 // Guessing response flow: decide one response, then play it in turns.
 export {
@@ -23,12 +23,12 @@ export {
   acceptResponse,
   allowedResponses,
   matchingItems,
-} from "./guessing-response.js";
+} from "./guessing-response/guessing-response.js";
 export {
   isGuessingResponseRoundOver,
   playGuessingResponseTurn,
   startGuessingResponseRound,
-} from "./turn-flow.js";
+} from "./shared/turn-flow.js";
 
 // Shared by both flows: sets of items, random picks, turns and scenarios.
 export {
@@ -36,9 +36,9 @@ export {
   createSubset,
   findSubset,
   partitionItemSet,
-} from "./item-collection.js";
-export { pickRandomItems } from "./randomness.js";
-export { currentPlayer } from "./turn-flow.js";
+} from "./shared/item-collection.js";
+export { pickRandomItems } from "./shared/randomness.js";
+export { currentPlayer } from "./shared/turn-flow.js";
 export {
   Flow,
   ScenarioStatus,
@@ -47,4 +47,4 @@ export {
   runGuessingResponseScale,
   runScenario,
   validateFinalAnswerConfig,
-} from "./config.js";
+} from "./config/config.js";

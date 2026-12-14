@@ -9,8 +9,11 @@ import {
   evaluateFinalAnswer,
   outcomeOfFinalAnswer,
   outcomeForRemainingPlayers,
-} from "../src/final-answer.js";
-import { SubsetKind, partitionItemSet } from "../src/item-collection.js";
+} from "../../src/final-answer/final-answer.js";
+import {
+  SubsetKind,
+  partitionItemSet,
+} from "../../src/shared/item-collection.js";
 
 const { Correct, Incorrect } = FinalAnswerVerdict;
 const { Won, Lost, Undecided } = FinalAnswerOutcome;

@@ -8,18 +8,29 @@ The core of the mystery game, in plain JavaScript (no TypeScript, since the code
 
 One module per prototype module, with the same name. Read `prototype/vocabulary.md` before naming anything. Each file appears only when its interaction introduces it.
 
-| Module              | Source                             | Tests                                                                                                       | Introduced in             |
-| ------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `final-answer`      | `src/final-answer.js`              | `test/final-answer.test.js`                                                                                 | Delivery 1, interaction 1 |
-| `randomness`        | `src/randomness.js`                | `test/randomness.test.js`                                                                                   | Delivery 1, interaction 2 |
-| `turn-flow`         | `src/turn-flow.js`                 | `test/turn-flow.test.js`, `test/turn-flow-final-answer.test.js`, `test/turn-flow-guessing-response.test.js` | Delivery 1, interaction 3 |
-| `config`            | `src/config.js`, `src/config-*.js` | `test/config.test.js`, `test/config-final-answer.test.js`, `test/config-guessing-response.test.js`          | Delivery 1, interaction 4 |
-| `item-collection`   | `src/item-collection.js`           | `test/item-collection.test.js`                                                                              | Delivery 2, interaction 1 |
-| `guessing-response` | `src/guessing-response.js`         | `test/guessing-response.test.js`                                                                            | Delivery 2, interaction 2 |
+| Module              | Source (in `src/`)                       | Tests (in `test/`)                            | Introduced in             |
+| ------------------- | ---------------------------------------- | --------------------------------------------- | ------------------------- |
+| `final-answer`      | `final-answer/final-answer.js`           | `final-answer/final-answer.test.js`           | Delivery 1, interaction 1 |
+| `randomness`        | `shared/randomness.js`                   | `shared/randomness.test.js`                   | Delivery 1, interaction 2 |
+| `turn-flow`         | `shared/turn-flow.js`                    | `shared/turn-flow*.test.js`                   | Delivery 1, interaction 3 |
+| `config`            | `config/config*.js`                      | `config/config*.test.js`                      | Delivery 1, interaction 4 |
+| `item-collection`   | `shared/item-collection.js`              | `shared/item-collection.test.js`              | Delivery 2, interaction 1 |
+| `guessing-response` | `guessing-response/guessing-response.js` | `guessing-response/guessing-response.test.js` | Delivery 2, interaction 2 |
+
+## Folders
+
+`src/` and `test/` use the same folders. `src/index.js`, the public entry, stays at the top.
+
+| Folder               | What goes in it                                                           |
+| -------------------- | ------------------------------------------------------------------------- |
+| `final-answer/`      | Only the final answer flow                                                |
+| `guessing-response/` | Only the guessing response flow                                           |
+| `shared/`            | What both flows use. `turn-flow` lives here and imports the rules of both |
+| `config/`            | Scenarios: choosing a flow and running it                                 |
 
 A module with more than one flow has one test file per flow, named `<module>-<flow>.test.js`. Test helpers live in `test/support/`.
 
-Code that several modules need lives in a small file named after its domain concept, such as `src/verdict.js`.
+Code that several modules need lives in a small file named after its domain concept, such as `src/shared/verdict.js`.
 
 ## Public API
 
@@ -70,7 +81,7 @@ The engine is a Node library named `mystery-game-engine`. Its only entry is `src
 
 ## Structure
 
-- Follow the plain Node package layout: `src/` and `test/`.
+- Follow the plain Node package layout: `src/` and `test/`, grouped as in "Folders".
 - Prefer small focused modules over god files.
 
 ## Formatting

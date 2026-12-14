@@ -2,9 +2,12 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { InvalidFinalAnswer } from "../src/final-answer.js";
-import { SubsetKind, partitionItemSet } from "../src/item-collection.js";
-import { pickRandomItems } from "../src/randomness.js";
+import { InvalidFinalAnswer } from "../../src/final-answer/final-answer.js";
+import {
+  SubsetKind,
+  partitionItemSet,
+} from "../../src/shared/item-collection.js";
+import { pickRandomItems } from "../../src/shared/randomness.js";
 import {
   FinalAnswerPlayerStatus,
   advanceTurn,
@@ -12,7 +15,7 @@ import {
   isFinalAnswerMatchOver,
   playFinalAnswerTurn,
   startFinalAnswerMatch,
-} from "../src/turn-flow.js";
+} from "../../src/shared/turn-flow.js";
 
 const { Active, Eliminated, Winner } = FinalAnswerPlayerStatus;
 const partition = partitionItemSet(

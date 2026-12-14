@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { pickRandomItems } from "../src/randomness.js";
+import { pickRandomItems } from "../../src/shared/randomness.js";
 
 class LowestRandomSource {
   randomInteger = (low) => low;

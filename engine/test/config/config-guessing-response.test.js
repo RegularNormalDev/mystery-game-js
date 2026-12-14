@@ -8,14 +8,14 @@ import {
   ScenarioStatus,
   runGuessingResponseScale,
   runScenario,
-} from "../src/config.js";
-import { SubsetKind } from "../src/item-collection.js";
-import { show, skip } from "./support/player-sets.js";
+} from "../../src/config/config.js";
+import { SubsetKind } from "../../src/shared/item-collection.js";
+import { show, skip } from "../support/player-sets.js";
 import {
   LowestRandomSource,
   ScriptedRandomSource,
   SeededRandomSource,
-} from "./support/random-sources.js";
+} from "../support/random-sources.js";
 
 const { Completed, Invalid } = ScenarioStatus;
 

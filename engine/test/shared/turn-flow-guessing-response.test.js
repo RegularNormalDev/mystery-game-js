@@ -2,7 +2,10 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { InvalidGuess, InvalidResponse } from "../src/guessing-response.js";
+import {
+  InvalidGuess,
+  InvalidResponse,
+} from "../../src/guessing-response/guessing-response.js";
 import {
   FinalAnswerPlayerStatus,
   currentPlayer,
@@ -11,8 +14,8 @@ import {
   playFinalAnswerTurn,
   startGuessingResponseRound,
   startFinalAnswerMatch,
-} from "../src/turn-flow.js";
-import { show, skip, withPlayerSets } from "./support/player-sets.js";
+} from "../../src/shared/turn-flow.js";
+import { show, skip, withPlayerSets } from "../support/player-sets.js";
 
 const P = withPlayerSets([3], [4, 5], [6]);
 

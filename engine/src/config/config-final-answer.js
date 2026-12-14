@@ -7,26 +7,26 @@ import {
   scenarioResult,
   validateCommonSettings,
 } from "./config-common.js";
-import { InvalidFinalAnswer } from "./final-answer.js";
+import { InvalidFinalAnswer } from "../final-answer/final-answer.js";
 import {
   SubsetKind,
   createSubset,
   findSubset,
   partitionItemSet,
-} from "./item-collection.js";
-import { pickRandomItems } from "./randomness.js";
+} from "../shared/item-collection.js";
+import { pickRandomItems } from "../shared/randomness.js";
 import {
   FinalAnswerPlayerStatus,
   isFinalAnswerMatchOver,
   playFinalAnswerTurn,
   startFinalAnswerMatch,
-} from "./turn-flow.js";
-import { isInvalid } from "./verdict.js";
+} from "../shared/turn-flow.js";
+import { isInvalid } from "../shared/verdict.js";
 
-/** @typedef {import("./item-collection.js").Item} Item */
-/** @typedef {import("./item-collection.js").Partition} Partition */
-/** @typedef {import("./randomness.js").RandomInteger} RandomInteger */
-/** @typedef {import("./turn-flow.js").TurnOrder} TurnOrder */
+/** @typedef {import("../shared/item-collection.js").Item} Item */
+/** @typedef {import("../shared/item-collection.js").Partition} Partition */
+/** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
+/** @typedef {import("../shared/turn-flow.js").TurnOrder} TurnOrder */
 /** @typedef {import("./config-common.js").ScenarioResult} ScenarioResult */
 /** @typedef {import("./config-common.js").ConfigCheck} ConfigCheck */
 /** @typedef {(finalAnswerSet: Item[]) => Item[]} ClientAnswer */

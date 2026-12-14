@@ -11,28 +11,28 @@ import {
   InvalidResponse,
   allowedResponses,
   matchingItems,
-} from "./guessing-response.js";
+} from "../guessing-response/guessing-response.js";
 import {
   SubsetKind,
   createSubset,
   findSubset,
   partitionItemSet,
-} from "./item-collection.js";
-import { pickRandomItems } from "./randomness.js";
+} from "../shared/item-collection.js";
+import { pickRandomItems } from "../shared/randomness.js";
 import {
   currentPlayer,
   isGuessingResponseRoundOver,
   playGuessingResponseTurn,
   startGuessingResponseRound,
-} from "./turn-flow.js";
-import { isInvalid } from "./verdict.js";
+} from "../shared/turn-flow.js";
+import { isInvalid } from "../shared/verdict.js";
 
-/** @typedef {import("./item-collection.js").Item} Item */
-/** @typedef {import("./item-collection.js").ItemSubset} ItemSubset */
-/** @typedef {import("./item-collection.js").Partition} Partition */
-/** @typedef {import("./randomness.js").RandomInteger} RandomInteger */
-/** @typedef {import("./guessing-response.js").Response} Response */
-/** @typedef {import("./turn-flow.js").GuessingResponseRound} GuessingResponseRound */
+/** @typedef {import("../shared/item-collection.js").Item} Item */
+/** @typedef {import("../shared/item-collection.js").ItemSubset} ItemSubset */
+/** @typedef {import("../shared/item-collection.js").Partition} Partition */
+/** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
+/** @typedef {import("../guessing-response/guessing-response.js").Response} Response */
+/** @typedef {import("../shared/turn-flow.js").GuessingResponseRound} GuessingResponseRound */
 /** @typedef {import("./config-common.js").ScenarioResult} ScenarioResult */
 /** @typedef {import("./config-common.js").ConfigCheck} ConfigCheck */
 /** @typedef {(playerSet: Item[], guess: Item[]) => Response} ClientResponse */

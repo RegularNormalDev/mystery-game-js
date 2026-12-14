@@ -7,7 +7,7 @@ import {
   ScenarioStatus,
   buildGlobalItemSet,
   runScenario,
-} from "../src/config.js";
+} from "../../src/config/config.js";
 
 test("I12 an unknown flow is invalid", () => {
   const result = runScenario({ flow: "Race" }, (low) => low);

@@ -9,12 +9,12 @@ import {
   runFinalAnswerScale,
   runScenario,
   validateFinalAnswerConfig,
-} from "../src/config.js";
-import { FinalAnswerPlayerStatus } from "../src/turn-flow.js";
+} from "../../src/config/config.js";
+import { FinalAnswerPlayerStatus } from "../../src/shared/turn-flow.js";
 import {
   LowestRandomSource,
   SeededRandomSource,
-} from "./support/random-sources.js";
+} from "../support/random-sources.js";
 
 const { Completed, Invalid } = ScenarioStatus;
 const { Eliminated, Winner } = FinalAnswerPlayerStatus;

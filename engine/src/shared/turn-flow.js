@@ -3,15 +3,18 @@ import {
   FinalAnswerOutcome,
   outcomeOfFinalAnswer,
   outcomeForRemainingPlayers,
-} from "./final-answer.js";
-import { ResponseType, acceptResponse } from "./guessing-response.js";
+} from "../final-answer/final-answer.js";
+import {
+  ResponseType,
+  acceptResponse,
+} from "../guessing-response/guessing-response.js";
 
 /** @typedef {import("./item-collection.js").Item} Item */
 /** @typedef {import("./item-collection.js").Partition} Partition */
-/** @typedef {import("./final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
-/** @typedef {import("./guessing-response.js").Response} Response */
-/** @typedef {import("./guessing-response.js").InvalidGuess} InvalidGuess */
-/** @typedef {import("./guessing-response.js").InvalidResponse} InvalidResponse */
+/** @typedef {import("../final-answer/final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
+/** @typedef {import("../guessing-response/guessing-response.js").Response} Response */
+/** @typedef {import("../guessing-response/guessing-response.js").InvalidGuess} InvalidGuess */
+/** @typedef {import("../guessing-response/guessing-response.js").InvalidResponse} InvalidResponse */
 /**
  * @typedef {object} GuessingResponseRound
  * @property {TurnOrder} turns Whose turn it is to respond.

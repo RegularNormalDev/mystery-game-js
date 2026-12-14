@@ -7,7 +7,7 @@ import {
   createSubset,
   findSubset,
   partitionItemSet,
-} from "../src/item-collection.js";
+} from "../../src/shared/item-collection.js";
 
 const { FinalAnswerSet, PlayerSet, Remaining } = SubsetKind;
 const G = [1, 2, 3, 4, 5];

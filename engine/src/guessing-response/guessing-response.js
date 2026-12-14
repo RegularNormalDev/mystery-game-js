@@ -1,11 +1,15 @@
 // Spec: prototype/deliverable2/interaction5/guessing-response
 // How a player may respond to a guess. Who responds, and when, is decided
 // elsewhere.
-import { SubsetKind, findSubset, validateItems } from "./item-collection.js";
-import { isInvalid } from "./verdict.js";
+import {
+  SubsetKind,
+  findSubset,
+  validateItems,
+} from "../shared/item-collection.js";
+import { isInvalid } from "../shared/verdict.js";
 
-/** @typedef {import("./item-collection.js").Item} Item */
-/** @typedef {import("./item-collection.js").Partition} Partition */
+/** @typedef {import("../shared/item-collection.js").Item} Item */
+/** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /**
  * @typedef {object} Response
  * @property {"Show" | "Skip"} type

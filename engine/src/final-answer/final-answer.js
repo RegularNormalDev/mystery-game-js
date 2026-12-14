@@ -1,8 +1,12 @@
 // Spec: prototype/deliverable2/interaction5/final-answer
-import { SubsetKind, findSubset, hasDuplicate } from "./item-collection.js";
+import {
+  SubsetKind,
+  findSubset,
+  hasDuplicate,
+} from "../shared/item-collection.js";
 
-/** @typedef {import("./item-collection.js").Item} Item */
-/** @typedef {import("./item-collection.js").Partition} Partition */
+/** @typedef {import("../shared/item-collection.js").Item} Item */
+/** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /** @typedef {"Correct" | "Incorrect"} Verdict */
 /** @typedef {"Won" | "Lost" | "Undecided"} Outcome */
 

@@ -1,11 +1,11 @@
 // Spec: prototype/deliverable2/interaction5/config
 // What both flows of config share.
-import { VALID, invalid } from "./verdict.js";
+import { VALID, invalid } from "../shared/verdict.js";
 
-/** @typedef {import("./item-collection.js").Item} Item */
-/** @typedef {import("./item-collection.js").Partition} Partition */
-/** @typedef {import("./turn-flow.js").Status} PlayerState */
-/** @typedef {{ status: "Valid" } | import("./verdict.js").Invalid} ConfigCheck */
+/** @typedef {import("../shared/item-collection.js").Item} Item */
+/** @typedef {import("../shared/item-collection.js").Partition} Partition */
+/** @typedef {import("../shared/turn-flow.js").Status} PlayerState */
+/** @typedef {{ status: "Valid" } | import("../shared/verdict.js").Invalid} ConfigCheck */
 /** @typedef {[(config: object) => boolean, string]} ConfigRule */
 /**
  * A value a flow does not produce is null.

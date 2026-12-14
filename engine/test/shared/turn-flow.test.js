@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { startTurnOrder } from "../src/turn-flow.js";
+import { startTurnOrder } from "../../src/shared/turn-flow.js";
 
 test("a turn order starts at position 1 with every player active", () => {
   assert.deepEqual(startTurnOrder(2), {
