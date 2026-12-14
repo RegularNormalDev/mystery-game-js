@@ -25,6 +25,9 @@ const publicApi = [
   "isGuessingResponseRoundOver",
   "playGuessingResponseTurn",
   "startGuessingResponseRound",
+  "dealPlayerSets",
+  "randomOpponentResponse",
+  "validateGuessingResponseConfig",
   // shared
   "SubsetKind",
   "createSubset",

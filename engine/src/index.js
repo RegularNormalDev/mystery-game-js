@@ -29,6 +29,11 @@ export {
   playGuessingResponseTurn,
   startGuessingResponseRound,
 } from "./shared/turn-flow.js";
+export {
+  dealPlayerSets,
+  randomOpponentResponse,
+  validateGuessingResponseConfig,
+} from "./config/config.js";
 
 // Shared by both flows: sets of items, random picks, turns and scenarios.
 export {

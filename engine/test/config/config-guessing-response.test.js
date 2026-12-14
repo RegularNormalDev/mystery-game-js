@@ -6,6 +6,9 @@ import { describe, test } from "node:test";
 import {
   Flow,
   ScenarioStatus,
+  dealPlayerSets,
+  randomOpponentResponse,
+  validateGuessingResponseConfig,
   runGuessingResponseScale,
   runScenario,
 } from "../../src/config/config.js";
@@ -172,6 +175,49 @@ describe("invalid input", () => {
       throw new TypeError("broken client");
     };
     assert.throws(() => scenario({ clientResponseFor }), TypeError);
+  });
+});
+
+describe("setting up a round by hand", () => {
+  test("validateGuessingResponseConfig names the first broken rule", () => {
+    const sizes = {
+      globalSize: 10,
+      playerCount: 4,
+      playerSetSize: 2,
+      guessSize: 3,
+    };
+    assert.deepEqual(validateGuessingResponseConfig(sizes), {
+      status: "Valid",
+    });
+    assert.equal(
+      validateGuessingResponseConfig({ ...sizes, guessSize: 10 }).reason,
+      "guess must be smaller than the global set",
+    );
+  });
+
+  test("dealPlayerSets gives each position its own items", () => {
+    const { randomInteger } = new LowestRandomSource();
+    const playerSets = dealPlayerSets([1, 2, 3, 4], 2, 2, randomInteger);
+    assert.deepEqual(
+      playerSets.map(({ ownerPosition, items }) => [ownerPosition, items]),
+      [
+        [1, [1, 2]],
+        [2, [3, 4]],
+      ],
+    );
+  });
+
+  test("randomOpponentResponse picks one of the allowed responses", () => {
+    const { partition } = scenario(G4, g4Source());
+    const { randomInteger } = new LowestRandomSource();
+    assert.deepEqual(
+      randomOpponentResponse(partition, 2, [2], randomInteger),
+      show(2),
+    );
+    assert.deepEqual(
+      randomOpponentResponse(partition, 2, [20], randomInteger),
+      skip,
+    );
   });
 });
 

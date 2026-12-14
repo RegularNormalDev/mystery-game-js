@@ -6,6 +6,11 @@ import { runGuessingResponseScenario } from "./config-guessing-response.js";
 
 export { ScenarioStatus, buildGlobalItemSet } from "./config-common.js";
 export { validateFinalAnswerConfig } from "./config-final-answer.js";
+export {
+  dealPlayerSets,
+  randomOpponentResponse,
+  validateGuessingResponseConfig,
+} from "./config-guessing-response.js";
 
 /** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
 /** @typedef {import("./config-common.js").ScenarioResult} ScenarioResult */

@@ -61,10 +61,16 @@ const guessingResponseRules = [
 ];
 
 /**
- * @param {GuessingResponseConfig} config
- * @returns {ConfigCheck}
+ * Says whether a round can be set up with these sizes.
+ *
+ * @example
+ * validateGuessingResponseConfig({ globalSize: 5, playerCount: 3,
+ *   playerSetSize: 2, guessSize: 1 }).status; // "Invalid"
+ *
+ * @param {Omit<GuessingResponseConfig, "flow" | "clientResponseFor">} config
+ * @returns {ConfigCheck} With the first broken rule as the reason.
  */
-function validateGuessingResponseConfig(config) {
+export function validateGuessingResponseConfig(config) {
   const common = validateCommonSettings(config);
   if (isInvalid(common)) {
     return common;
@@ -139,20 +145,36 @@ function finishGuessingResponseScenario(
  * @returns {Partition}
  */
 function partitionWithPlayerSets(globalItemSet, config, randomInteger) {
-  const playerSets = dealPlayerSets(globalItemSet, config, randomInteger);
+  const playerSets = dealPlayerSets(
+    globalItemSet,
+    config.playerCount,
+    config.playerSetSize,
+    randomInteger,
+  );
   return partitionItemSet(globalItemSet, playerSets);
 }
 
 /**
+ * Draws every Player Set, so that no two share an item.
+ *
+ * @example
+ * dealPlayerSets([1, 2, 3, 4], 2, 2, (low) => low); // 1 2, then 3 4
+ *
  * @param {Item[]} globalItemSet
- * @param {GuessingResponseConfig} config
+ * @param {number} playerCount
+ * @param {number} playerSetSize All sets together must fit in the global set.
  * @param {RandomInteger} randomInteger
  * @returns {ItemSubset[]} One Player Set per position.
  */
-function dealPlayerSets(globalItemSet, config, randomInteger) {
+export function dealPlayerSets(
+  globalItemSet,
+  playerCount,
+  playerSetSize,
+  randomInteger,
+) {
   let pool = [...globalItemSet];
-  return Array.from({ length: config.playerCount }, (_, index) => {
-    const items = drawFrom(pool, config.playerSetSize, randomInteger);
+  return Array.from({ length: playerCount }, (_, index) => {
+    const items = drawFrom(pool, playerSetSize, randomInteger);
     pool = pool.filter((item) => !items.includes(item));
     const kind = SubsetKind.PlayerSet;
     return createSubset(globalItemSet, kind, items, index + 1);
@@ -222,13 +244,21 @@ function chooseResponse(round, partition, config, randomInteger) {
 /**
  * An opponent picks at random among the allowed responses.
  *
+ * @example
+ * randomOpponentResponse(partition, 2, [4, 7], (low) => low);
+ *
  * @param {Partition} partition
  * @param {number} position
  * @param {Item[]} guess
  * @param {RandomInteger} randomInteger
  * @returns {Response}
  */
-function randomOpponentResponse(partition, position, guess, randomInteger) {
+export function randomOpponentResponse(
+  partition,
+  position,
+  guess,
+  randomInteger,
+) {
   const options = allowedResponses(matchingItems(partition, position, guess));
   return options[randomInteger(0, options.length - 1)];
 }
