@@ -1,7 +1,8 @@
-// Spec: prototype/deliverable1/interaction5/final-answer
-import { hasDuplicate } from "./item-set.js";
+// Spec: prototype/deliverable2/interaction1/final-answer
+import { SubsetKind, findSubset, hasDuplicate } from "./item-collection.js";
 
-/** @typedef {import("./item-set.js").Item} Item */
+/** @typedef {import("./item-collection.js").Item} Item */
+/** @typedef {import("./item-collection.js").Partition} Partition */
 /** @typedef {"Correct" | "Incorrect"} Verdict */
 /** @typedef {"Won" | "Lost" | "Undecided"} Outcome */
 
@@ -43,25 +44,27 @@ export const AnswerVerdict = Object.freeze({
 
 /**
  * Judges a player's single final answer: it must hold exactly the items of the
- * correct collection, in any order. It changes no state.
+ * Final Answer Set, in any order. It changes no state.
  *
  * @example
- * evaluateFinalAnswer([1, 3, 9], [9, 1, 3]); // "Correct"
+ * evaluateFinalAnswer(partition, [9, 1, 3]); // "Correct" when the set is 1 3 9
  *
- * @param {Item[]} correctCollection Never empty, no duplicates.
+ * @param {Partition} partition Its Final Answer Set is what is judged against.
  * @param {Item[]} finalAnswer
  * @returns {Verdict}
- * @throws {Error} When the correct collection breaks its precondition.
- * @throws {InvalidFinalAnswer} When the answer is empty, repeats an item or has
- *   another size.
+ * @throws {Error} When the partition has no Final Answer Set.
+ * @throws {InvalidFinalAnswer} When the answer is empty, repeats an item, has
+ *   an unknown item or has another size.
  */
-export function evaluateFinalAnswer(correctCollection, finalAnswer) {
-  assertCorrectCollection(correctCollection);
+export function evaluateFinalAnswer(partition, finalAnswer) {
+  const finalAnswerSet = findSubset(partition, SubsetKind.FinalAnswerSet);
+  assertFinalAnswerSet(finalAnswerSet, partition);
 
-  assertValidAnswer(finalAnswer, correctCollection.length);
+  const { items } = finalAnswerSet;
+  assertValidAnswer(finalAnswer, partition.globalItemSet, items.length);
 
   const answered = new Set(finalAnswer);
-  if (!correctCollection.every((item) => answered.has(item))) {
+  if (!items.every((item) => answered.has(item))) {
     return AnswerVerdict.Incorrect;
   }
   return AnswerVerdict.Correct;
@@ -71,15 +74,15 @@ export function evaluateFinalAnswer(correctCollection, finalAnswer) {
  * The win and lose rule of one answer. It knows nothing about players or turns.
  *
  * @example
- * resolveFinalAnswer([1, 3, 9], [1, 3]); // "Lost"
+ * resolveFinalAnswer(partition, [1, 3]); // "Lost" when the set is 1 3 9
  *
- * @param {Item[]} correctCollection
+ * @param {Partition} partition
  * @param {Item[]} finalAnswer
  * @returns {Outcome} "Won" or "Lost".
  * @throws {InvalidFinalAnswer} When the answer cannot be judged.
  */
-export function resolveFinalAnswer(correctCollection, finalAnswer) {
-  const verdict = evaluateFinalAnswer(correctCollection, finalAnswer);
+export function resolveFinalAnswer(partition, finalAnswer) {
+  const verdict = evaluateFinalAnswer(partition, finalAnswer);
   if (verdict === AnswerVerdict.Correct) {
     return AnswerOutcome.Won;
   }
@@ -111,40 +114,49 @@ export function resolveLastRemaining(remainingCount) {
 
 /**
  * @param {Item[]} finalAnswer
+ * @param {Item[]} globalItemSet
  * @param {number} expectedSize
  */
-function assertValidAnswer(finalAnswer, expectedSize) {
-  if (finalAnswer.length === 0) {
-    throw new InvalidFinalAnswer("empty answer", finalAnswer, expectedSize);
-  }
-  if (hasDuplicate(finalAnswer)) {
-    throw new InvalidFinalAnswer("duplicate item", finalAnswer, expectedSize);
-  }
-  // Strict size, so extra items never give a player an advantage (D1).
-  if (finalAnswer.length !== expectedSize) {
-    const reason = "size differs from the correct collection";
+function assertValidAnswer(finalAnswer, globalItemSet, expectedSize) {
+  const reason = answerFault(finalAnswer, globalItemSet, expectedSize);
+  if (reason !== null) {
     throw new InvalidFinalAnswer(reason, finalAnswer, expectedSize);
   }
 }
 
-/** @param {Item[]} correctCollection */
-function assertCorrectCollection(correctCollection) {
-  if (correctCollection.length === 0) {
-    rejectCorrectCollection("must not be empty", correctCollection);
+/**
+ * @param {Item[]} finalAnswer
+ * @param {Item[]} globalItemSet
+ * @param {number} expectedSize
+ * @returns {string | null} The first rule the answer breaks.
+ */
+function answerFault(finalAnswer, globalItemSet, expectedSize) {
+  if (finalAnswer.length === 0) {
+    return "empty answer";
   }
-  if (hasDuplicate(correctCollection)) {
-    rejectCorrectCollection("must not contain duplicates", correctCollection);
+  if (hasDuplicate(finalAnswer)) {
+    return "duplicate item";
   }
+  if (!finalAnswer.every((item) => globalItemSet.includes(item))) {
+    return "item is not in the global set";
+  }
+  // Strict size, so extra items never give a player an advantage (D1).
+  if (finalAnswer.length !== expectedSize) {
+    return "size differs from the Final Answer Set";
+  }
+  return null;
 }
 
 /**
- * @param {string} reason
- * @param {Item[]} correctCollection
- * @returns {never}
+ * @param {object | null} finalAnswerSet
+ * @param {Partition} partition
  */
-function rejectCorrectCollection(reason, correctCollection) {
-  const received = JSON.stringify(correctCollection);
+function assertFinalAnswerSet(finalAnswerSet, partition) {
+  if (finalAnswerSet !== null) {
+    return;
+  }
+  const received = JSON.stringify(partition.subsets);
   throw new Error(
-    `the correct collection ${reason}: expected one or more distinct items, got ${received}`,
+    `the partition has no Final Answer Set: expected a FinalAnswerSet subset, got ${received}`,
   );
 }

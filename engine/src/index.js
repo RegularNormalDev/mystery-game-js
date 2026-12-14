@@ -7,6 +7,12 @@ export {
   evaluateFinalAnswer,
   resolveFinalAnswer,
 } from "./final-answer.js";
+export {
+  SubsetKind,
+  createSubset,
+  findSubset,
+  partitionItemSet,
+} from "./item-collection.js";
 export { INVALID_SELECTION, pickRandomItems } from "./randomness.js";
 export {
   PlayerStatus,

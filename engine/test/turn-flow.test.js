@@ -1,8 +1,9 @@
-// Cases F, I and P: prototype/deliverable1/interaction5/turn-flow
+// Cases F, I and P: prototype/deliverable2/interaction1/turn-flow
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { InvalidFinalAnswer } from "../src/final-answer.js";
+import { SubsetKind, partitionItemSet } from "../src/item-collection.js";
 import { pickRandomItems } from "../src/randomness.js";
 import {
   PlayerStatus,
@@ -14,7 +15,10 @@ import {
 } from "../src/turn-flow.js";
 
 const { Active, Eliminated, Winner } = PlayerStatus;
-const correctCollection = [1, 9];
+const partition = partitionItemSet(
+  [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  [{ kind: SubsetKind.FinalAnswerSet, items: [1, 9], ownerPosition: null }],
+);
 const correctAnswer = [9, 1];
 const wrongAnswer = [1, 3];
 
@@ -28,7 +32,7 @@ function statusesOf(match) {
 
 function playWrongTurns(match, turns) {
   for (let turn = 0; turn < turns; turn += 1) {
-    playTurn(match, correctCollection, wrongAnswer);
+    playTurn(match, partition, wrongAnswer);
   }
   return match;
 }
@@ -41,7 +45,7 @@ describe("game results", () => {
   });
 
   test("F2 a correct answer makes the only winner and ends the match", () => {
-    const match = playTurn(startMatch(3), correctCollection, correctAnswer);
+    const match = playTurn(startMatch(3), partition, correctAnswer);
     assert.deepEqual(statusesOf(match), [Winner, Active, Active]);
     assert.equal(isOver(match), true);
   });
@@ -61,7 +65,7 @@ describe("game results", () => {
     const { randomInteger } = new LowestRandomSource();
     const match = playWrongTurns(startMatch(3), 1);
     const opponentAnswer = pickRandomItems([1, 3, 9], 2, randomInteger);
-    playTurn(match, correctCollection, opponentAnswer);
+    playTurn(match, partition, opponentAnswer);
     assert.deepEqual(statusesOf(match), [Eliminated, Eliminated, Winner]);
     assert.equal(isOver(match), true);
   });
@@ -72,13 +76,13 @@ describe("game results", () => {
   });
 
   test("F7 with 2 players, a correct answer leaves the other active", () => {
-    const match = playTurn(startMatch(2), correctCollection, correctAnswer);
+    const match = playTurn(startMatch(2), partition, correctAnswer);
     assert.deepEqual(statusesOf(match), [Winner, Active]);
   });
 
   test("F8 a correct second answer makes the only winner", () => {
     const match = playWrongTurns(startMatch(3), 1);
-    playTurn(match, correctCollection, correctAnswer);
+    playTurn(match, partition, correctAnswer);
     assert.deepEqual(statusesOf(match), [Eliminated, Winner, Active]);
   });
 
@@ -91,9 +95,9 @@ describe("game results", () => {
 describe("invalid input", () => {
   test("I1 an invalid answer changes nothing", () => {
     const match = startMatch(3);
-    for (const invalidAnswer of [[], [1, 1], [1]]) {
+    for (const invalidAnswer of [[], [1, 1], [1, 99], [1]]) {
       assert.throws(
-        () => playTurn(match, correctCollection, invalidAnswer),
+        () => playTurn(match, partition, invalidAnswer),
         InvalidFinalAnswer,
       );
     }
@@ -110,8 +114,8 @@ describe("precondition failures", () => {
   });
 
   test("P2 no turn can be played once the match is over", () => {
-    const match = playTurn(startMatch(3), correctCollection, correctAnswer);
-    assert.throws(() => playTurn(match, correctCollection, correctAnswer), {
+    const match = playTurn(startMatch(3), partition, correctAnswer);
+    assert.throws(() => playTurn(match, partition, correctAnswer), {
       message: /already over.*Winner/,
     });
   });

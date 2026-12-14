@@ -40,10 +40,7 @@ test.describe("scenario: invalid input", () => {
       ["--global", "1", "--subset", "1"],
       "global set must have at least 2 items",
     ],
-    [
-      ["--global", "5", "--subset", "0"],
-      "correct collection must not be empty",
-    ],
+    [["--global", "5", "--subset", "0"], "final answer set must not be empty"],
     [
       ["--global", "5", "--subset", "5"],
       "subset must be smaller than the global set",
@@ -66,7 +63,7 @@ test.describe("scenario: invalid input", () => {
   const invalidAnswers = [
     ["empty", "empty answer"],
     ["duplicate", "duplicate item"],
-    ["short", "size differs from the correct collection"],
+    ["short", "size differs from the Final Answer Set"],
   ];
   for (const [answer, reason] of invalidAnswers) {
     test(`a ${answer} answer is invalid: ${reason}`, async () => {
@@ -120,9 +117,9 @@ test.describe("play", () => {
     expect(countLines(stdout, /^Winner: player \d+$/)).toBe(1);
   });
 
-  test("replaying a seed with its correct collection wins", async () => {
+  test("replaying a seed with its Final Answer Set wins", async () => {
     const first = await runCli(["play", "--seed", "21"], "1 2 3\n");
-    const correct = first.stdout.match(/^Correct collection: (.+)$/m)[1];
+    const correct = first.stdout.match(/^Final Answer Set: (.+)$/m)[1];
     const second = await runCli(["play", "--seed", "21"], `${correct}\n`);
     expect(second.stdout).toContain(`Player 1 answers ${correct}: Winner`);
     expect(second.stdout).toContain("Winner: player 1");

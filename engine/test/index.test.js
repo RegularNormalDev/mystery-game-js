@@ -11,6 +11,11 @@ const publicApi = [
   "InvalidFinalAnswer",
   "evaluateFinalAnswer",
   "resolveFinalAnswer",
+  // item-collection
+  "SubsetKind",
+  "createSubset",
+  "findSubset",
+  "partitionItemSet",
   // randomness
   "INVALID_SELECTION",
   "pickRandomItems",
@@ -33,7 +38,7 @@ test("the package entry exports exactly the public API", () => {
 });
 
 test("engine internals are not reachable through the package", async () => {
-  await assert.rejects(import("mystery-game-engine/src/item-set.js"), {
+  await assert.rejects(import("mystery-game-engine/src/item-collection.js"), {
     code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
   });
 });

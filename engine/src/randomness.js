@@ -1,7 +1,7 @@
-// Spec: prototype/deliverable1/interaction4/randomness
-import { hasDuplicate } from "./item-set.js";
+// Spec: prototype/deliverable2/interaction1/randomness
+import { assertGlobalItemSet } from "./item-collection.js";
 
-/** @typedef {import("./item-set.js").Item} Item */
+/** @typedef {import("./item-collection.js").Item} Item */
 /** @typedef {(low: number, high: number) => number} RandomInteger Inclusive. */
 
 /** The answer to a request for fewer than 1 item, or for the whole set or more. */
@@ -43,26 +43,4 @@ function shuffleFirst(pool, count, randomInteger) {
     [pool[position], pool[chosen]] = [pool[chosen], pool[position]];
   }
   return pool.slice(0, count);
-}
-
-/** @param {Item[]} globalItemSet */
-function assertGlobalItemSet(globalItemSet) {
-  if (globalItemSet.length < 2) {
-    rejectGlobalItemSet("must have at least 2 items", globalItemSet);
-  }
-  if (hasDuplicate(globalItemSet)) {
-    rejectGlobalItemSet("must not contain duplicates", globalItemSet);
-  }
-}
-
-/**
- * @param {string} reason
- * @param {Item[]} globalItemSet
- * @returns {never}
- */
-function rejectGlobalItemSet(reason, globalItemSet) {
-  const received = JSON.stringify(globalItemSet);
-  throw new Error(
-    `the global set ${reason}: expected two or more distinct items, got ${received}`,
-  );
 }

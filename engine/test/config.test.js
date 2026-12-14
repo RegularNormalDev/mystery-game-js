@@ -1,4 +1,4 @@
-// Cases T, I and R: prototype/deliverable1/interaction5/config
+// Cases T, I and R: prototype/deliverable2/interaction1/config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -33,9 +33,16 @@ class SeededRandomSource {
 const correctAnswer = (correctCollection) => correctCollection;
 const emptyAnswer = () => [];
 const shortAnswer = (correctCollection) => correctCollection.slice(1);
+const unknownItem = ([first, second]) => [first, second, 99];
 const duplicateAnswer = ([first]) => [first, first];
-// 0 is never in a global set, so one correct item is always missing.
-const wrongAnswer = ([, ...rest]) => [0, ...rest];
+// The first item not in the Final Answer Set replaces one of its items.
+const wrongAnswer = (finalAnswerSet) => {
+  let other = 1;
+  while (finalAnswerSet.includes(other)) {
+    other += 1;
+  }
+  return [other, ...finalAnswerSet.slice(1)];
+};
 
 function scenario(overrides) {
   const config = {
@@ -91,10 +98,10 @@ describe("game results", () => {
 });
 
 const tooFewItems = "global set must have at least 2 items";
-const emptyCollection = "correct collection must not be empty";
+const emptyCollection = "final answer set must not be empty";
 const subsetTooLarge = "subset must be smaller than the global set";
 const tooFewPlayers = "at least 2 players are needed";
-const wrongSize = "size differs from the correct collection";
+const wrongSize = "size differs from the Final Answer Set";
 
 describe("invalid input", () => {
   const invalidScenarios = [
@@ -111,6 +118,11 @@ describe("invalid input", () => {
       "I10 a short answer",
       { ...average, clientAnswerFor: shortAnswer },
       wrongSize,
+    ],
+    [
+      "I11 an unknown item",
+      { ...average, clientAnswerFor: unknownItem },
+      "item is not in the global set",
     ],
   ];
 

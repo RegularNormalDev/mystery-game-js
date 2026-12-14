@@ -4,7 +4,7 @@
 /**
  * @typedef {object} CommandOptions
  * @property {number | number[]} global Size of the global set (a list for scale).
- * @property {number | number[]} subset Size of the correct collection.
+ * @property {number | number[]} subset Size of the Final Answer Set.
  * @property {number | number[]} players Number of players.
  * @property {string} answer Client answer name, for scenario and scale.
  * @property {number | undefined} seed Makes the run repeatable.

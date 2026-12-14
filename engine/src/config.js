@@ -1,14 +1,22 @@
-// Spec: prototype/deliverable1/interaction5/config
+// Spec: prototype/deliverable2/interaction1/config
 // Builds and runs scenarios. It holds no game rules of its own.
 import { InvalidFinalAnswer } from "./final-answer.js";
+import {
+  SubsetKind,
+  createSubset,
+  findSubset,
+  partitionItemSet,
+} from "./item-collection.js";
 import { pickRandomItems } from "./randomness.js";
 import { PlayerStatus, isOver, playTurn, startMatch } from "./turn-flow.js";
+import { VALID, invalid, isInvalid } from "./verdict.js";
 
-/** @typedef {import("./item-set.js").Item} Item */
+/** @typedef {import("./item-collection.js").Item} Item */
+/** @typedef {import("./item-collection.js").Partition} Partition */
 /** @typedef {import("./randomness.js").RandomInteger} RandomInteger */
 /** @typedef {import("./turn-flow.js").Match} Match */
 /** @typedef {import("./turn-flow.js").Status} PlayerState */
-/** @typedef {(correctCollection: Item[]) => Item[]} ClientAnswer */
+/** @typedef {(finalAnswerSet: Item[]) => Item[]} ClientAnswer */
 /**
  * @typedef {object} ScenarioConfig
  * @property {number} globalSize
@@ -23,7 +31,7 @@ import { PlayerStatus, isOver, playTurn, startMatch } from "./turn-flow.js";
  * @property {PlayerState | null} clientStatus
  * @property {number | null} winnerPosition Null only when invalid.
  */
-/** @typedef {{ status: "Valid" } | { status: "Invalid", reason: string }} ConfigCheck */
+/** @typedef {{ status: "Valid" } | import("./verdict.js").Invalid} ConfigCheck */
 
 export const ScenarioStatus = Object.freeze({
   Completed: "Completed",
@@ -33,7 +41,7 @@ export const ScenarioStatus = Object.freeze({
 /** @type {[(config: ScenarioConfig) => boolean, string][]} */
 const brokenConfigRules = [
   [(config) => config.globalSize < 2, "global set must have at least 2 items"],
-  [(config) => config.subsetSize < 1, "correct collection must not be empty"],
+  [(config) => config.subsetSize < 1, "final answer set must not be empty"],
   [
     (config) => config.subsetSize >= config.globalSize,
     "subset must be smaller than the global set",
@@ -72,9 +80,9 @@ export function buildGlobalItemSet(globalSize) {
 export function validateConfig(config) {
   const broken = brokenConfigRules.find(([isBroken]) => isBroken(config));
   if (broken) {
-    return { status: ScenarioStatus.Invalid, reason: broken[1] };
+    return invalid(broken[1]);
   }
-  return { status: "Valid" };
+  return VALID;
 }
 
 /**
@@ -91,19 +99,19 @@ export function validateConfig(config) {
  */
 export function runScenario(config, randomInteger) {
   const check = validateConfig(config);
-  if (check.status === ScenarioStatus.Invalid) {
+  if (isInvalid(check)) {
     return invalidResult(check.reason);
   }
   const globalItemSet = buildGlobalItemSet(config.globalSize);
   const draw = () =>
     pickRandomItems(globalItemSet, config.subsetSize, randomInteger);
-  const correctCollection = draw();
+  const partition = dealFinalAnswerSet(globalItemSet, draw());
   const match = startMatch(config.playerCount);
-  const reason = playClientTurn(match, correctCollection, config);
+  const reason = playClientTurn(match, partition, config);
   if (reason !== null) {
     return invalidResult(reason);
   }
-  playOpponents(match, correctCollection, draw);
+  playOpponents(match, partition, draw);
   return completedResult(match);
 }
 
@@ -141,17 +149,33 @@ export function runScale(
 }
 
 /**
+ * Never Invalid: the config was validated and the items were drawn from the set.
+ *
+ * @param {Item[]} globalItemSet
+ * @param {Item[]} drawnItems
+ * @returns {Partition}
+ */
+function dealFinalAnswerSet(globalItemSet, drawnItems) {
+  const finalAnswerSet = createSubset(
+    globalItemSet,
+    SubsetKind.FinalAnswerSet,
+    drawnItems,
+  );
+  return partitionItemSet(globalItemSet, [finalAnswerSet]);
+}
+
+/**
  * Position 1 is the client, and the only player whose answer can be invalid.
  *
  * @param {Match} match Changed in place.
- * @param {Item[]} correctCollection
+ * @param {Partition} partition
  * @param {ScenarioConfig} config
  * @returns {string | null} Why the answer cannot be judged, if it cannot.
  */
-function playClientTurn(match, correctCollection, config) {
+function playClientTurn(match, partition, config) {
+  const { items } = findSubset(partition, SubsetKind.FinalAnswerSet);
   try {
-    const clientAnswer = config.clientAnswerFor(correctCollection);
-    playTurn(match, correctCollection, clientAnswer);
+    playTurn(match, partition, config.clientAnswerFor([...items]));
     return null;
   } catch (error) {
     if (!(error instanceof InvalidFinalAnswer)) {
@@ -163,12 +187,12 @@ function playClientTurn(match, correctCollection, config) {
 
 /**
  * @param {Match} match Changed in place.
- * @param {Item[]} correctCollection
+ * @param {Partition} partition
  * @param {() => Item[]} drawAnswer
  */
-function playOpponents(match, correctCollection, drawAnswer) {
+function playOpponents(match, partition, drawAnswer) {
   while (!isOver(match)) {
-    playTurn(match, correctCollection, drawAnswer());
+    playTurn(match, partition, drawAnswer());
   }
 }
 

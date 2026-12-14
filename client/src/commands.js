@@ -33,7 +33,7 @@ export const HELP_TEXT = `Commands:
 
 Options:
   --global N   Size of the global set (default 10)
-  --subset N   Size of the correct collection (default 3)
+  --subset N   Size of the Final Answer Set (default 3)
   --players N  Number of players (default 4)
   --answer A   Client answer for scenario and scale:
                correct, wrong, short, empty, duplicate (default correct)
@@ -83,7 +83,7 @@ function scenarioCommand(options, { terminal, randomInteger, debugLog }) {
   debugLog("scenario.result", { result });
   terminal.print(
     [
-      `Scenario: global set ${config.globalSize}, correct collection ${config.subsetSize}, players ${config.playerCount}, answer ${options.answer}`,
+      `Scenario: global set ${config.globalSize}, final answer set ${config.subsetSize}, players ${config.playerCount}, answer ${options.answer}`,
       ...formatScenarioResult(result),
     ].join("\n"),
   );

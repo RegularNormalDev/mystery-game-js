@@ -3,9 +3,12 @@
 import {
   InvalidFinalAnswer,
   PlayerStatus,
+  SubsetKind,
   buildGlobalItemSet,
+  createSubset,
   currentPlayer,
   isOver,
+  partitionItemSet,
   pickRandomItems,
   playTurn,
   startMatch,
@@ -19,8 +22,8 @@ import { formatItems } from "./output.js";
 /** @typedef {import("./arguments.js").CommandOptions} CommandOptions */
 /**
  * @typedef {object} PlayState
- * @property {number[]} globalItemSet
- * @property {number[]} correctCollection
+ * @property {ReturnType<typeof partitionItemSet>} partition
+ * @property {number[]} finalAnswerSet
  * @property {ReturnType<typeof startMatch>} match
  * @property {Set<number>} answeredPositions Players who gave a judged answer.
  */
@@ -67,7 +70,7 @@ function setUpMatch(options, context) {
 }
 
 /**
- * Draws the correct collection for valid sizes and tells the player the rules.
+ * Draws the Final Answer Set for valid sizes and tells the player the rules.
  *
  * @param {{ globalSize: number, subsetSize: number, playerCount: number }} sizes
  * @param {CommandContext} context
@@ -75,22 +78,33 @@ function setUpMatch(options, context) {
  */
 function dealMatch(sizes, { terminal, randomInteger, debugLog }) {
   const globalItemSet = buildGlobalItemSet(sizes.globalSize);
-  const correctCollection = pickRandomItems(
+  const finalAnswerSet = pickRandomItems(
     globalItemSet,
     sizes.subsetSize,
     randomInteger,
   );
-  debugLog("play.start", { sizes, correctCollection });
+  debugLog("play.start", { sizes, finalAnswerSet });
   terminal.print(`Global set: ${formatItems(globalItemSet)}`);
   terminal.print(
     `Pick ${sizes.subsetSize} items. You are player 1 of ${sizes.playerCount}.`,
   );
   return {
-    globalItemSet,
-    correctCollection,
+    partition: splitGlobalSet(globalItemSet, finalAnswerSet),
+    finalAnswerSet,
     match: startMatch(sizes.playerCount),
     answeredPositions: new Set(),
   };
+}
+
+/**
+ * @param {number[]} globalItemSet
+ * @param {number[]} finalAnswerSet Drawn from the global set.
+ * @returns {ReturnType<typeof partitionItemSet>}
+ */
+function splitGlobalSet(globalItemSet, finalAnswerSet) {
+  const kind = SubsetKind.FinalAnswerSet;
+  const subset = createSubset(globalItemSet, kind, finalAnswerSet);
+  return partitionItemSet(globalItemSet, [subset]);
 }
 
 /**
@@ -141,7 +155,7 @@ function readAnswer(line) {
 function tryTurn(state, answer, terminal) {
   const position = currentPlayer(state.match).position;
   try {
-    playTurn(state.match, state.correctCollection, answer);
+    playTurn(state.match, state.partition, answer);
   } catch (error) {
     if (!(error instanceof InvalidFinalAnswer)) {
       throw error;
@@ -158,15 +172,15 @@ function tryTurn(state, answer, terminal) {
  * @param {CommandContext} context
  */
 function playOpponentTurns(state, { terminal, randomInteger }) {
-  const { globalItemSet, correctCollection, match } = state;
+  const { partition, finalAnswerSet, match } = state;
   while (!isOver(match)) {
     const position = currentPlayer(match).position;
     const answer = pickRandomItems(
-      globalItemSet,
-      correctCollection.length,
+      partition.globalItemSet,
+      finalAnswerSet.length,
       randomInteger,
     );
-    playTurn(match, correctCollection, answer);
+    playTurn(match, partition, answer);
     reportTurn(state, position, answer, terminal);
   }
 }
@@ -190,7 +204,7 @@ function reportTurn(state, position, answer, terminal) {
  * @param {CommandContext} context
  */
 function reportEnd(state, { terminal, debugLog }) {
-  const { match, correctCollection, answeredPositions } = state;
+  const { match, finalAnswerSet, answeredPositions } = state;
   const winner = match.players.find(
     (player) => player.status === PlayerStatus.Winner,
   );
@@ -199,7 +213,7 @@ function reportEnd(state, { terminal, debugLog }) {
       `Player ${winner.position} is the last player left and wins without answering.`,
     );
   }
-  terminal.print(`Correct collection: ${formatItems(correctCollection)}`);
+  terminal.print(`Final Answer Set: ${formatItems(finalAnswerSet)}`);
   terminal.print(`Winner: player ${winner.position}`);
   debugLog("play.end", { winnerPosition: winner.position });
 }

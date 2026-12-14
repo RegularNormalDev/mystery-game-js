@@ -1,4 +1,4 @@
-// Cases T, W, I and P: prototype/deliverable1/interaction5/final-answer
+// Cases T, W, I and P: prototype/deliverable2/interaction1/final-answer
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -10,9 +10,22 @@ import {
   resolveFinalAnswer,
   resolveLastRemaining,
 } from "../src/final-answer.js";
+import { SubsetKind, partitionItemSet } from "../src/item-collection.js";
 
 const { Correct, Incorrect } = AnswerVerdict;
 const { Won, Lost, Undecided } = AnswerOutcome;
+
+const globalItemSet = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+/** A partition whose Final Answer Set holds these items. */
+function withFinalAnswerSet(items) {
+  const kind = SubsetKind.FinalAnswerSet;
+  return partitionItemSet(globalItemSet, [
+    { kind, items, ownerPosition: null },
+  ]);
+}
+
+const P = withFinalAnswerSet([1, 3, 9]);
 
 function assertInvalidAnswer(judge, reason) {
   assert.throws(judge, (error) => {
@@ -41,21 +54,19 @@ describe("game results", () => {
     ["T5 a single wrong item is incorrect", [1], [2], Incorrect],
   ];
 
-  for (const [name, correctCollection, finalAnswer, verdict] of verdictCases) {
+  for (const [name, items, finalAnswer, verdict] of verdictCases) {
     test(name, () => {
-      assert.equal(
-        evaluateFinalAnswer(correctCollection, finalAnswer),
-        verdict,
-      );
+      const partition = withFinalAnswerSet(items);
+      assert.equal(evaluateFinalAnswer(partition, finalAnswer), verdict);
     });
   }
 
   test("W1 a correct answer wins", () => {
-    assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 9]), Won);
+    assert.equal(resolveFinalAnswer(P, [1, 3, 9]), Won);
   });
 
   test("W2 an incorrect answer loses", () => {
-    assert.equal(resolveFinalAnswer([1, 3, 9], [1, 3, 8]), Lost);
+    assert.equal(resolveFinalAnswer(P, [1, 3, 8]), Lost);
   });
 
   test("W3 the only player remaining wins", () => {
@@ -68,7 +79,8 @@ describe("game results", () => {
 });
 
 describe("invalid input", () => {
-  const wrongSize = "size differs from the correct collection";
+  const wrongSize = "size differs from the Final Answer Set";
+  const unknownItem = "item is not in the global set";
   const invalidCases = [
     ["I1 fewer items", [1, 3, 9], [1, 3], wrongSize],
     ["I2 more items", [1, 3, 9], [1, 3, 9, 5], wrongSize],
@@ -76,37 +88,34 @@ describe("invalid input", () => {
     ["I4 a duplicate, same size", [1, 3, 9], [1, 1, 3], "duplicate item"],
     ["I5 a duplicate, more items", [1, 3, 9], [1, 1, 3, 9], "duplicate item"],
     ["I6 an empty answer to one item", [1], [], "empty answer"],
+    ["I8 an unknown item", [1, 3, 9], [1, 3, 99], unknownItem],
+    ["I9 unknown is checked before size", [1, 3, 9], [99], unknownItem],
   ];
 
-  for (const [name, correctCollection, finalAnswer, reason] of invalidCases) {
+  for (const [name, items, finalAnswer, reason] of invalidCases) {
     test(name, () => {
+      const partition = withFinalAnswerSet(items);
       assertInvalidAnswer(
-        () => evaluateFinalAnswer(correctCollection, finalAnswer),
+        () => evaluateFinalAnswer(partition, finalAnswer),
         reason,
       );
     });
   }
 
   test("I7 an invalid answer has no outcome", () => {
-    assertInvalidAnswer(
-      () => resolveFinalAnswer([1, 3, 9], []),
-      "empty answer",
-    );
+    assertInvalidAnswer(() => resolveFinalAnswer(P, []), "empty answer");
   });
 });
 
 describe("precondition failures", () => {
-  test("P1 the correct collection is empty", () => {
+  test("P1 the partition has no Final Answer Set", () => {
+    const kind = SubsetKind.Player;
+    const partition = partitionItemSet(globalItemSet, [
+      { kind, items: [1], ownerPosition: 1 },
+    ]);
     assertPreconditionFails(
-      () => evaluateFinalAnswer([], [1]),
-      /must not be empty.*got \[\]/,
-    );
-  });
-
-  test("P2 the correct collection has a duplicate", () => {
-    assertPreconditionFails(
-      () => evaluateFinalAnswer([1, 1, 3], [1, 3, 9]),
-      /must not contain duplicates.*got \[1,1,3\]/,
+      () => evaluateFinalAnswer(partition, [1]),
+      /no Final Answer Set/,
     );
   });
 

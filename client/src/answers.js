@@ -2,21 +2,21 @@
 // an answer is correct, wrong or invalid is decided by the engine.
 
 /** @typedef {number} Item */
-/** @typedef {(correctCollection: Item[]) => Item[]} ClientAnswer */
+/** @typedef {(finalAnswerSet: Item[]) => Item[]} ClientAnswer */
 
 /** @type {Record<string, ClientAnswer>} */
 const answerBuilders = {
-  correct: (correctCollection) => [...correctCollection],
-  wrong: (correctCollection) => [
-    smallestMissingItem(correctCollection),
-    ...correctCollection.slice(1),
+  correct: (finalAnswerSet) => [...finalAnswerSet],
+  wrong: (finalAnswerSet) => [
+    smallestMissingItem(finalAnswerSet),
+    ...finalAnswerSet.slice(1),
   ],
-  short: (correctCollection) => correctCollection.slice(1),
+  short: (finalAnswerSet) => finalAnswerSet.slice(1),
   empty: () => [],
-  duplicate: (correctCollection) => [
-    correctCollection[0],
-    correctCollection[0],
-    ...correctCollection.slice(2),
+  duplicate: (finalAnswerSet) => [
+    finalAnswerSet[0],
+    finalAnswerSet[0],
+    ...finalAnswerSet.slice(2),
   ],
 };
 
@@ -47,12 +47,12 @@ export function clientAnswerFor(answerName) {
  * The global set is 1 to N and the collection is smaller than it, so the
  * smallest whole number missing from the collection is in the global set.
  *
- * @param {Item[]} correctCollection
+ * @param {Item[]} finalAnswerSet
  * @returns {Item}
  */
-function smallestMissingItem(correctCollection) {
+function smallestMissingItem(finalAnswerSet) {
   let candidate = 1;
-  while (correctCollection.includes(candidate)) {
+  while (finalAnswerSet.includes(candidate)) {
     candidate += 1;
   }
   return candidate;

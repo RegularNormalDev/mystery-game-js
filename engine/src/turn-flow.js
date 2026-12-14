@@ -1,11 +1,12 @@
-// Spec: prototype/deliverable1/interaction5/turn-flow
+// Spec: prototype/deliverable2/interaction1/turn-flow
 import {
   AnswerOutcome,
   resolveFinalAnswer,
   resolveLastRemaining,
 } from "./final-answer.js";
 
-/** @typedef {import("./item-set.js").Item} Item */
+/** @typedef {import("./item-collection.js").Item} Item */
+/** @typedef {import("./item-collection.js").Partition} Partition */
 /** @typedef {import("./final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
 /** @typedef {"Active" | "Eliminated" | "Winner"} Status */
 /** @typedef {{ position: number, status: Status }} Player */
@@ -100,19 +101,19 @@ export function isOver(match) {
  * match; a wrong one eliminates the player and passes the turn.
  *
  * @example
- * playTurn(startMatch(2), [1, 9], [1, 3]); // position 2 is now "Winner"
+ * playTurn(startMatch(2), partition, [1, 3]); // a wrong answer: 2 wins
  *
  * @param {Match} match Changed in place.
- * @param {Item[]} correctCollection
+ * @param {Partition} partition Handed to final-answer; the match owns no set.
  * @param {Item[]} finalAnswer
  * @returns {Match}
  * @throws {Error} When the match is already over.
  * @throws {InvalidFinalAnswer} Before any status changes.
  */
-export function playTurn(match, correctCollection, finalAnswer) {
+export function playTurn(match, partition, finalAnswer) {
   assertNotOver(match);
 
-  const outcome = resolveFinalAnswer(correctCollection, finalAnswer);
+  const outcome = resolveFinalAnswer(partition, finalAnswer);
   const player = currentPlayer(match);
   if (outcome === AnswerOutcome.Won) {
     player.status = PlayerStatus.Winner;
