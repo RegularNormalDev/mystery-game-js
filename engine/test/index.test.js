@@ -16,6 +16,13 @@ const publicApi = [
   "createSubset",
   "findSubset",
   "partitionItemSet",
+  // guessing-response
+  "InvalidGuess",
+  "InvalidResponse",
+  "ResponseType",
+  "allowedResponses",
+  "matchingItems",
+  "respondToGuess",
   // randomness
   "INVALID_SELECTION",
   "pickRandomItems",

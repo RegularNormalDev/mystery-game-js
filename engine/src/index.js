@@ -13,6 +13,14 @@ export {
   findSubset,
   partitionItemSet,
 } from "./item-collection.js";
+export {
+  InvalidGuess,
+  InvalidResponse,
+  ResponseType,
+  allowedResponses,
+  matchingItems,
+  respondToGuess,
+} from "./guessing-response.js";
 export { INVALID_SELECTION, pickRandomItems } from "./randomness.js";
 export {
   PlayerStatus,
