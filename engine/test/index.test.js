@@ -32,6 +32,9 @@ const publicApi = [
   "isOver",
   "playTurn",
   "startMatch",
+  "isGuessingRoundOver",
+  "playGuessTurn",
+  "startGuessingRound",
   // config
   "ScenarioStatus",
   "buildGlobalItemSet",

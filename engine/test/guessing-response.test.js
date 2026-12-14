@@ -5,25 +5,13 @@ import { describe, test } from "node:test";
 import {
   InvalidGuess,
   InvalidResponse,
-  ResponseType,
   allowedResponses,
   matchingItems,
   respondToGuess,
 } from "../src/guessing-response.js";
-import { SubsetKind, partitionItemSet } from "../src/item-collection.js";
+import { show, skip, withPlayerSets } from "./player-sets.js";
 
-const { FinalAnswerSet, Player } = SubsetKind;
-const P = partitionItemSet(
-  [1, 2, 3, 4, 5, 6, 7, 8],
-  [
-    { kind: FinalAnswerSet, items: [1, 2], ownerPosition: null },
-    { kind: Player, items: [3, 4, 5], ownerPosition: 1 },
-    { kind: Player, items: [6], ownerPosition: 2 },
-  ],
-);
-
-const skip = { type: ResponseType.Skip };
-const show = (item) => ({ type: ResponseType.Show, item });
+const P = withPlayerSets([3, 4, 5], [6]);
 const allowedFor = (guess) => allowedResponses(matchingItems(P, 1, guess));
 const respond = (guess, response) => respondToGuess(P, 1, guess, response);
 const sorted = (items) => [...items].sort((a, b) => a - b);

@@ -1,13 +1,24 @@
-// Spec: prototype/deliverable2/interaction1/turn-flow
+// Spec: prototype/deliverable2/interaction3/turn-flow
 import {
   AnswerOutcome,
   resolveFinalAnswer,
   resolveLastRemaining,
 } from "./final-answer.js";
+import { ResponseType, respondToGuess } from "./guessing-response.js";
 
 /** @typedef {import("./item-collection.js").Item} Item */
 /** @typedef {import("./item-collection.js").Partition} Partition */
 /** @typedef {import("./final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
+/** @typedef {import("./guessing-response.js").Response} Response */
+/** @typedef {import("./guessing-response.js").InvalidGuess} InvalidGuess */
+/** @typedef {import("./guessing-response.js").InvalidResponse} InvalidResponse */
+/**
+ * @typedef {object} GuessingRound
+ * @property {Match} match Used only for the turn order.
+ * @property {Item[]} guess
+ * @property {number | null} shownBy Position that showed an item.
+ * @property {Item | null} shownItem
+ */
 /** @typedef {"Active" | "Eliminated" | "Winner"} Status */
 /** @typedef {{ position: number, status: Status }} Player */
 /**
@@ -123,6 +134,79 @@ export function playTurn(match, partition, finalAnswer) {
   player.status = PlayerStatus.Eliminated;
   crownLastRemaining(match);
   return advance(match);
+}
+
+/**
+ * Starts a round to respond to a given guess, apart from any final-answer
+ * match. No player owns the guess.
+ *
+ * @example
+ * startGuessingRound(3, [4, 7]).match.currentPosition; // 1
+ *
+ * @param {number} playerCount At least 2.
+ * @param {Item[]} guess Checked at the first response.
+ * @returns {GuessingRound}
+ * @throws {Error} With fewer than 2 players.
+ */
+export function startGuessingRound(playerCount, guess) {
+  return {
+    match: startMatch(playerCount),
+    guess: [...guess],
+    shownBy: null,
+    shownItem: null,
+  };
+}
+
+/**
+ * A round ends at the first shown item, or after the last player.
+ *
+ * @example
+ * isGuessingRoundOver(startGuessingRound(3, [4])); // false
+ *
+ * @param {GuessingRound} round
+ * @returns {boolean}
+ */
+export function isGuessingRoundOver(round) {
+  return round.shownBy !== null || round.match.currentPosition === null;
+}
+
+/**
+ * Applies the current player's response. A skip passes the turn.
+ *
+ * @example
+ * playGuessTurn(round, partition, { type: "Skip" });
+ *
+ * @param {GuessingRound} round Changed in place.
+ * @param {Partition} partition Holds the Player Sets.
+ * @param {Response} response
+ * @returns {GuessingRound}
+ * @throws {Error} When the round is over or the player has no Player Set.
+ * @throws {InvalidGuess | InvalidResponse} Before anything changes.
+ */
+export function playGuessTurn(round, partition, response) {
+  assertRoundNotOver(round);
+
+  const { position } = currentPlayer(round.match);
+  const accepted = respondToGuess(partition, position, round.guess, response);
+  if (accepted.type === ResponseType.Show) {
+    round.shownBy = position;
+    round.shownItem = accepted.item;
+  } else {
+    // playTurn is never called, so everyone stays Active and is asked once.
+    advance(round.match);
+  }
+  return round;
+}
+
+/** @param {GuessingRound} round */
+function assertRoundNotOver(round) {
+  if (!isGuessingRoundOver(round)) {
+    return;
+  }
+  const received = JSON.stringify(round);
+  throw new Error(
+    `the guessing round is already over: expected a round with a player to ask, got ${received}`,
+  );
 }
 
 /** @param {Match} match */

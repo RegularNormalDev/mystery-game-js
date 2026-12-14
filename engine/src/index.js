@@ -25,8 +25,11 @@ export { INVALID_SELECTION, pickRandomItems } from "./randomness.js";
 export {
   PlayerStatus,
   currentPlayer,
+  isGuessingRoundOver,
   isOver,
+  playGuessTurn,
   playTurn,
+  startGuessingRound,
   startMatch,
 } from "./turn-flow.js";
 export {
