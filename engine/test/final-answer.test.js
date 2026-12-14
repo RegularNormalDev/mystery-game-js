@@ -1,19 +1,19 @@
-// Cases T, W, I and P: prototype/deliverable2/interaction4/final-answer
+// Cases T, W, I and P: prototype/deliverable2/interaction5/final-answer
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
-  AnswerOutcome,
-  AnswerVerdict,
+  FinalAnswerOutcome,
+  FinalAnswerVerdict,
   InvalidFinalAnswer,
   evaluateFinalAnswer,
-  resolveFinalAnswer,
-  resolveLastRemaining,
+  outcomeOfFinalAnswer,
+  outcomeForRemainingPlayers,
 } from "../src/final-answer.js";
 import { SubsetKind, partitionItemSet } from "../src/item-collection.js";
 
-const { Correct, Incorrect } = AnswerVerdict;
-const { Won, Lost, Undecided } = AnswerOutcome;
+const { Correct, Incorrect } = FinalAnswerVerdict;
+const { Won, Lost, Undecided } = FinalAnswerOutcome;
 
 const globalItemSet = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -62,19 +62,19 @@ describe("game results", () => {
   }
 
   test("W1 a correct answer wins", () => {
-    assert.equal(resolveFinalAnswer(P, [1, 3, 9]), Won);
+    assert.equal(outcomeOfFinalAnswer(P, [1, 3, 9]), Won);
   });
 
   test("W2 an incorrect answer loses", () => {
-    assert.equal(resolveFinalAnswer(P, [1, 3, 8]), Lost);
+    assert.equal(outcomeOfFinalAnswer(P, [1, 3, 8]), Lost);
   });
 
   test("W3 the only player remaining wins", () => {
-    assert.equal(resolveLastRemaining(1), Won);
+    assert.equal(outcomeForRemainingPlayers(1), Won);
   });
 
   test("W4 two players remaining are undecided", () => {
-    assert.equal(resolveLastRemaining(2), Undecided);
+    assert.equal(outcomeForRemainingPlayers(2), Undecided);
   });
 });
 
@@ -103,7 +103,7 @@ describe("invalid input", () => {
   }
 
   test("I7 an invalid answer has no outcome", () => {
-    assertInvalidAnswer(() => resolveFinalAnswer(P, []), "empty answer");
+    assertInvalidAnswer(() => outcomeOfFinalAnswer(P, []), "empty answer");
   });
 });
 
@@ -120,6 +120,9 @@ describe("precondition failures", () => {
   });
 
   test("P3 zero players remain", () => {
-    assertPreconditionFails(() => resolveLastRemaining(0), /at least 1.*got 0/);
+    assertPreconditionFails(
+      () => outcomeForRemainingPlayers(0),
+      /at least 1.*got 0/,
+    );
   });
 });

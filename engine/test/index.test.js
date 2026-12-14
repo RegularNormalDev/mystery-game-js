@@ -5,41 +5,38 @@ import { test } from "node:test";
 import * as engine from "mystery-game-engine";
 
 const publicApi = [
-  // final-answer
-  "AnswerOutcome",
-  "AnswerVerdict",
+  // final answer flow
+  "FinalAnswerOutcome",
+  "FinalAnswerVerdict",
   "InvalidFinalAnswer",
   "evaluateFinalAnswer",
-  "resolveFinalAnswer",
-  // item-collection
+  "outcomeOfFinalAnswer",
+  "FinalAnswerPlayerStatus",
+  "isFinalAnswerMatchOver",
+  "playFinalAnswerTurn",
+  "startFinalAnswerMatch",
+  // guessing response flow
+  "InvalidGuess",
+  "InvalidResponse",
+  "ResponseType",
+  "acceptResponse",
+  "allowedResponses",
+  "matchingItems",
+  "isGuessingResponseRoundOver",
+  "playGuessingResponseTurn",
+  "startGuessingResponseRound",
+  // shared
   "SubsetKind",
   "createSubset",
   "findSubset",
   "partitionItemSet",
-  // guessing-response
-  "InvalidGuess",
-  "InvalidResponse",
-  "ResponseType",
-  "allowedResponses",
-  "matchingItems",
-  "respondToGuess",
-  // randomness
   "pickRandomItems",
-  // turn-flow
-  "PlayerStatus",
   "currentPlayer",
-  "isOver",
-  "playTurn",
-  "startMatch",
-  "isGuessingRoundOver",
-  "playGuessTurn",
-  "startGuessingRound",
-  // config
   "Flow",
   "ScenarioStatus",
   "buildGlobalItemSet",
   "runFinalAnswerScale",
-  "runGuessingScale",
+  "runGuessingResponseScale",
   "runScenario",
   "validateFinalAnswerConfig",
 ];

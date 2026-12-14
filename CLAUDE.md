@@ -26,6 +26,7 @@ Implement a delivery one interaction at a time, in order. Start only when the us
 
 - Before writing code, read `prototype/deliverableN/interactionM/intent.md` and its module files.
 - Follow that interaction as written, even when a later one changes the rule. For example, the `Player` subset kind of delivery 2, interaction 1 is renamed to `PlayerSet` in interaction 4.
+- Name things as `prototype/vocabulary.md` says; interaction 5 of delivery 2 renamed earlier names to match it.
 - Do not build ahead for later interactions (YAGNI).
 - Turn each module's given / when / then test cases into tests.
 - Delivery 1 is finished. Delivery 2 starts from its output; its specification is `prototype/deliverable2/`.

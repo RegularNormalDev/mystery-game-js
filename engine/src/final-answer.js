@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction4/final-answer
+// Spec: prototype/deliverable2/interaction5/final-answer
 import { SubsetKind, findSubset, hasDuplicate } from "./item-collection.js";
 
 /** @typedef {import("./item-collection.js").Item} Item */
@@ -7,7 +7,7 @@ import { SubsetKind, findSubset, hasDuplicate } from "./item-collection.js";
 /** @typedef {"Won" | "Lost" | "Undecided"} Outcome */
 
 /** What a final answer, or being the last one left, means for a player. */
-export const AnswerOutcome = Object.freeze({
+export const FinalAnswerOutcome = Object.freeze({
   Won: "Won",
   Lost: "Lost",
   Undecided: "Undecided",
@@ -37,7 +37,7 @@ export class InvalidFinalAnswer extends Error {
 }
 
 /** The two results a valid final answer can have. */
-export const AnswerVerdict = Object.freeze({
+export const FinalAnswerVerdict = Object.freeze({
   Correct: "Correct",
   Incorrect: "Incorrect",
 });
@@ -65,28 +65,28 @@ export function evaluateFinalAnswer(partition, finalAnswer) {
 
   const answered = new Set(finalAnswer);
   if (!items.every((item) => answered.has(item))) {
-    return AnswerVerdict.Incorrect;
+    return FinalAnswerVerdict.Incorrect;
   }
-  return AnswerVerdict.Correct;
+  return FinalAnswerVerdict.Correct;
 }
 
 /**
  * The win and lose rule of one answer. It knows nothing about players or turns.
  *
  * @example
- * resolveFinalAnswer(partition, [1, 3]); // "Lost" when the set is 1 3 9
+ * outcomeOfFinalAnswer(partition, [1, 3]); // "Lost" when the set is 1 3 9
  *
  * @param {Partition} partition
  * @param {Item[]} finalAnswer
  * @returns {Outcome} "Won" or "Lost".
  * @throws {InvalidFinalAnswer} When the answer cannot be judged.
  */
-export function resolveFinalAnswer(partition, finalAnswer) {
+export function outcomeOfFinalAnswer(partition, finalAnswer) {
   const verdict = evaluateFinalAnswer(partition, finalAnswer);
-  if (verdict === AnswerVerdict.Correct) {
-    return AnswerOutcome.Won;
+  if (verdict === FinalAnswerVerdict.Correct) {
+    return FinalAnswerOutcome.Won;
   }
-  return AnswerOutcome.Lost;
+  return FinalAnswerOutcome.Lost;
 }
 
 /**
@@ -94,22 +94,22 @@ export function resolveFinalAnswer(partition, finalAnswer) {
  * only after an elimination, never after a correct answer.
  *
  * @example
- * resolveLastRemaining(1); // "Won"
+ * outcomeForRemainingPlayers(1); // "Won"
  *
- * @param {number} remainingCount At least 1.
+ * @param {number} remainingPlayerCount At least 1.
  * @returns {Outcome} "Won" or "Undecided".
  * @throws {Error} With no player remaining, which a match never reaches.
  */
-export function resolveLastRemaining(remainingCount) {
-  if (remainingCount < 1) {
+export function outcomeForRemainingPlayers(remainingPlayerCount) {
+  if (remainingPlayerCount < 1) {
     throw new Error(
-      `the remaining count must be at least 1: expected 1 or more players, got ${remainingCount}`,
+      `the remaining count must be at least 1: expected 1 or more players, got ${remainingPlayerCount}`,
     );
   }
-  if (remainingCount === 1) {
-    return AnswerOutcome.Won;
+  if (remainingPlayerCount === 1) {
+    return FinalAnswerOutcome.Won;
   }
-  return AnswerOutcome.Undecided;
+  return FinalAnswerOutcome.Undecided;
 }
 
 /**

@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction4/guessing-response
+// Spec: prototype/deliverable2/interaction5/guessing-response
 // How a player may respond to a guess. Who responds, and when, is decided
 // elsewhere.
 import { SubsetKind, findSubset, validateItems } from "./item-collection.js";
@@ -100,7 +100,7 @@ export function allowedResponses(matching) {
  * Checks the responder's choice. The choice itself is an input.
  *
  * @example
- * respondToGuess(partition, 1, [1, 4], { type: "Show", item: 4 });
+ * acceptResponse(partition, 1, [1, 4], { type: "Show", item: 4 });
  *
  * @param {Partition} partition
  * @param {number} responderPosition
@@ -110,7 +110,7 @@ export function allowedResponses(matching) {
  * @throws {InvalidGuess} When the guess cannot be answered.
  * @throws {InvalidResponse} When the rules do not allow the response.
  */
-export function respondToGuess(partition, responderPosition, guess, response) {
+export function acceptResponse(partition, responderPosition, guess, response) {
   const matching = matchingItems(partition, responderPosition, guess);
   const accepted = allowedResponses(matching).find(
     (allowed) =>

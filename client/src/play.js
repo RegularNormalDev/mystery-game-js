@@ -2,16 +2,16 @@
 // The engine decides every outcome; this file only asks and reports.
 import {
   InvalidFinalAnswer,
-  PlayerStatus,
+  FinalAnswerPlayerStatus,
   SubsetKind,
   buildGlobalItemSet,
   createSubset,
   currentPlayer,
-  isOver,
+  isFinalAnswerMatchOver,
   partitionItemSet,
   pickRandomItems,
-  playTurn,
-  startMatch,
+  playFinalAnswerTurn,
+  startFinalAnswerMatch,
   validateFinalAnswerConfig,
 } from "mystery-game-engine";
 
@@ -24,7 +24,7 @@ import { formatItems } from "./output.js";
  * @typedef {object} PlayState
  * @property {ReturnType<typeof partitionItemSet>} partition
  * @property {number[]} finalAnswerSet
- * @property {ReturnType<typeof startMatch>} match
+ * @property {ReturnType<typeof startFinalAnswerMatch>} match
  * @property {Set<number>} answeredPositions Players who gave a judged answer.
  */
 
@@ -58,7 +58,7 @@ export async function playMatch(options, context) {
 function setUpMatch(options, context) {
   const sizes = {
     globalSize: options.global,
-    subsetSize: options.subset,
+    finalAnswerSetSize: options.subset,
     playerCount: options.players,
   };
   const check = validateFinalAnswerConfig(sizes);
@@ -72,7 +72,7 @@ function setUpMatch(options, context) {
 /**
  * Draws the Final Answer Set for valid sizes and tells the player the rules.
  *
- * @param {{ globalSize: number, subsetSize: number, playerCount: number }} sizes
+ * @param {{ globalSize: number, finalAnswerSetSize: number, playerCount: number }} sizes
  * @param {CommandContext} context
  * @returns {PlayState}
  */
@@ -80,18 +80,18 @@ function dealMatch(sizes, { terminal, randomInteger, debugLog }) {
   const globalItemSet = buildGlobalItemSet(sizes.globalSize);
   const finalAnswerSet = pickRandomItems(
     globalItemSet,
-    sizes.subsetSize,
+    sizes.finalAnswerSetSize,
     randomInteger,
   );
   debugLog("play.start", { sizes, finalAnswerSet });
   terminal.print(`Global set: ${formatItems(globalItemSet)}`);
   terminal.print(
-    `Pick ${sizes.subsetSize} items. You are player 1 of ${sizes.playerCount}.`,
+    `Pick ${sizes.finalAnswerSetSize} items. You are player 1 of ${sizes.playerCount}.`,
   );
   return {
     partition: splitGlobalSet(globalItemSet, finalAnswerSet),
     finalAnswerSet,
-    match: startMatch(sizes.playerCount),
+    match: startFinalAnswerMatch(sizes.playerCount),
     answeredPositions: new Set(),
   };
 }
@@ -155,7 +155,7 @@ function readAnswer(line) {
 function tryTurn(state, answer, terminal) {
   const position = currentPlayer(state.match).position;
   try {
-    playTurn(state.match, state.partition, answer);
+    playFinalAnswerTurn(state.match, state.partition, answer);
   } catch (error) {
     if (!(error instanceof InvalidFinalAnswer)) {
       throw error;
@@ -173,14 +173,14 @@ function tryTurn(state, answer, terminal) {
  */
 function playOpponentTurns(state, { terminal, randomInteger }) {
   const { partition, finalAnswerSet, match } = state;
-  while (!isOver(match)) {
+  while (!isFinalAnswerMatchOver(match)) {
     const position = currentPlayer(match).position;
     const answer = pickRandomItems(
       partition.globalItemSet,
       finalAnswerSet.length,
       randomInteger,
     );
-    playTurn(match, partition, answer);
+    playFinalAnswerTurn(match, partition, answer);
     reportTurn(state, position, answer, terminal);
   }
 }
@@ -206,7 +206,7 @@ function reportTurn(state, position, answer, terminal) {
 function reportEnd(state, { terminal, debugLog }) {
   const { match, finalAnswerSet, answeredPositions } = state;
   const winner = match.players.find(
-    (player) => player.status === PlayerStatus.Winner,
+    (player) => player.status === FinalAnswerPlayerStatus.Winner,
   );
   if (!answeredPositions.has(winner.position)) {
     terminal.print(

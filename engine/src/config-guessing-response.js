@@ -1,10 +1,11 @@
-// Spec: prototype/deliverable2/interaction4/config, guessing response flow
-// Deals the Player Sets, draws a guess and runs one guessing round.
+// Spec: prototype/deliverable2/interaction5/config, guessing response flow
+// Deals the Player Sets, draws a guess and runs one guessing response round.
 import {
   buildGlobalItemSet,
-  checkConfig,
+  firstBrokenRule,
   invalidResult,
   scenarioResult,
+  validateCommonSettings,
 } from "./config-common.js";
 import {
   InvalidResponse,
@@ -20,9 +21,9 @@ import {
 import { pickRandomItems } from "./randomness.js";
 import {
   currentPlayer,
-  isGuessingRoundOver,
-  playGuessTurn,
-  startGuessingRound,
+  isGuessingResponseRoundOver,
+  playGuessingResponseTurn,
+  startGuessingResponseRound,
 } from "./turn-flow.js";
 import { isInvalid } from "./verdict.js";
 
@@ -31,11 +32,12 @@ import { isInvalid } from "./verdict.js";
 /** @typedef {import("./item-collection.js").Partition} Partition */
 /** @typedef {import("./randomness.js").RandomInteger} RandomInteger */
 /** @typedef {import("./guessing-response.js").Response} Response */
-/** @typedef {import("./turn-flow.js").GuessingRound} GuessingRound */
+/** @typedef {import("./turn-flow.js").GuessingResponseRound} GuessingResponseRound */
 /** @typedef {import("./config-common.js").ScenarioResult} ScenarioResult */
+/** @typedef {import("./config-common.js").ConfigCheck} ConfigCheck */
 /** @typedef {(playerSet: Item[], guess: Item[]) => Response} ClientResponse */
 /**
- * @typedef {object} GuessingConfig
+ * @typedef {object} GuessingResponseConfig
  * @property {"GuessingResponse"} flow
  * @property {number} globalSize
  * @property {number} playerCount
@@ -45,7 +47,7 @@ import { isInvalid } from "./verdict.js";
  */
 
 /** @type {import("./config-common.js").ConfigRule[]} */
-const guessingRules = [
+const guessingResponseRules = [
   [(config) => config.playerSetSize < 1, "player set must not be empty"],
   [
     (config) => config.playerCount * config.playerSetSize > config.globalSize,
@@ -59,38 +61,91 @@ const guessingRules = [
 ];
 
 /**
+ * @param {GuessingResponseConfig} config
+ * @returns {ConfigCheck}
+ */
+function validateGuessingResponseConfig(config) {
+  const common = validateCommonSettings(config);
+  if (isInvalid(common)) {
+    return common;
+  }
+  return firstBrokenRule(config, guessingResponseRules);
+}
+
+/**
  * Plays one round: the client at position 1, opponents choosing at random
  * among the allowed responses.
  *
  * @example
- * runGuessingResponse(config, (low) => low).shownBy;
+ * runGuessingResponseScenario(config, (low) => low).shownBy;
  *
- * @param {GuessingConfig} config
+ * @param {GuessingResponseConfig} config
  * @param {RandomInteger} randomInteger
  * @returns {ScenarioResult} Invalid configs and client responses included.
  */
-export function runGuessingResponse(config, randomInteger) {
-  const check = checkConfig(config, guessingRules);
+export function runGuessingResponseScenario(config, randomInteger) {
+  const check = validateGuessingResponseConfig(config);
   if (isInvalid(check)) {
     return invalidResult(check.reason);
   }
   const globalItemSet = buildGlobalItemSet(config.globalSize);
-  const playerSets = dealPlayerSets(globalItemSet, config, randomInteger);
-  // Never Invalid: the config was validated and the sets share no item.
-  const partition = partitionItemSet(globalItemSet, playerSets);
+  const partition = partitionWithPlayerSets(
+    globalItemSet,
+    config,
+    randomInteger,
+  );
   const guess = pickRandomItems(globalItemSet, config.guessSize, randomInteger);
-  const round = startGuessingRound(config.playerCount, guess);
-  const reason = playRound(round, partition, config, randomInteger);
+  const round = startGuessingResponseRound(config.playerCount, guess);
+  return finishGuessingResponseScenario(
+    round,
+    partition,
+    config,
+    randomInteger,
+  );
+}
+
+/**
+ * @param {GuessingResponseRound} round Changed in place.
+ * @param {Partition} partition
+ * @param {GuessingResponseConfig} config
+ * @param {RandomInteger} randomInteger
+ * @returns {ScenarioResult}
+ */
+function finishGuessingResponseScenario(
+  round,
+  partition,
+  config,
+  randomInteger,
+) {
+  const reason = playGuessingResponseRound(
+    round,
+    partition,
+    config,
+    randomInteger,
+  );
   if (reason !== null) {
     return invalidResult(reason);
   }
-  const { shownBy, shownItem } = round;
+  const { guess, shownBy, shownItem } = round;
   return scenarioResult({ partition, guess, shownBy, shownItem });
 }
 
 /**
+ * Never Invalid: the config was validated and the sets share no item.
+ *
  * @param {Item[]} globalItemSet
- * @param {GuessingConfig} config
+ * @param {GuessingResponseConfig} config
+ * @param {RandomInteger} randomInteger
+ * @returns {Partition}
+ */
+function partitionWithPlayerSets(globalItemSet, config, randomInteger) {
+  const playerSets = dealPlayerSets(globalItemSet, config, randomInteger);
+  return partitionItemSet(globalItemSet, playerSets);
+}
+
+/**
+ * @param {Item[]} globalItemSet
+ * @param {GuessingResponseConfig} config
  * @param {RandomInteger} randomInteger
  * @returns {ItemSubset[]} One Player Set per position.
  */
@@ -120,17 +175,17 @@ function drawFrom(pool, count, randomInteger) {
 }
 
 /**
- * @param {GuessingRound} round Changed in place.
+ * @param {GuessingResponseRound} round Changed in place.
  * @param {Partition} partition
- * @param {GuessingConfig} config
+ * @param {GuessingResponseConfig} config
  * @param {RandomInteger} randomInteger
  * @returns {string | null} Why the client's response is refused, if it is.
  */
-function playRound(round, partition, config, randomInteger) {
+function playGuessingResponseRound(round, partition, config, randomInteger) {
   try {
-    while (!isGuessingRoundOver(round)) {
+    while (!isGuessingResponseRoundOver(round)) {
       const response = chooseResponse(round, partition, config, randomInteger);
-      playGuessTurn(round, partition, response);
+      playGuessingResponseTurn(round, partition, response);
     }
     return null;
   } catch (error) {
@@ -142,19 +197,38 @@ function playRound(round, partition, config, randomInteger) {
 }
 
 /**
- * @param {GuessingRound} round
+ * Position 1 is the client, the others are opponents.
+ *
+ * @param {GuessingResponseRound} round
  * @param {Partition} partition
- * @param {GuessingConfig} config
+ * @param {GuessingResponseConfig} config
  * @param {RandomInteger} randomInteger
  * @returns {Response} The current player's choice.
  */
 function chooseResponse(round, partition, config, randomInteger) {
-  const { position } = currentPlayer(round.match);
-  if (position === 1) {
-    const { items } = findSubset(partition, SubsetKind.PlayerSet, position);
-    return config.clientResponseFor([...items], [...round.guess]);
+  const { position } = currentPlayer(round.turns);
+  if (position !== 1) {
+    return randomOpponentResponse(
+      partition,
+      position,
+      round.guess,
+      randomInteger,
+    );
   }
-  const matching = matchingItems(partition, position, round.guess);
-  const options = allowedResponses(matching);
+  const { items } = findSubset(partition, SubsetKind.PlayerSet, position);
+  return config.clientResponseFor([...items], [...round.guess]);
+}
+
+/**
+ * An opponent picks at random among the allowed responses.
+ *
+ * @param {Partition} partition
+ * @param {number} position
+ * @param {Item[]} guess
+ * @param {RandomInteger} randomInteger
+ * @returns {Response}
+ */
+function randomOpponentResponse(partition, position, guess, randomInteger) {
+  const options = allowedResponses(matchingItems(partition, position, guess));
   return options[randomInteger(0, options.length - 1)];
 }

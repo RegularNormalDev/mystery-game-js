@@ -1,38 +1,38 @@
-// Guessing round, cases G, I and P: prototype/deliverable2/interaction4/turn-flow, section 5
+// Guessing response round, cases G, I and P: prototype/deliverable2/interaction5/turn-flow, section 5
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { InvalidGuess, InvalidResponse } from "../src/guessing-response.js";
 import {
-  PlayerStatus,
+  FinalAnswerPlayerStatus,
   currentPlayer,
-  isGuessingRoundOver,
-  playGuessTurn,
-  playTurn,
-  startGuessingRound,
-  startMatch,
+  isGuessingResponseRoundOver,
+  playGuessingResponseTurn,
+  playFinalAnswerTurn,
+  startGuessingResponseRound,
+  startFinalAnswerMatch,
 } from "../src/turn-flow.js";
 import { show, skip, withPlayerSets } from "./support/player-sets.js";
 
 const P = withPlayerSets([3], [4, 5], [6]);
 
 function play(guess, ...responses) {
-  const round = startGuessingRound(3, guess);
+  const round = startGuessingResponseRound(3, guess);
   for (const response of responses) {
-    playGuessTurn(round, P, response);
+    playGuessingResponseTurn(round, P, response);
   }
   return round;
 }
 
 function assertShown(round, position, item) {
-  assert.equal(isGuessingRoundOver(round), true);
+  assert.equal(isGuessingResponseRoundOver(round), true);
   assert.equal(round.shownBy, position);
   assert.equal(round.shownItem, item);
 }
 
 function assertWaitingFor(round, position) {
-  assert.equal(isGuessingRoundOver(round), false);
-  assert.equal(currentPlayer(round.match).position, position);
+  assert.equal(isGuessingResponseRoundOver(round), false);
+  assert.equal(currentPlayer(round.turns).position, position);
   assert.equal(round.shownBy, null);
   assert.equal(round.shownItem, null);
 }
@@ -63,17 +63,19 @@ describe("results", () => {
   });
 
   test("G7 a round has no winner and no elimination", () => {
-    const { match } = play([6], skip, skip, show(6));
+    const { turns } = play([6], skip, skip, show(6));
     assert.ok(
-      match.players.every((player) => player.status === PlayerStatus.Active),
+      turns.players.every(
+        (player) => player.status === FinalAnswerPlayerStatus.Active,
+      ),
     );
   });
 
   test("G8 a round and a match do not affect each other", () => {
-    const match = playTurn(startMatch(3), P, [3, 4]);
+    const match = playFinalAnswerTurn(startFinalAnswerMatch(3), P, [3, 4]);
     const before = structuredClone(match);
     const round = play([7], skip);
-    assert.equal(match.players[0].status, PlayerStatus.Eliminated);
+    assert.equal(match.players[0].status, FinalAnswerPlayerStatus.Eliminated);
     assert.deepEqual(match, before);
     assertWaitingFor(round, 2);
     assertWaitingFor(play([7]), 1);
@@ -81,7 +83,7 @@ describe("results", () => {
 
   test("the round keeps its own copy of the guess", () => {
     const guess = [3];
-    const round = startGuessingRound(3, guess);
+    const round = startGuessingResponseRound(3, guess);
     guess.push(4);
     assert.deepEqual(round.guess, [3]);
   });
@@ -96,8 +98,11 @@ describe("invalid input", () => {
 
   for (const [name, guess, response, ErrorType] of rejected) {
     test(name, () => {
-      const round = startGuessingRound(3, guess);
-      assert.throws(() => playGuessTurn(round, P, response), ErrorType);
+      const round = startGuessingResponseRound(3, guess);
+      assert.throws(
+        () => playGuessingResponseTurn(round, P, response),
+        ErrorType,
+      );
       assertWaitingFor(round, 1);
     });
   }
@@ -107,27 +112,27 @@ const roundOver = { message: /round is already over/ };
 
 describe("precondition failures", () => {
   test("P3 a round needs at least 2 players", () => {
-    assert.throws(() => startGuessingRound(1, [3]), {
+    assert.throws(() => startGuessingResponseRound(1, [3]), {
       message: /at least 2 players/,
     });
   });
 
   test("P4 no turn after an item was shown", () => {
     const round = play([3], show(3));
-    assert.throws(() => playGuessTurn(round, P, skip), roundOver);
+    assert.throws(() => playGuessingResponseTurn(round, P, skip), roundOver);
   });
 
   test("P5 no turn after everyone skipped", () => {
     const round = play([7], skip, skip, skip);
-    assert.throws(() => playGuessTurn(round, P, skip), roundOver);
+    assert.throws(() => playGuessingResponseTurn(round, P, skip), roundOver);
   });
 
   test("P6 a player without a Player Set cannot respond", () => {
-    const round = startGuessingRound(4, [7]);
+    const round = startGuessingResponseRound(4, [7]);
     for (let turn = 0; turn < 3; turn += 1) {
-      playGuessTurn(round, P, skip);
+      playGuessingResponseTurn(round, P, skip);
     }
-    assert.throws(() => playGuessTurn(round, P, skip), {
+    assert.throws(() => playGuessingResponseTurn(round, P, skip), {
       message: /no Player Set.*position 4/,
     });
   });

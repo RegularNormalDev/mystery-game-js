@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction4/item-collection
+// Spec: prototype/deliverable2/interaction5/item-collection
 // The sets of items of a game. It receives items; drawing them is randomness.
 import { VALID, invalid, isInvalid } from "./verdict.js";
 
@@ -14,7 +14,7 @@ import { VALID, invalid, isInvalid } from "./verdict.js";
  * @typedef {object} Partition
  * @property {Item[]} globalItemSet
  * @property {ItemSubset[]} subsets
- * @property {Item[]} remaining The global items in no subset.
+ * @property {Item[]} remainingItemSet The global items in no subset.
  */
 
 export const SubsetKind = Object.freeze({
@@ -87,7 +87,7 @@ export function createSubset(globalItemSet, kind, items, ownerPosition = null) {
  *
  * @example
  * const set = createSubset([1, 2, 3], SubsetKind.FinalAnswerSet, [2]);
- * partitionItemSet([1, 2, 3], [set]).remaining; // [1, 3]
+ * partitionItemSet([1, 2, 3], [set]).remainingItemSet; // [1, 3]
  *
  * @param {Item[]} globalItemSet
  * @param {ItemSubset[]} subsets At least one.
@@ -101,14 +101,14 @@ export function partitionItemSet(globalItemSet, subsets) {
     return invalid("a partition needs at least one subset");
   }
   const checked = recreateSubsets(globalItemSet, subsets);
-  const broken = checked.find(isInvalid) ?? validateTogether(checked);
+  const broken = checked.find(isInvalid) ?? validateSubsetsTogether(checked);
   if (isInvalid(broken)) {
     return broken;
   }
   return {
     globalItemSet: [...globalItemSet],
     subsets: checked,
-    remaining: remainingItems(globalItemSet, checked),
+    remainingItemSet: computeRemainingItemSet(globalItemSet, checked),
   };
 }
 
@@ -193,7 +193,7 @@ function validateOwner(kind, ownerPosition) {
  * @param {ItemSubset[]} subsets
  * @returns {{ status: "Valid" } | Invalid}
  */
-function validateTogether(subsets) {
+function validateSubsetsTogether(subsets) {
   if (hasDuplicate(subsets.flatMap((subset) => subset.items))) {
     return invalid("subsets share an item");
   }
@@ -218,7 +218,7 @@ function validateTogether(subsets) {
  * @param {ItemSubset[]} subsets
  * @returns {Item[]}
  */
-function remainingItems(globalItemSet, subsets) {
+function computeRemainingItemSet(globalItemSet, subsets) {
   const taken = new Set(subsets.flatMap((subset) => subset.items));
   return globalItemSet.filter((item) => !taken.has(item));
 }

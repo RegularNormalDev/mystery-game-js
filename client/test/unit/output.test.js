@@ -43,8 +43,8 @@ describe("output", () => {
 
   test("a scale report keeps invalid rows with their reason", () => {
     const sizes = [
-      { globalSize: 5, subsetSize: 2, playerCount: 2 },
-      { globalSize: 5, subsetSize: 2, playerCount: 1 },
+      { globalSize: 5, finalAnswerSetSize: 2, playerCount: 2 },
+      { globalSize: 5, finalAnswerSetSize: 2, playerCount: 1 },
     ];
     const lines = formatScaleReport(sizes, [completed, invalid]);
     assert.equal(lines.length, 3);

@@ -1,8 +1,8 @@
-// Spec: prototype/deliverable2/interaction4/config
+// Spec: prototype/deliverable2/interaction5/config
 // Runs one flow per scenario, at different scales.
 import { invalidResult } from "./config-common.js";
-import { runFinalAnswer } from "./config-final-answer.js";
-import { runGuessingResponse } from "./config-guessing.js";
+import { runFinalAnswerScenario } from "./config-final-answer.js";
+import { runGuessingResponseScenario } from "./config-guessing-response.js";
 
 export { ScenarioStatus, buildGlobalItemSet } from "./config-common.js";
 export { validateFinalAnswerConfig } from "./config-final-answer.js";
@@ -11,8 +11,8 @@ export { validateFinalAnswerConfig } from "./config-final-answer.js";
 /** @typedef {import("./config-common.js").ScenarioResult} ScenarioResult */
 /** @typedef {import("./config-final-answer.js").ClientAnswer} ClientAnswer */
 /** @typedef {import("./config-final-answer.js").FinalAnswerConfig} FinalAnswerConfig */
-/** @typedef {import("./config-guessing.js").ClientResponse} ClientResponse */
-/** @typedef {import("./config-guessing.js").GuessingConfig} GuessingConfig */
+/** @typedef {import("./config-guessing-response.js").ClientResponse} ClientResponse */
+/** @typedef {import("./config-guessing-response.js").GuessingResponseConfig} GuessingResponseConfig */
 
 export const Flow = Object.freeze({
   FinalAnswer: "FinalAnswer",
@@ -20,19 +20,19 @@ export const Flow = Object.freeze({
 });
 
 const runners = new Map([
-  [Flow.FinalAnswer, runFinalAnswer],
-  [Flow.GuessingResponse, runGuessingResponse],
+  [Flow.FinalAnswer, runFinalAnswerScenario],
+  [Flow.GuessingResponse, runGuessingResponseScenario],
 ]);
 
 /**
  * Runs one scenario of the flow its config names.
  *
  * @example
- * const config = { flow: Flow.FinalAnswer, globalSize: 5, subsetSize: 2,
+ * const config = { flow: Flow.FinalAnswer, globalSize: 5, finalAnswerSetSize: 2,
  *   playerCount: 2, clientAnswerFor: (correct) => correct };
  * runScenario(config, (low) => low).winnerPosition; // 1
  *
- * @param {FinalAnswerConfig | GuessingConfig} config
+ * @param {FinalAnswerConfig | GuessingResponseConfig} config
  * @param {RandomInteger} randomInteger A fixed one makes the run repeatable.
  * @returns {ScenarioResult} Invalid configs and client moves included.
  */
@@ -48,7 +48,7 @@ export function runScenario(config, randomInteger) {
  * runFinalAnswerScale([5, 10], [2], [2, 4], (correct) => correct, (low) => low);
  *
  * @param {number[]} globalSizes
- * @param {number[]} subsetSizes
+ * @param {number[]} finalAnswerSetSizes
  * @param {number[]} playerCounts
  * @param {ClientAnswer} clientAnswerFor
  * @param {RandomInteger} randomInteger
@@ -56,7 +56,7 @@ export function runScenario(config, randomInteger) {
  */
 export function runFinalAnswerScale(
   globalSizes,
-  subsetSizes,
+  finalAnswerSetSizes,
   playerCounts,
   clientAnswerFor,
   randomInteger,
@@ -64,7 +64,7 @@ export function runFinalAnswerScale(
   const base = { flow: Flow.FinalAnswer, clientAnswerFor };
   const lists = {
     globalSize: globalSizes,
-    subsetSize: subsetSizes,
+    finalAnswerSetSize: finalAnswerSetSizes,
     playerCount: playerCounts,
   };
   return combine(base, lists).map((config) =>
@@ -73,10 +73,10 @@ export function runFinalAnswerScale(
 }
 
 /**
- * Runs every combination of guessing sizes and player counts.
+ * Runs every combination of guessing response sizes and player counts.
  *
  * @example
- * runGuessingScale([10], [2, 3], [3], [1, 4], client, (low) => low); // 4 rows
+ * runGuessingResponseScale([10], [2, 3], [3], [1, 4], client, (low) => low); // 4 rows
  *
  * @param {number[]} globalSizes
  * @param {number[]} playerCounts
@@ -86,7 +86,7 @@ export function runFinalAnswerScale(
  * @param {RandomInteger} randomInteger
  * @returns {ScenarioResult[]} In the order of the lists, invalid rows kept.
  */
-export function runGuessingScale(
+export function runGuessingResponseScale(
   globalSizes,
   playerCounts,
   playerSetSizes,

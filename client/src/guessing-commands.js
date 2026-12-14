@@ -1,5 +1,9 @@
 // The guessing response flow of the scenario and scale commands.
-import { Flow, runGuessingScale, runScenario } from "mystery-game-engine";
+import {
+  Flow,
+  runGuessingResponseScale,
+  runScenario,
+} from "mystery-game-engine";
 
 import { combinations } from "./combinations.js";
 import { formatGuessingReport, formatGuessingResult } from "./output.js";
@@ -50,7 +54,7 @@ export function guessingScale(options, context) {
     playerSetSize: options["player-set"],
     guessSize: options.guess,
   });
-  const results = runGuessingScale(
+  const results = runGuessingResponseScale(
     options.global,
     options.players,
     options["player-set"],

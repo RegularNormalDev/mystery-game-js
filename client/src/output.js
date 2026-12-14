@@ -9,7 +9,7 @@
  * @property {string | null} clientStatus
  * @property {number | null} winnerPosition
  */
-/** @typedef {{ globalSize: number, subsetSize: number, playerCount: number }} ScenarioSizes */
+/** @typedef {{ globalSize: number, finalAnswerSetSize: number, playerCount: number }} ScenarioSizes */
 /**
  * @typedef {object} GuessingSizes
  * @property {number} globalSize
@@ -23,7 +23,7 @@
  * @typedef {object} GuessingResult
  * @property {"Completed" | "Invalid"} status
  * @property {string | null} reason
- * @property {{ subsets: { ownerPosition: number, items: number[] }[], remaining: number[] } | null} partition
+ * @property {{ subsets: { ownerPosition: number, items: number[] }[], remainingItemSet: number[] } | null} partition
  * @property {number[] | null} guess
  * @property {number | null} shownBy
  * @property {number | null} shownItem
@@ -87,7 +87,7 @@ export function formatScenarioResult(result) {
  * A table with one row per scenario of a scale run.
  *
  * @example
- * formatScaleReport([{ globalSize: 5, subsetSize: 2, playerCount: 2 }], [result]);
+ * formatScaleReport([{ globalSize: 5, finalAnswerSetSize: 2, playerCount: 2 }], [result]);
  *
  * @param {ScenarioSizes[]} sizes In the same order as the results.
  * @param {ScenarioResult[]} results
@@ -122,7 +122,7 @@ export function formatGuessingResult(result) {
   return [
     `Status: ${result.status}`,
     ...playerSets,
-    `Remaining: ${formatItems(result.partition.remaining)}`,
+    `Remaining: ${formatItems(result.partition.remainingItemSet)}`,
     `Guess: ${formatItems(result.guess)}`,
     shown,
   ];
@@ -178,7 +178,7 @@ function table(columns, rows) {
 function scaleCells(size, result) {
   return [
     String(size.globalSize),
-    String(size.subsetSize),
+    String(size.finalAnswerSetSize),
     String(size.playerCount),
     result.status,
     result.clientStatus ?? "-",

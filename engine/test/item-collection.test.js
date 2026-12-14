@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable2/interaction4/item-collection
+// Cases T, I and P: prototype/deliverable2/interaction5/item-collection
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -44,22 +44,25 @@ describe("results", () => {
 
   test("T4 the remaining set is what is left over", () => {
     const subsets = [FA([1]), PL(1, [2]), PL(2, [3])];
-    assert.deepEqual(partitionItemSet(G, subsets).remaining, [4, 5]);
+    assert.deepEqual(partitionItemSet(G, subsets).remainingItemSet, [4, 5]);
   });
 
   test("T5 the remaining set may be empty", () => {
     const subsets = [FA([1]), PL(1, [2, 3]), PL(2, [4, 5])];
-    assert.deepEqual(partitionItemSet(G, subsets).remaining, []);
+    assert.deepEqual(partitionItemSet(G, subsets).remainingItemSet, []);
   });
 
   test("T6 item order does not matter", () => {
-    assert.deepEqual(partitionItemSet(G, [FA([5, 1])]).remaining, [2, 3, 4]);
+    assert.deepEqual(
+      partitionItemSet(G, [FA([5, 1])]).remainingItemSet,
+      [2, 3, 4],
+    );
   });
 
   test("T7 a new kind of subset follows the same rules", () => {
     const bonus = { kind: "Bonus", items: [2], ownerPosition: null };
     const partition = partitionItemSet(G, [bonus, FA([1])]);
-    assert.deepEqual(partition.remaining, [3, 4, 5]);
+    assert.deepEqual(partition.remainingItemSet, [3, 4, 5]);
   });
 
   test("T8 the inputs are unchanged and not shared", () => {

@@ -1,12 +1,12 @@
 // Guessing response flow, cases G, GI and R3 to R4:
-// prototype/deliverable2/interaction4/config
+// prototype/deliverable2/interaction5/config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
   Flow,
   ScenarioStatus,
-  runGuessingScale,
+  runGuessingResponseScale,
   runScenario,
 } from "../src/config.js";
 import { SubsetKind } from "../src/item-collection.js";
@@ -55,7 +55,7 @@ describe("results", () => {
       itemsOf(partition).map((items) => items.length),
       [3, 3, 3],
     );
-    assert.equal(partition.remaining.length, 1);
+    assert.equal(partition.remainingItemSet.length, 1);
   });
 
   test("G2 with all items dealt, the holder of the guess shows it", () => {
@@ -65,7 +65,7 @@ describe("results", () => {
     const holder = result.partition.subsets.find(({ items }) =>
       items.includes(item),
     );
-    assert.deepEqual(result.partition.remaining, []);
+    assert.deepEqual(result.partition.remainingItemSet, []);
     assert.equal(result.shownBy, holder.ownerPosition);
     assert.equal(result.shownItem, item);
   });
@@ -94,7 +94,7 @@ describe("results", () => {
   });
 
   test("G6 final answer settings are ignored", () => {
-    assert.equal(scenario({ subsetSize: 20 }).status, Completed);
+    assert.equal(scenario({ finalAnswerSetSize: 20 }).status, Completed);
   });
 
   test("G7 a later player shows after a skip", () => {
@@ -176,7 +176,7 @@ describe("invalid input", () => {
 });
 
 function scale(source) {
-  return runGuessingScale(
+  return runGuessingResponseScale(
     [6],
     [2],
     [1, 4],

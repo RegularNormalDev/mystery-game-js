@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction4/config
+// Spec: prototype/deliverable2/interaction5/config
 // What both flows of config share.
 import { VALID, invalid } from "./verdict.js";
 
@@ -26,7 +26,7 @@ export const ScenarioStatus = Object.freeze({
   Invalid: "Invalid",
 });
 
-/** The rules of both flows, checked before those of one flow. */
+/** @type {ConfigRule[]} */
 const commonRules = [
   [(config) => config.globalSize < 2, "global set must have at least 2 items"],
   [(config) => config.playerCount < 2, "at least 2 players are needed"],
@@ -52,19 +52,30 @@ export function buildGlobalItemSet(globalSize) {
 }
 
 /**
- * Checks the common rules, then a flow's own. It never fixes a config.
+ * The rules of both flows, checked before those of one flow.
  *
  * @example
- * checkConfig({ globalSize: 1, playerCount: 2 }, []).status; // "Invalid"
+ * validateCommonSettings({ globalSize: 1, playerCount: 2 }).status; // "Invalid"
  *
  * @param {object} config
- * @param {ConfigRule[]} flowRules A test for "broken", and its reason.
+ * @returns {ConfigCheck}
+ */
+export function validateCommonSettings(config) {
+  return firstBrokenRule(config, commonRules);
+}
+
+/**
+ * It never fixes a config.
+ *
+ * @example
+ * firstBrokenRule({ guessSize: 0 }, rules).reason;
+ *
+ * @param {object} config
+ * @param {ConfigRule[]} rules A test for "broken", and its reason.
  * @returns {ConfigCheck} With the first broken rule as the reason.
  */
-export function checkConfig(config, flowRules) {
-  const broken = [...commonRules, ...flowRules].find(([isBroken]) =>
-    isBroken(config),
-  );
+export function firstBrokenRule(config, rules) {
+  const broken = rules.find(([isBroken]) => isBroken(config));
   return broken ? invalid(broken[1]) : VALID;
 }
 

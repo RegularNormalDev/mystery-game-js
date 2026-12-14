@@ -1,5 +1,5 @@
 // Final answer flow, cases T, I and R1 to R2:
-// prototype/deliverable2/interaction4/config
+// prototype/deliverable2/interaction5/config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -10,18 +10,18 @@ import {
   runScenario,
   validateFinalAnswerConfig,
 } from "../src/config.js";
-import { PlayerStatus } from "../src/turn-flow.js";
+import { FinalAnswerPlayerStatus } from "../src/turn-flow.js";
 import {
   LowestRandomSource,
   SeededRandomSource,
 } from "./support/random-sources.js";
 
 const { Completed, Invalid } = ScenarioStatus;
-const { Eliminated, Winner } = PlayerStatus;
+const { Eliminated, Winner } = FinalAnswerPlayerStatus;
 
-const correctAnswer = (correctCollection) => correctCollection;
+const correctAnswer = (finalAnswerSet) => finalAnswerSet;
 const emptyAnswer = () => [];
-const shortAnswer = (correctCollection) => correctCollection.slice(1);
+const shortAnswer = (finalAnswerSet) => finalAnswerSet.slice(1);
 const unknownItem = ([first, second]) => [first, second, 99];
 const duplicateAnswer = ([first]) => [first, first];
 // The first item not in the Final Answer Set replaces one of its items.
@@ -37,7 +37,7 @@ function scenario(overrides) {
   const config = {
     flow: Flow.FinalAnswer,
     globalSize: 5,
-    subsetSize: 2,
+    finalAnswerSetSize: 2,
     playerCount: 2,
     clientAnswerFor: correctAnswer,
     ...overrides,
@@ -59,7 +59,7 @@ function assertInvalid(result, reason) {
   assert.deepEqual(result, { ...noOutcome, status: Invalid, reason });
 }
 
-const average = { globalSize: 10, subsetSize: 3, playerCount: 4 };
+const average = { globalSize: 10, finalAnswerSetSize: 3, playerCount: 4 };
 
 describe("game results", () => {
   test("T1 a correct client answer wins the match", () => {
@@ -90,7 +90,7 @@ describe("game results", () => {
   });
 
   test("T4 the largest subset can be won", () => {
-    const result = scenario({ subsetSize: 4 });
+    const result = scenario({ finalAnswerSetSize: 4 });
     assert.equal(result.clientStatus, Winner);
     assert.equal(result.winnerPosition, 1);
   });
@@ -111,10 +111,18 @@ const wrongSize = "size differs from the Final Answer Set";
 describe("invalid input", () => {
   const invalidScenarios = [
     ["I1 an empty global set", { globalSize: 0 }, tooFewItems],
-    ["I2 a global set of one", { globalSize: 1, subsetSize: 1 }, tooFewItems],
-    ["I3 an empty subset", { subsetSize: 0 }, emptyCollection],
-    ["I4 a subset above the set size", { subsetSize: 6 }, subsetTooLarge],
-    ["I5 a subset of the whole set", { subsetSize: 5 }, subsetTooLarge],
+    [
+      "I2 a global set of one",
+      { globalSize: 1, finalAnswerSetSize: 1 },
+      tooFewItems,
+    ],
+    ["I3 an empty subset", { finalAnswerSetSize: 0 }, emptyCollection],
+    [
+      "I4 a subset above the set size",
+      { finalAnswerSetSize: 6 },
+      subsetTooLarge,
+    ],
+    ["I5 a subset of the whole set", { finalAnswerSetSize: 5 }, subsetTooLarge],
     ["I6 a single player", { playerCount: 1 }, tooFewPlayers],
     ["I7 no players", { playerCount: 0 }, tooFewPlayers],
     ["I8 an empty answer", { clientAnswerFor: emptyAnswer }, "empty answer"],
@@ -159,7 +167,7 @@ describe("scale runs", () => {
 });
 
 test("a config within every limit is valid", () => {
-  const config = { globalSize: 2, subsetSize: 1, playerCount: 2 };
+  const config = { globalSize: 2, finalAnswerSetSize: 1, playerCount: 2 };
   assert.deepEqual(validateFinalAnswerConfig(config), { status: "Valid" });
 });
 

@@ -1,5 +1,5 @@
 // What both flows of config share, and the choice between them:
-// prototype/deliverable2/interaction4/config
+// prototype/deliverable2/interaction5/config
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

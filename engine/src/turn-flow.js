@@ -1,10 +1,10 @@
-// Spec: prototype/deliverable2/interaction4/turn-flow
+// Spec: prototype/deliverable2/interaction5/turn-flow
 import {
-  AnswerOutcome,
-  resolveFinalAnswer,
-  resolveLastRemaining,
+  FinalAnswerOutcome,
+  outcomeOfFinalAnswer,
+  outcomeForRemainingPlayers,
 } from "./final-answer.js";
-import { ResponseType, respondToGuess } from "./guessing-response.js";
+import { ResponseType, acceptResponse } from "./guessing-response.js";
 
 /** @typedef {import("./item-collection.js").Item} Item */
 /** @typedef {import("./item-collection.js").Partition} Partition */
@@ -13,8 +13,8 @@ import { ResponseType, respondToGuess } from "./guessing-response.js";
 /** @typedef {import("./guessing-response.js").InvalidGuess} InvalidGuess */
 /** @typedef {import("./guessing-response.js").InvalidResponse} InvalidResponse */
 /**
- * @typedef {object} GuessingRound
- * @property {Match} match Used only for the turn order.
+ * @typedef {object} GuessingResponseRound
+ * @property {TurnOrder} turns Whose turn it is to respond.
  * @property {Item[]} guess
  * @property {number | null} shownBy Position that showed an item.
  * @property {Item | null} shownItem
@@ -22,28 +22,28 @@ import { ResponseType, respondToGuess } from "./guessing-response.js";
 /** @typedef {"Active" | "Eliminated" | "Winner"} Status */
 /** @typedef {{ position: number, status: Status }} Player */
 /**
- * @typedef {object} Match
+ * @typedef {object} TurnOrder
  * @property {Player[]} players In position order, from 1 to N.
  * @property {number | null} currentPosition Null once no later player can act.
  */
 
-export const PlayerStatus = Object.freeze({
+export const FinalAnswerPlayerStatus = Object.freeze({
   Active: "Active",
   Eliminated: "Eliminated",
   Winner: "Winner",
 });
 
 /**
- * Creates a match with every player active and position 1 to play.
+ * The turn order both flows use: every player active and position 1 to play.
  *
  * @example
- * startMatch(3).currentPosition; // 1
+ * startTurnOrder(3).currentPosition; // 1
  *
  * @param {number} playerCount At least 2.
- * @returns {Match}
+ * @returns {TurnOrder}
  * @throws {Error} With fewer than 2 players.
  */
-export function startMatch(playerCount) {
+export function startTurnOrder(playerCount) {
   if (playerCount < 2) {
     throw new Error(
       `at least 2 players are needed: expected a count of 2 or more, got ${playerCount}`,
@@ -51,23 +51,37 @@ export function startMatch(playerCount) {
   }
   const players = Array.from({ length: playerCount }, (_, index) => ({
     position: index + 1,
-    status: PlayerStatus.Active,
+    status: FinalAnswerPlayerStatus.Active,
   }));
   return { players, currentPosition: 1 };
+}
+
+/**
+ * Starts a match that ends when a player wins.
+ *
+ * @example
+ * startFinalAnswerMatch(3).currentPosition; // 1
+ *
+ * @param {number} playerCount At least 2.
+ * @returns {TurnOrder}
+ * @throws {Error} With fewer than 2 players.
+ */
+export function startFinalAnswerMatch(playerCount) {
+  return startTurnOrder(playerCount);
 }
 
 /**
  * The player whose turn it is.
  *
  * @example
- * currentPlayer(startMatch(3)).position; // 1
+ * currentPlayer(startTurnOrder(3)).position; // 1
  *
- * @param {Match} match
+ * @param {TurnOrder} turns
  * @returns {Player | undefined} Undefined past the last position.
  */
-export function currentPlayer(match) {
-  return match.players.find(
-    (player) => player.position === match.currentPosition,
+export function currentPlayer(turns) {
+  return turns.players.find(
+    (player) => player.position === turns.currentPosition,
   );
 }
 
@@ -75,36 +89,38 @@ export function currentPlayer(match) {
  * Moves the turn to the next active player, never backwards or around (D5).
  *
  * @example
- * advance(startMatch(3)).currentPosition; // 2
+ * advanceTurn(startTurnOrder(3)).currentPosition; // 2
  *
- * @param {Match} match Changed in place.
- * @returns {Match}
+ * @param {TurnOrder} turns Changed in place.
+ * @returns {TurnOrder}
  */
-export function advance(match) {
+export function advanceTurn(turns) {
   // Without this, a null position would compare as 0 and wrap around.
-  if (match.currentPosition === null) {
-    return match;
+  if (turns.currentPosition === null) {
+    return turns;
   }
-  const next = match.players.find(
+  const next = turns.players.find(
     (player) =>
-      player.position > match.currentPosition &&
-      player.status === PlayerStatus.Active,
+      player.position > turns.currentPosition &&
+      player.status === FinalAnswerPlayerStatus.Active,
   );
-  match.currentPosition = next?.position ?? null;
-  return match;
+  turns.currentPosition = next?.position ?? null;
+  return turns;
 }
 
 /**
  * A match is over exactly when its one winner exists.
  *
  * @example
- * isOver(startMatch(3)); // false
+ * isFinalAnswerMatchOver(startFinalAnswerMatch(3)); // false
  *
- * @param {Match} match
+ * @param {TurnOrder} match
  * @returns {boolean}
  */
-export function isOver(match) {
-  return match.players.some((player) => player.status === PlayerStatus.Winner);
+export function isFinalAnswerMatchOver(match) {
+  return match.players.some(
+    (player) => player.status === FinalAnswerPlayerStatus.Winner,
+  );
 }
 
 /**
@@ -112,28 +128,28 @@ export function isOver(match) {
  * match; a wrong one eliminates the player and passes the turn.
  *
  * @example
- * playTurn(startMatch(2), partition, [1, 3]); // a wrong answer: 2 wins
+ * playFinalAnswerTurn(startFinalAnswerMatch(2), partition, [1, 3]); // a wrong answer: 2 wins
  *
- * @param {Match} match Changed in place.
+ * @param {TurnOrder} match Changed in place.
  * @param {Partition} partition Handed to final-answer; the match owns no set.
  * @param {Item[]} finalAnswer
- * @returns {Match}
+ * @returns {TurnOrder}
  * @throws {Error} When the match is already over.
  * @throws {InvalidFinalAnswer} Before any status changes.
  */
-export function playTurn(match, partition, finalAnswer) {
-  assertNotOver(match);
+export function playFinalAnswerTurn(match, partition, finalAnswer) {
+  assertFinalAnswerMatchNotOver(match);
 
-  const outcome = resolveFinalAnswer(partition, finalAnswer);
+  const outcome = outcomeOfFinalAnswer(partition, finalAnswer);
   const player = currentPlayer(match);
-  if (outcome === AnswerOutcome.Won) {
-    player.status = PlayerStatus.Winner;
+  if (outcome === FinalAnswerOutcome.Won) {
+    player.status = FinalAnswerPlayerStatus.Winner;
     // No automatic win for anyone else, so there is never a second winner.
     return match;
   }
-  player.status = PlayerStatus.Eliminated;
-  crownLastRemaining(match);
-  return advance(match);
+  player.status = FinalAnswerPlayerStatus.Eliminated;
+  crownLastActivePlayer(match);
+  return advanceTurn(match);
 }
 
 /**
@@ -141,16 +157,16 @@ export function playTurn(match, partition, finalAnswer) {
  * match. No player owns the guess.
  *
  * @example
- * startGuessingRound(3, [4, 7]).match.currentPosition; // 1
+ * startGuessingResponseRound(3, [4, 7]).turns.currentPosition; // 1
  *
  * @param {number} playerCount At least 2.
  * @param {Item[]} guess Checked at the first response.
- * @returns {GuessingRound}
+ * @returns {GuessingResponseRound}
  * @throws {Error} With fewer than 2 players.
  */
-export function startGuessingRound(playerCount, guess) {
+export function startGuessingResponseRound(playerCount, guess) {
   return {
-    match: startMatch(playerCount),
+    turns: startTurnOrder(playerCount),
     guess: [...guess],
     shownBy: null,
     shownItem: null,
@@ -161,57 +177,57 @@ export function startGuessingRound(playerCount, guess) {
  * A round ends at the first shown item, or after the last player.
  *
  * @example
- * isGuessingRoundOver(startGuessingRound(3, [4])); // false
+ * isGuessingResponseRoundOver(startGuessingResponseRound(3, [4])); // false
  *
- * @param {GuessingRound} round
+ * @param {GuessingResponseRound} round
  * @returns {boolean}
  */
-export function isGuessingRoundOver(round) {
-  return round.shownBy !== null || round.match.currentPosition === null;
+export function isGuessingResponseRoundOver(round) {
+  return round.shownBy !== null || round.turns.currentPosition === null;
 }
 
 /**
  * Applies the current player's response. A skip passes the turn.
  *
  * @example
- * playGuessTurn(round, partition, { type: "Skip" });
+ * playGuessingResponseTurn(round, partition, { type: "Skip" });
  *
- * @param {GuessingRound} round Changed in place.
+ * @param {GuessingResponseRound} round Changed in place.
  * @param {Partition} partition Holds the Player Sets.
  * @param {Response} response
- * @returns {GuessingRound}
+ * @returns {GuessingResponseRound}
  * @throws {Error} When the round is over or the player has no Player Set.
  * @throws {InvalidGuess | InvalidResponse} Before anything changes.
  */
-export function playGuessTurn(round, partition, response) {
-  assertRoundNotOver(round);
+export function playGuessingResponseTurn(round, partition, response) {
+  assertGuessingResponseRoundNotOver(round);
 
-  const { position } = currentPlayer(round.match);
-  const accepted = respondToGuess(partition, position, round.guess, response);
+  const { position } = currentPlayer(round.turns);
+  const accepted = acceptResponse(partition, position, round.guess, response);
   if (accepted.type === ResponseType.Show) {
     round.shownBy = position;
     round.shownItem = accepted.item;
   } else {
-    // playTurn is never called, so everyone stays Active and is asked once.
-    advance(round.match);
+    // playFinalAnswerTurn is never called, so everyone stays Active and is asked once.
+    advanceTurn(round.turns);
   }
   return round;
 }
 
-/** @param {GuessingRound} round */
-function assertRoundNotOver(round) {
-  if (!isGuessingRoundOver(round)) {
+/** @param {GuessingResponseRound} round */
+function assertGuessingResponseRoundNotOver(round) {
+  if (!isGuessingResponseRoundOver(round)) {
     return;
   }
   const received = JSON.stringify(round);
   throw new Error(
-    `the guessing round is already over: expected a round with a player to ask, got ${received}`,
+    `the guessing response round is already over: expected a round with a player to ask, got ${received}`,
   );
 }
 
-/** @param {Match} match */
-function assertNotOver(match) {
-  if (!isOver(match)) {
+/** @param {TurnOrder} match */
+function assertFinalAnswerMatchNotOver(match) {
+  if (!isFinalAnswerMatchOver(match)) {
     return;
   }
   const received = JSON.stringify(match.players);
@@ -220,12 +236,12 @@ function assertNotOver(match) {
   );
 }
 
-/** @param {Match} match */
-function crownLastRemaining(match) {
-  const remaining = match.players.filter(
-    (player) => player.status === PlayerStatus.Active,
+/** @param {TurnOrder} match */
+function crownLastActivePlayer(match) {
+  const active = match.players.filter(
+    (player) => player.status === FinalAnswerPlayerStatus.Active,
   );
-  if (resolveLastRemaining(remaining.length) === AnswerOutcome.Won) {
-    remaining[0].status = PlayerStatus.Winner;
+  if (outcomeForRemainingPlayers(active.length) === FinalAnswerOutcome.Won) {
+    active[0].status = FinalAnswerPlayerStatus.Winner;
   }
 }

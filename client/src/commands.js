@@ -123,7 +123,7 @@ function scenarioCommand(options, { terminal, randomInteger, debugLog }) {
   const config = {
     flow: Flow.FinalAnswer,
     globalSize: options.global,
-    subsetSize: options.subset,
+    finalAnswerSetSize: options.subset,
     playerCount: options.players,
     clientAnswerFor: clientAnswerFor(options.answer),
   };
@@ -131,7 +131,7 @@ function scenarioCommand(options, { terminal, randomInteger, debugLog }) {
   debugLog("scenario.result", { result });
   terminal.print(
     [
-      `Scenario: global set ${config.globalSize}, final answer set ${config.subsetSize}, players ${config.playerCount}, answer ${options.answer}`,
+      `Scenario: global set ${config.globalSize}, final answer set ${config.finalAnswerSetSize}, players ${config.playerCount}, answer ${options.answer}`,
       ...formatScenarioResult(result),
     ].join("\n"),
   );
@@ -145,7 +145,7 @@ function scaleCommand(options, { terminal, randomInteger, debugLog }) {
   const answer = clientAnswerFor(options.answer);
   const sizes = combinations({
     globalSize: options.global,
-    subsetSize: options.subset,
+    finalAnswerSetSize: options.subset,
     playerCount: options.players,
   });
   const results = runFinalAnswerScale(

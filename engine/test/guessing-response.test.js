@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable2/interaction4/guessing-response
+// Cases T, I and P: prototype/deliverable2/interaction5/guessing-response
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -7,13 +7,13 @@ import {
   InvalidResponse,
   allowedResponses,
   matchingItems,
-  respondToGuess,
+  acceptResponse,
 } from "../src/guessing-response.js";
 import { show, skip, withPlayerSets } from "./support/player-sets.js";
 
 const P = withPlayerSets([3, 4, 5], [6]);
 const allowedFor = (guess) => allowedResponses(matchingItems(P, 1, guess));
-const respond = (guess, response) => respondToGuess(P, 1, guess, response);
+const respond = (guess, response) => acceptResponse(P, 1, guess, response);
 const sorted = (items) => [...items].sort((a, b) => a - b);
 
 describe("results", () => {

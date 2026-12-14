@@ -6,16 +6,16 @@ The core of the mystery game, in plain JavaScript (no TypeScript, since the code
 
 ## Modules
 
-One module per prototype module, with the same name. Each file appears only when its interaction introduces it.
+One module per prototype module, with the same name. Read `prototype/vocabulary.md` before naming anything. Each file appears only when its interaction introduces it.
 
-| Module              | Source                             | Tests                                                                                     | Introduced in             |
-| ------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------- |
-| `final-answer`      | `src/final-answer.js`              | `test/final-answer.test.js`                                                               | Delivery 1, interaction 1 |
-| `randomness`        | `src/randomness.js`                | `test/randomness.test.js`                                                                 | Delivery 1, interaction 2 |
-| `turn-flow`         | `src/turn-flow.js`                 | `test/turn-flow-match.test.js`, `test/turn-flow-guessing.test.js`                         | Delivery 1, interaction 3 |
-| `config`            | `src/config.js`, `src/config-*.js` | `test/config.test.js`, `test/config-final-answer.test.js`, `test/config-guessing.test.js` | Delivery 1, interaction 4 |
-| `item-collection`   | `src/item-collection.js`           | `test/item-collection.test.js`                                                            | Delivery 2, interaction 1 |
-| `guessing-response` | `src/guessing-response.js`         | `test/guessing-response.test.js`                                                          | Delivery 2, interaction 2 |
+| Module              | Source                             | Tests                                                                                                       | Introduced in             |
+| ------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `final-answer`      | `src/final-answer.js`              | `test/final-answer.test.js`                                                                                 | Delivery 1, interaction 1 |
+| `randomness`        | `src/randomness.js`                | `test/randomness.test.js`                                                                                   | Delivery 1, interaction 2 |
+| `turn-flow`         | `src/turn-flow.js`                 | `test/turn-flow.test.js`, `test/turn-flow-final-answer.test.js`, `test/turn-flow-guessing-response.test.js` | Delivery 1, interaction 3 |
+| `config`            | `src/config.js`, `src/config-*.js` | `test/config.test.js`, `test/config-final-answer.test.js`, `test/config-guessing-response.test.js`          | Delivery 1, interaction 4 |
+| `item-collection`   | `src/item-collection.js`           | `test/item-collection.test.js`                                                                              | Delivery 2, interaction 1 |
+| `guessing-response` | `src/guessing-response.js`         | `test/guessing-response.test.js`                                                                            | Delivery 2, interaction 2 |
 
 A module with more than one flow has one test file per flow, named `<module>-<flow>.test.js`. Test helpers live in `test/support/`.
 
@@ -26,7 +26,7 @@ Code that several modules need lives in a small file named after its domain conc
 The engine is a Node library named `mystery-game-engine`. Its only entry is `src/index.js`, set in the `exports` field of `package.json`, so clients cannot import internal files.
 
 - Clients (such as `client/`) import from `"mystery-game-engine"` only.
-- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`verdict`, `advance`, `resolveLastRemaining`) stay internal.
+- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`verdict`, `advanceTurn`, `outcomeForRemainingPlayers`) stay internal.
 - Adding or removing an export is a deliberate API change: update `test/index.test.js` in the same commit.
 
 ## From pseudocode to JavaScript

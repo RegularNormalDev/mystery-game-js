@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction4/randomness
+// Spec: prototype/deliverable2/interaction5/randomness
 import { assertGlobalItemSet } from "./item-collection.js";
 import { invalid } from "./verdict.js";
 
