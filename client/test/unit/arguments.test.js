@@ -24,7 +24,7 @@ describe("parseCommandLine", () => {
     const { options } = parseCommandLine(["play"]);
     assert.deepEqual(options, {
       global: 10,
-      subset: 3,
+      "final-answer-set": 3,
       players: 4,
       "player-set": 2,
       guess: 3,

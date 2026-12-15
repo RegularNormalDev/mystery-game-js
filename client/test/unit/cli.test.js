@@ -9,7 +9,7 @@ const ignoreDebug = () => {};
 describe("runShell", () => {
   test("runs commands until exit", async () => {
     const terminal = new FakeTerminal([
-      "scenario --global 5 --subset 5",
+      "scenario --global 5 --final-answer-set 5",
       "",
       "exit",
       "help",
@@ -40,7 +40,7 @@ describe("runShell", () => {
 
   test("play inside the shell reads its answer from the same input", async () => {
     const terminal = new FakeTerminal([
-      "play --players 2 --seed 1",
+      "play-final-answer --players 2 --seed 1",
       "1 2 3",
       "exit",
     ]);

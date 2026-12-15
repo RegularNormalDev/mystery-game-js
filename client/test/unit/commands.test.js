@@ -14,11 +14,11 @@ const noDebug = () => {};
  * @param {object} options
  * @param {string[]} [replies]
  */
-async function run(command, options, replies = []) {
+async function run(command, options, replies = [], randomInteger = lowest) {
   const terminal = new FakeTerminal(replies);
   const defaults = {
     global: 10,
-    subset: 3,
+    "final-answer-set": 3,
     players: 4,
     "player-set": 2,
     guess: 3,
@@ -28,7 +28,7 @@ async function run(command, options, replies = []) {
   };
   await runCommand(
     { command, options: { ...defaults, ...options } },
-    { terminal, randomInteger: lowest, debugLog: noDebug },
+    { terminal, randomInteger, debugLog: noDebug },
   );
   return terminal;
 }
@@ -41,7 +41,10 @@ describe("scenario", () => {
   });
 
   test("an invalid config shows the engine's reason", async () => {
-    const { lines } = await run("scenario", { global: 5, subset: 5 });
+    const { lines } = await run("scenario", {
+      global: 5,
+      "final-answer-set": 5,
+    });
     assert.ok(
       lines.includes("Reason: subset must be smaller than the global set"),
     );
@@ -57,7 +60,7 @@ describe("scale", () => {
   test("prints one row per combination, invalid rows kept", async () => {
     const { lines } = await run("scale", {
       global: [5],
-      subset: [2, 5],
+      "final-answer-set": [2, 5],
       players: [2],
     });
     assert.equal(lines.filter((line) => /^5\s/.test(line)).length, 2);
@@ -71,12 +74,12 @@ describe("scale", () => {
 
 describe("guessing scenario", () => {
   const guessing = (options) =>
-    run("scenario", { flow: "guessing", ...options });
+    run("scenario", { flow: "guessing-response", ...options });
 
   test("shows the sets, the guess and who showed", async () => {
     const { lines } = await guessing({});
     assert.ok(lines.includes("Player 1 set: 1 2"));
-    assert.ok(lines.includes("Remaining: 9 10"));
+    assert.ok(lines.includes("Remaining Item Set: 9 10"));
     assert.ok(lines.includes("Guess: 1 2 3"));
     assert.ok(lines.includes("Shown: 1 by player 1"));
   });
@@ -93,7 +96,7 @@ describe("guessing scenario", () => {
 
   test("scale prints one row per combination", async () => {
     const { lines } = await run("scale", {
-      flow: "guessing",
+      flow: "guessing-response",
       global: [6],
       players: [2],
       "player-set": [1, 4],
@@ -108,45 +111,45 @@ describe("guessing scenario", () => {
       message: 'unknown response "lie": expected one of valid, skip, outside',
     });
     await assert.rejects(guessing({ flow: "race" }), {
-      message: 'unknown flow "race": expected one of final-answer, guessing',
-    });
-  });
-
-  test("play has no guessing flow", async () => {
-    await assert.rejects(run("play", { flow: "guessing" }), {
-      message: 'play runs the final-answer flow only, got "guessing"',
+      message:
+        'unknown flow "race": expected one of final-answer, guessing-response',
     });
   });
 });
 
-describe("play", () => {
+describe("play-final-answer", () => {
   test("a correct answer wins at once", async () => {
-    const { lines } = await run("play", {}, ["1 2 3"]);
+    const { lines } = await run("play-final-answer", {}, ["1 2 3"]);
     assert.ok(lines.includes("Player 1 answers 1 2 3: Winner"));
     assert.ok(lines.includes("Winner: player 1"));
   });
 
   test("an invalid answer is explained and asked again", async () => {
-    const { lines, prompts } = await run("play", {}, ["1 1 2", "3 2 1"]);
-    assert.ok(lines.includes("Invalid answer: duplicate item. Try again."));
+    const { lines, prompts } = await run("play-final-answer", {}, [
+      "1 1 2",
+      "3 2 1",
+    ]);
+    assert.ok(
+      lines.includes("Invalid final answer: duplicate item. Try again."),
+    );
     assert.equal(prompts.length, 2);
     assert.ok(lines.includes("Winner: player 1"));
   });
 
   test("words that are not numbers are asked again", async () => {
-    const { lines } = await run("play", {}, ["one two", "1 2 3"]);
+    const { lines } = await run("play-final-answer", {}, ["one two", "1 2 3"]);
     assert.ok(lines.includes("Enter whole numbers separated by spaces."));
   });
 
   test("a wrong answer lets the opponents play, with one winner", async () => {
-    const { lines } = await run("play", {}, ["4 5 6"]);
+    const { lines } = await run("play-final-answer", {}, ["4 5 6"]);
     assert.ok(lines.includes("Player 1 answers 4 5 6: Eliminated"));
     assert.ok(lines.includes("Player 2 answers 1 2 3: Winner"));
     assert.equal(lines.filter((line) => line.startsWith("Winner:")).length, 1);
   });
 
   test("the last player left wins without answering", async () => {
-    const { lines } = await run("play", { players: 2 }, ["4 5 6"]);
+    const { lines } = await run("play-final-answer", { players: 2 }, ["4 5 6"]);
     assert.ok(
       lines.includes(
         "Player 2 is the last player left and wins without answering.",
@@ -155,21 +158,94 @@ describe("play", () => {
   });
 
   test("an invalid config stops before the match", async () => {
-    const { lines, prompts } = await run("play", { players: 1 });
+    const { lines, prompts } = await run("play-final-answer", { players: 1 });
     assert.ok(lines.includes("Cannot play: at least 2 players are needed"));
     assert.equal(prompts.length, 0);
   });
 
   test("the end of input stops the game", async () => {
-    const { lines } = await run("play", {}, []);
+    const { lines } = await run("play-final-answer", {}, []);
     assert.ok(lines.includes("No answer: the game stopped."));
+  });
+});
+
+// Returns the listed values in order, then the low end. "high" is the high end.
+function scripted(...script) {
+  return (low, high) => {
+    const next = script.shift() ?? low;
+    return next === "high" ? high : next;
+  };
+}
+
+describe("play-guessing-response", () => {
+  const play = (options, replies, randomInteger) =>
+    run("play-guessing-response", options, replies, randomInteger);
+  // Sets 1 and 2; the guess is 2 for [0, 0, 1], and 20 for [0, 0, "high"].
+  const twoSingles = { players: 2, "player-set": 1, guess: 1 };
+
+  test("a refused response is explained and asked again", async () => {
+    const { lines, prompts } = await play({}, ["skip", "1"]);
+    assert.ok(lines.includes("You are player 1 of 4. Your Player Set: 1 2"));
+    assert.ok(lines.includes("Guess: 1 2 3"));
+    assert.ok(
+      lines.includes(
+        "Invalid response: a matching item must be shown. Try again.",
+      ),
+    );
+    assert.ok(lines.includes("Player 1 shows 1"));
+    assert.ok(lines.includes("Shown: 1 by player 1"));
+    assert.equal(prompts.length, 2);
+  });
+
+  test("anything but an item or skip is asked again", async () => {
+    const { lines } = await play({}, ["one two", "2"]);
+    assert.ok(lines.includes("Enter one item number, or skip."));
+    assert.ok(lines.includes("Player 1 shows 2"));
+  });
+
+  test("after a skip an opponent can show", async () => {
+    const random = scripted(0, 0, 1);
+    const { lines } = await play(twoSingles, ["skip"], random);
+    assert.ok(lines.includes("Player 1 skips"));
+    assert.ok(lines.includes("Player 2 shows 2"));
+    assert.ok(lines.includes("Shown: 2 by player 2"));
+  });
+
+  test("the sets are revealed only when the round ends", async () => {
+    const random = scripted(0, 0, "high");
+    const options = { ...twoSingles, global: 20 };
+    const { lines } = await play(options, ["skip"], random);
+    const revealed = lines.indexOf("Player 2 set: 2");
+    assert.ok(revealed > lines.indexOf("Player 2 skips"));
+    assert.ok(lines.includes("Shown: nothing, every player skipped"));
+  });
+
+  test("invalid settings stop before the round", async () => {
+    const { lines, prompts } = await play({ "player-set": 6 });
+    assert.ok(
+      lines.includes("Cannot play: not enough items to deal every player set"),
+    );
+    assert.equal(prompts.length, 0);
+  });
+
+  test("the end of input stops the game", async () => {
+    const { lines } = await play({}, []);
+    assert.ok(lines.includes("No response: the game stopped."));
   });
 });
 
 describe("help", () => {
   test("lists the commands", async () => {
     const { lines } = await run("help", {});
-    assert.ok(lines.some((line) => line.startsWith("  play")));
+    for (const name of ["play-final-answer", "play-guessing-response"]) {
+      assert.ok(lines.some((line) => line.trim().startsWith(name)));
+    }
+  });
+
+  test("plain play is no longer a command", async () => {
+    await assert.rejects(run("play", {}), {
+      message: 'unknown command "play": type help for the commands',
+    });
   });
 
   test("an unknown command points to help", async () => {

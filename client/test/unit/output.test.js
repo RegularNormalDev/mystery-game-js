@@ -48,7 +48,7 @@ describe("output", () => {
     ];
     const lines = formatScaleReport(sizes, [completed, invalid]);
     assert.equal(lines.length, 3);
-    assert.match(lines[0], /^global\s+subset\s+players\s+status/);
+    assert.match(lines[0], /^global\s+final answer set\s+players\s+status/);
     assert.match(lines[1], /^5\s+2\s+2\s+Completed\s+Winner\s+1$/);
     assert.match(lines[2], /Invalid\s+-\s+-\s+at least 2 players are needed$/);
   });

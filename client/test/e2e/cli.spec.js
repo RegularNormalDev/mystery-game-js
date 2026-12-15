@@ -24,7 +24,7 @@ test.describe("scenario: game results", () => {
     const { stdout } = await scenario(
       "--global",
       "5",
-      "--subset",
+      "--final-answer-set",
       "4",
       "--players",
       "2",
@@ -37,16 +37,19 @@ test.describe("scenario: invalid input", () => {
   const invalidConfigs = [
     [["--global", "0"], "global set must have at least 2 items"],
     [
-      ["--global", "1", "--subset", "1"],
+      ["--global", "1", "--final-answer-set", "1"],
       "global set must have at least 2 items",
     ],
-    [["--global", "5", "--subset", "0"], "final answer set must not be empty"],
     [
-      ["--global", "5", "--subset", "5"],
+      ["--global", "5", "--final-answer-set", "0"],
+      "final answer set must not be empty",
+    ],
+    [
+      ["--global", "5", "--final-answer-set", "5"],
       "subset must be smaller than the global set",
     ],
     [
-      ["--global", "5", "--subset", "6"],
+      ["--global", "5", "--final-answer-set", "6"],
       "subset must be smaller than the global set",
     ],
     [["--players", "1"], "at least 2 players are needed"],
@@ -79,7 +82,7 @@ test.describe("scale", () => {
       "scale",
       "--global",
       "2,5",
-      "--subset",
+      "--final-answer-set",
       "1,4",
       "--players",
       "1,3",
@@ -95,7 +98,7 @@ test.describe("scale", () => {
       "scale",
       "--global",
       "5,10",
-      "--subset",
+      "--final-answer-set",
       "2",
       "--players",
       "3",
@@ -109,25 +112,37 @@ test.describe("scale", () => {
   });
 });
 
-test.describe("play", () => {
+test.describe("play-final-answer", () => {
   test("an invalid answer is asked again, then the match ends with one winner", async () => {
-    const { stdout } = await runCli(["play", "--seed", "7"], "1 1 2\n4 5 6\n");
-    expect(stdout).toContain("Invalid answer: duplicate item. Try again.");
+    const { stdout } = await runCli(
+      ["play-final-answer", "--seed", "7"],
+      "1 1 2\n4 5 6\n",
+    );
+    expect(stdout).toContain(
+      "Invalid final answer: duplicate item. Try again.",
+    );
     expect(stdout).toContain("Player 1 answers 4 5 6: Eliminated");
     expect(countLines(stdout, /^Winner: player \d+$/)).toBe(1);
   });
 
   test("replaying a seed with its Final Answer Set wins", async () => {
-    const first = await runCli(["play", "--seed", "21"], "1 2 3\n");
+    const first = await runCli(
+      ["play-final-answer", "--seed", "21"],
+      "1 2 3\n",
+    );
     const correct = first.stdout.match(/^Final Answer Set: (.+)$/m)[1];
-    const second = await runCli(["play", "--seed", "21"], `${correct}\n`);
+    const second = await runCli(
+      ["play-final-answer", "--seed", "21"],
+      `${correct}\n`,
+    );
     expect(second.stdout).toContain(`Player 1 answers ${correct}: Winner`);
     expect(second.stdout).toContain("Winner: player 1");
   });
 });
 
 test.describe("guessing scenario", () => {
-  const guessing = (...args) => scenario("--flow", "guessing", ...args);
+  const guessing = (...args) =>
+    scenario("--flow", "guessing-response", ...args);
 
   test("a valid response completes the round", async () => {
     const { stdout, code } = await guessing();
@@ -149,6 +164,18 @@ test.describe("guessing scenario", () => {
       expect(stdout).toContain(reason);
     });
   }
+});
+
+test.describe("play-guessing-response", () => {
+  const play = (input) =>
+    runCli(["play-guessing-response", "--seed", "7"], input);
+
+  test("a refused response is asked again, then the item is shown", async () => {
+    const { stdout } = await play("skip\n1\n");
+    expect(stdout).toContain("Your Player Set: 8 1");
+    expect(stdout).toContain("Invalid response: a matching item must be shown");
+    expect(countLines(stdout, /^Shown: 1 by player 1$/)).toBe(1);
+  });
 });
 
 test.describe("usage errors", () => {

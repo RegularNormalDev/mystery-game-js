@@ -3,8 +3,8 @@
 
 /**
  * @typedef {object} CommandOptions
- * @property {number | number[]} global Size of the global set (a list for scale).
- * @property {number | number[]} subset Size of the Final Answer Set.
+ * @property {number | number[]} global Size of the Global Item Set (a list for scale).
+ * @property {number | number[]} final-answer-set Size of the Final Answer Set.
  * @property {number | number[]} players Number of players.
  * @property {string} answer Client answer name, for scenario and scale.
  * @property {string} flow Which flow to run.
@@ -18,7 +18,7 @@
 
 const DEFAULT_SIZES = {
   global: 10,
-  subset: 3,
+  "final-answer-set": 3,
   players: 4,
   "player-set": 2,
   guess: 3,
@@ -51,7 +51,7 @@ export function parseCommandLine(words) {
  * Splits a line typed in the shell into words.
  *
  * @example
- * splitLine("play --seed 3"); // ["play", "--seed", "3"]
+ * splitLine("scale --seed 3"); // ["scale", "--seed", "3"]
  *
  * @param {string} line
  * @returns {string[]}

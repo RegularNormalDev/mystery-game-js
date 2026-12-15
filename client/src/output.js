@@ -11,16 +11,16 @@
  */
 /** @typedef {{ globalSize: number, finalAnswerSetSize: number, playerCount: number }} ScenarioSizes */
 /**
- * @typedef {object} GuessingSizes
+ * @typedef {object} GuessingResponseSizes
  * @property {number} globalSize
  * @property {number} playerCount
  * @property {number} playerSetSize
  * @property {number} guessSize
  */
 /**
- * What the engine's runScenario returns for the guessing flow.
+ * What the engine's runScenario returns for the guessing response flow.
  *
- * @typedef {object} GuessingResult
+ * @typedef {object} GuessingResponseResult
  * @property {"Completed" | "Invalid"} status
  * @property {string | null} reason
  * @property {{ subsets: { ownerPosition: number, items: number[] }[], remainingItemSet: number[] } | null} partition
@@ -31,7 +31,7 @@
 
 const SCALE_COLUMNS = [
   ["global", 8],
-  ["subset", 8],
+  ["final answer set", 18],
   ["players", 9],
   ["status", 11],
   ["client", 12],
@@ -39,10 +39,10 @@ const SCALE_COLUMNS = [
   ["reason", 0],
 ];
 
-const GUESSING_COLUMNS = [
+const GUESSING_RESPONSE_COLUMNS = [
   ["global", 8],
   ["players", 9],
-  ["set", 5],
+  ["player set", 12],
   ["guess", 7],
   ["status", 11],
   ["shown by", 10],
@@ -99,46 +99,70 @@ export function formatScaleReport(sizes, results) {
 }
 
 /**
- * The lines of one guessing scenario: what each player holds, and who showed.
+ * What each player holds and what was not dealt.
  *
  * @example
- * formatGuessingResult({ status: "Invalid", reason: "guess must not be empty" });
+ * formatPlayerSets(partition); // ["Player 1 set: 3 7", ..., "Remaining Item Set: 2"]
  *
- * @param {GuessingResult} result
+ * @param {GuessingResponseResult["partition"]} partition
  * @returns {string[]}
  */
-export function formatGuessingResult(result) {
-  if (result.reason !== null) {
-    return [`Status: ${result.status}`, `Reason: ${result.reason}`];
-  }
-  const playerSets = result.partition.subsets.map(
+export function formatPlayerSets(partition) {
+  const playerSets = partition.subsets.map(
     ({ ownerPosition, items }) =>
       `Player ${ownerPosition} set: ${formatItems(items)}`,
   );
-  const shown =
-    result.shownBy === null
-      ? "Shown: nothing, every player skipped"
-      : `Shown: ${result.shownItem} by player ${result.shownBy}`;
+  const remaining = formatItems(partition.remainingItemSet);
+  return [...playerSets, `Remaining Item Set: ${remaining}`];
+}
+
+/**
+ * @example
+ * formatShown(2, 7); // "Shown: 7 by player 2"
+ *
+ * @param {number | null} shownBy Null when everyone skipped.
+ * @param {number | null} shownItem
+ * @returns {string}
+ */
+export function formatShown(shownBy, shownItem) {
+  if (shownBy === null) {
+    return "Shown: nothing, every player skipped";
+  }
+  return `Shown: ${shownItem} by player ${shownBy}`;
+}
+
+/**
+ * The lines of one guessing response scenario.
+ *
+ * @example
+ * formatGuessingResponseResult({ status: "Invalid", reason: "guess must not be empty" });
+ *
+ * @param {GuessingResponseResult} result
+ * @returns {string[]}
+ */
+export function formatGuessingResponseResult(result) {
+  if (result.reason !== null) {
+    return [`Status: ${result.status}`, `Reason: ${result.reason}`];
+  }
   return [
     `Status: ${result.status}`,
-    ...playerSets,
-    `Remaining: ${formatItems(result.partition.remainingItemSet)}`,
+    ...formatPlayerSets(result.partition),
     `Guess: ${formatItems(result.guess)}`,
-    shown,
+    formatShown(result.shownBy, result.shownItem),
   ];
 }
 
 /**
- * A table with one row per guessing scenario of a scale run.
+ * A table with one row per guessing response scenario of a scale run.
  *
  * @example
- * formatGuessingReport(sizes, results);
+ * formatGuessingResponseReport(sizes, results);
  *
- * @param {GuessingSizes[]} sizes In the same order as the results.
- * @param {GuessingResult[]} results
+ * @param {GuessingResponseSizes[]} sizes In the same order as the results.
+ * @param {GuessingResponseResult[]} results
  * @returns {string[]} A header line, then one line per row.
  */
-export function formatGuessingReport(sizes, results) {
+export function formatGuessingResponseReport(sizes, results) {
   const rows = results.map((result, index) => {
     const size = sizes[index];
     return [
@@ -152,7 +176,7 @@ export function formatGuessingReport(sizes, results) {
       result.reason ?? "",
     ];
   });
-  return table(GUESSING_COLUMNS, rows);
+  return table(GUESSING_RESPONSE_COLUMNS, rows);
 }
 
 /**

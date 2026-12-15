@@ -6,7 +6,10 @@ import {
 } from "mystery-game-engine";
 
 import { combinations } from "./combinations.js";
-import { formatGuessingReport, formatGuessingResult } from "./output.js";
+import {
+  formatGuessingResponseReport,
+  formatGuessingResponseResult,
+} from "./output.js";
 import { clientResponseFor } from "./responses.js";
 
 /** @typedef {import("./arguments.js").CommandOptions} CommandOptions */
@@ -14,13 +17,13 @@ import { clientResponseFor } from "./responses.js";
 
 /**
  * @example
- * guessingScenario(parseCommandLine(["scenario", "--flow", "guessing"]).options,
+ * guessingResponseScenario(parseCommandLine(["scenario", "--flow", "guessing-response"]).options,
  *   context);
  *
  * @param {CommandOptions} options
  * @param {CommandContext} context
  */
-export function guessingScenario(options, context) {
+export function guessingResponseScenario(options, context) {
   const config = {
     flow: Flow.GuessingResponse,
     globalSize: options.global,
@@ -33,21 +36,21 @@ export function guessingScenario(options, context) {
   context.debugLog("scenario.result", { result });
   context.terminal.print(
     [
-      `Scenario: guessing, global set ${config.globalSize}, players ${config.playerCount}, player set ${config.playerSetSize}, guess ${config.guessSize}, response ${options.response}`,
-      ...formatGuessingResult(result),
+      `Scenario: guessing-response, Global Item Set ${config.globalSize}, players ${config.playerCount}, player set ${config.playerSetSize}, guess ${config.guessSize}, response ${options.response}`,
+      ...formatGuessingResponseResult(result),
     ].join("\n"),
   );
 }
 
 /**
  * @example
- * guessingScale(parseCommandLine(["scale", "--flow", "guessing"]).options,
+ * guessingResponseScale(parseCommandLine(["scale", "--flow", "guessing-response"]).options,
  *   context);
  *
  * @param {CommandOptions} options Sizes are lists.
  * @param {CommandContext} context
  */
-export function guessingScale(options, context) {
+export function guessingResponseScale(options, context) {
   const sizes = combinations({
     globalSize: options.global,
     playerCount: options.players,
@@ -63,5 +66,7 @@ export function guessingScale(options, context) {
     context.randomInteger,
   );
   context.debugLog("scale.result", { rows: results.length });
-  context.terminal.print(formatGuessingReport(sizes, results).join("\n"));
+  context.terminal.print(
+    formatGuessingResponseReport(sizes, results).join("\n"),
+  );
 }

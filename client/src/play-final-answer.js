@@ -1,4 +1,4 @@
-// An interactive match: the user is player 1, opponents answer at random.
+// An interactive final-answer match: the user is player 1, opponents answer at random.
 // The engine decides every outcome; this file only asks and reports.
 import {
   InvalidFinalAnswer,
@@ -30,23 +30,23 @@ import { formatItems } from "./output.js";
 
 /**
  * @example
- * await playMatch({ global: 10, subset: 3, players: 4 }, context);
+ * await playFinalAnswerMatch({ global: 10, "final-answer-set": 3, players: 4 }, context);
  *
  * @param {CommandOptions} options
  * @param {CommandContext} context
  * @returns {Promise<void>}
  */
-export async function playMatch(options, context) {
-  const state = setUpMatch(options, context);
+export async function playFinalAnswerMatch(options, context) {
+  const state = setUpFinalAnswerMatch(options, context);
   if (state === null) {
     return;
   }
-  const answered = await playClientTurn(state, context);
+  const answered = await playClientFinalAnswerTurn(state, context);
   if (!answered) {
     context.terminal.print("No answer: the game stopped.");
     return;
   }
-  playOpponentTurns(state, context);
+  playOpponentFinalAnswerTurns(state, context);
   reportEnd(state, context);
 }
 
@@ -55,10 +55,10 @@ export async function playMatch(options, context) {
  * @param {CommandContext} context
  * @returns {PlayState | null} Null when the engine rejects the sizes.
  */
-function setUpMatch(options, context) {
+function setUpFinalAnswerMatch(options, context) {
   const sizes = {
     globalSize: options.global,
-    finalAnswerSetSize: options.subset,
+    finalAnswerSetSize: options["final-answer-set"],
     playerCount: options.players,
   };
   const check = validateFinalAnswerConfig(sizes);
@@ -66,7 +66,7 @@ function setUpMatch(options, context) {
     context.terminal.print(`Cannot play: ${check.reason}`);
     return null;
   }
-  return dealMatch(sizes, context);
+  return drawFinalAnswerMatch(sizes, context);
 }
 
 /**
@@ -76,7 +76,7 @@ function setUpMatch(options, context) {
  * @param {CommandContext} context
  * @returns {PlayState}
  */
-function dealMatch(sizes, { terminal, randomInteger, debugLog }) {
+function drawFinalAnswerMatch(sizes, { terminal, randomInteger, debugLog }) {
   const globalItemSet = buildGlobalItemSet(sizes.globalSize);
   const finalAnswerSet = pickRandomItems(
     globalItemSet,
@@ -84,12 +84,12 @@ function dealMatch(sizes, { terminal, randomInteger, debugLog }) {
     randomInteger,
   );
   debugLog("play.start", { sizes, finalAnswerSet });
-  terminal.print(`Global set: ${formatItems(globalItemSet)}`);
+  terminal.print(`Global Item Set: ${formatItems(globalItemSet)}`);
   terminal.print(
     `Pick ${sizes.finalAnswerSetSize} items. You are player 1 of ${sizes.playerCount}.`,
   );
   return {
-    partition: splitGlobalSet(globalItemSet, finalAnswerSet),
+    partition: partitionWithFinalAnswerSet(globalItemSet, finalAnswerSet),
     finalAnswerSet,
     match: startFinalAnswerMatch(sizes.playerCount),
     answeredPositions: new Set(),
@@ -101,7 +101,7 @@ function dealMatch(sizes, { terminal, randomInteger, debugLog }) {
  * @param {number[]} finalAnswerSet Drawn from the global set.
  * @returns {ReturnType<typeof partitionItemSet>}
  */
-function splitGlobalSet(globalItemSet, finalAnswerSet) {
+function partitionWithFinalAnswerSet(globalItemSet, finalAnswerSet) {
   const kind = SubsetKind.FinalAnswerSet;
   const subset = createSubset(globalItemSet, kind, finalAnswerSet);
   return partitionItemSet(globalItemSet, [subset]);
@@ -115,20 +115,20 @@ function splitGlobalSet(globalItemSet, finalAnswerSet) {
  * @param {CommandContext} context
  * @returns {Promise<boolean>} False when input ended.
  */
-async function playClientTurn(state, { terminal }) {
+async function playClientFinalAnswerTurn(state, { terminal }) {
   for (;;) {
     const line = await terminal.ask(
-      "Your answer (numbers separated by spaces): ",
+      "Your final answer (numbers separated by spaces): ",
     );
     if (line === null) {
       return false;
     }
-    const answer = readAnswer(line);
+    const answer = readFinalAnswer(line);
     if (answer === null) {
       terminal.print("Enter whole numbers separated by spaces.");
       continue;
     }
-    if (tryTurn(state, answer, terminal)) {
+    if (tryFinalAnswerTurn(state, answer, terminal)) {
       return true;
     }
   }
@@ -138,7 +138,7 @@ async function playClientTurn(state, { terminal }) {
  * @param {string} line
  * @returns {number[] | null} Null when a word is not a whole number.
  */
-function readAnswer(line) {
+function readFinalAnswer(line) {
   const words = splitLine(line.replaceAll(",", " "));
   if (!words.every((word) => /^-?\d+$/.test(word))) {
     return null;
@@ -152,7 +152,7 @@ function readAnswer(line) {
  * @param {import("./commands.js").Terminal} terminal
  * @returns {boolean} False when the engine rejected the answer as invalid.
  */
-function tryTurn(state, answer, terminal) {
+function tryFinalAnswerTurn(state, answer, terminal) {
   const position = currentPlayer(state.match).position;
   try {
     playFinalAnswerTurn(state.match, state.partition, answer);
@@ -160,7 +160,7 @@ function tryTurn(state, answer, terminal) {
     if (!(error instanceof InvalidFinalAnswer)) {
       throw error;
     }
-    terminal.print(`Invalid answer: ${error.reason}. Try again.`);
+    terminal.print(`Invalid final answer: ${error.reason}. Try again.`);
     return false;
   }
   reportTurn(state, position, answer, terminal);
@@ -171,7 +171,7 @@ function tryTurn(state, answer, terminal) {
  * @param {PlayState} state
  * @param {CommandContext} context
  */
-function playOpponentTurns(state, { terminal, randomInteger }) {
+function playOpponentFinalAnswerTurns(state, { terminal, randomInteger }) {
   const { partition, finalAnswerSet, match } = state;
   while (!isFinalAnswerMatchOver(match)) {
     const position = currentPlayer(match).position;
