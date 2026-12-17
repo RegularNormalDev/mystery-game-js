@@ -15,6 +15,8 @@ import { text } from "./texts.js";
  * @property {number | undefined} seed Makes the run repeatable.
  * @property {boolean} debug Writes JSON debug lines to stderr.
  * @property {boolean} keys Reads raw keys from stdin, as the browser terminal sends them.
+ * @property {number[] | undefined} correct Correct collection, for judge.
+ * @property {number[] | undefined} finalAnswer Final answer, for judge.
  */
 /** @typedef {{ command: string, options: CommandOptions }} CommandLine */
 
@@ -33,6 +35,9 @@ const DEFAULT_NAMES = {
 };
 const TEXT_OPTIONS = Object.keys(DEFAULT_NAMES);
 const FLAG_OPTIONS = ["debug", "keys"];
+// Item lists for judge: option name to its key in CommandOptions.
+const ITEM_LIST_OPTIONS = { correct: "correct", "final-answer": "finalAnswer" };
+const EMPTY_LIST = "[]";
 
 /**
  * @example
@@ -77,7 +82,11 @@ function readOptions(words, sizesAreLists) {
       continue;
     }
     index += 1;
-    options[name] = readValue(name, words[index], sizesAreLists);
+    options[ITEM_LIST_OPTIONS[name] ?? name] = readValue(
+      name,
+      words[index],
+      sizesAreLists,
+    );
   }
   return options;
 }
@@ -102,6 +111,8 @@ export function defaultOptions(sizesAreLists) {
     seed: undefined,
     debug: false,
     keys: false,
+    correct: undefined,
+    finalAnswer: undefined,
   };
 }
 
@@ -112,7 +123,13 @@ export function defaultOptions(sizesAreLists) {
  */
 function optionName(word) {
   const name = word.replace(/^--/, "");
-  const known = [...SIZE_OPTIONS, ...TEXT_OPTIONS, "seed", ...FLAG_OPTIONS];
+  const known = [
+    ...SIZE_OPTIONS,
+    ...TEXT_OPTIONS,
+    ...Object.keys(ITEM_LIST_OPTIONS),
+    "seed",
+    ...FLAG_OPTIONS,
+  ];
   if (!word.startsWith("--") || !known.includes(name)) {
     throw new Error(text("errors.unknownOption", { word }));
   }
@@ -129,8 +146,19 @@ function readValue(name, value, sizesAreLists) {
   if (TEXT_OPTIONS.includes(name)) {
     return value ?? "";
   }
-  if (name === "seed" || !sizesAreLists) {
-    return wholeNumber(name, value);
+  const isList =
+    name in ITEM_LIST_OPTIONS || (sizesAreLists && name !== "seed");
+  return isList ? wholeNumbers(name, value) : wholeNumber(name, value);
+}
+
+/**
+ * @param {string} name
+ * @param {string | undefined} value Comma separated, such as "1,3,9", or "[]".
+ * @returns {number[]}
+ */
+function wholeNumbers(name, value) {
+  if (value === EMPTY_LIST) {
+    return [];
   }
   return (value ?? "").split(",").map((part) => wholeNumber(name, part));
 }

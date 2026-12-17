@@ -44,6 +44,7 @@
     "  play-guessing-response  Respond to a guess as player 1.",
     "  scenario                Run one scenario with a ready-made client move.",
     "  scale                   Run every combination of sizes (comma lists).",
+    "  judge                   Judge one final answer against a Final Answer Set.",
     "  help                    Show this help.",
     "  back                    Back to the menu (only when opened from it).",
     "  exit                    Leave the program (quit does the same).",
@@ -54,6 +55,8 @@
     "  --flow F              For scenario and scale: final-answer or",
     "                        guessing-response (default final-answer)",
     "  --seed N              Repeat the same random draws",
+    "  --correct L           Items of the Final Answer Set for judge, such as 1,3,9",
+    "  --final-answer L      Final answer for judge; [] is the empty answer",
     "  --debug               Write JSON debug lines to stderr",
     "",
     "Final answer flow:",
@@ -74,7 +77,8 @@
     "unknownCommand": "unknown command \"{command}\": type help for the commands",
     "unknownFlow": "unknown flow \"{flow}\": expected one of {names}",
     "unknownAnswer": "unknown answer \"{name}\": expected one of {names}",
-    "unknownResponse": "unknown response \"{name}\": expected one of {names}"
+    "unknownResponse": "unknown response \"{name}\": expected one of {names}",
+    "judgeNeedsLists": "judge needs --correct and --final-answer"
   },
   "result": {
     "status": "Status: {status}",
@@ -126,5 +130,13 @@
     "remaining": "{vocabulary.remainingItemSet}: {items}",
     "shownNothing": "Shown: nothing, every player skipped",
     "shown": "Shown: {item} by player {player}"
+  },
+  "judge": {
+    "finalAnswerSet": "{vocabulary.finalAnswerSet}: {items}",
+    "cannotJudge": "Cannot judge: {reason}",
+    "finalAnswer": "Final answer: {items}",
+    "result": ["Verdict: {verdict}", "Outcome: {outcome}"],
+    "invalid": "Invalid answer: {reason}",
+    "precondition": "Precondition failed: {message}"
   }
 }

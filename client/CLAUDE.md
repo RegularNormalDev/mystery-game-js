@@ -13,13 +13,13 @@ A command line client of the engine, to test it by hand and automatically. The p
 
 ## Layout
 
-| Path             | Contents                                                                                                                                                                |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bin/mystery.js` | CLI entry: one command, the arrow-key menu, or the typed shell (see "Entry")                                                                                            |
-| `src/`           | Client code, grouped by flow like `engine/src/`: see "Source folders" below                                                                                             |
-| `web/`           | Browser terminal: `server.js` runs the CLI per WebSocket session (`/` the menu, `/?mode=shell` the typed shell), `index.html` shows it with xterm.js and sends raw keys |
-| `test/unit/`     | `node:test` unit tests for `src/`, in the same folders as `src/`. Helpers live in `test/support/`                                                                       |
-| `test/e2e/`      | Playwright runner: `cli.spec.js` (the CLI as a process) and `web-terminal.spec.js` (the browser terminal)                                                               |
+| Path             | Contents                                                                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/mystery.js` | CLI entry: one command, the arrow-key menu, or the typed shell (see "Entry")                                                                                                          |
+| `src/`           | Client code, grouped by flow like `engine/src/`: see "Source folders" below                                                                                                           |
+| `web/`           | Browser terminal: `server.js` runs the CLI per WebSocket session (`/` the menu, `/?mode=shell` the typed shell), `index.html` shows it with xterm.js and sends raw keys               |
+| `test/unit/`     | `node:test` unit tests for `src/`, in the same folders as `src/`. Helpers live in `test/support/`                                                                                     |
+| `test/e2e/`      | Playwright runner: `cli.spec.js` (the CLI as a process) and `web-terminal.spec.js` (the browser terminal) and `final-answer.spec.js` (final-answer evidence, one screenshot per case) |
 
 The engine is linked with `"mystery-game-engine": "file:../engine"`.
 
@@ -29,7 +29,7 @@ The engine is linked with `"mystery-game-engine": "file:../engine"`.
 
 | Folder               | What goes in it                                                                                                                                                                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `final-answer/`      | Only the final answer flow: `final-answer-commands`, `play-final-answer`, `answers`, `output`, `settings` (its menu screen)                                                                                                                                        |
+| `final-answer/`      | Only the final answer flow: `final-answer-commands`, `play-final-answer`, `judge`, `answers`, `output`, `settings` (its menu screen)                                                                                                                               |
 | `guessing-response/` | Only the guessing response flow: `guessing-response-commands`, `play-guessing-response`, `responses`, `output`, `settings` (its menu screen)                                                                                                                       |
 | `shared/`            | What both flows use: `commands` (imports both flows), `arguments`, `combinations`, `output` (`formatItems`, `table`), `random-source`, `debug-log`, `line-terminal`, `texts`, and the menu parts: `key-reader`, `key-queue`, `key-terminal`, `menu`, `flow-screen` |
 
@@ -59,6 +59,7 @@ node bin/mystery.js scenario --global 5 --final-answer-set 2 --players 3 --answe
 node bin/mystery.js scenario --flow guessing-response --response skip --seed 7
 node bin/mystery.js scale --global 2,5,10 --final-answer-set 1,3 --players 1,2,4 --seed 7
 node bin/mystery.js scale --flow guessing-response --global 6,10 --player-set 1,4 --guess 2 --seed 7
+node bin/mystery.js judge --global 9 --correct 1,3,9 --final-answer 9,1,3
 npm run web                     # browser terminal on http://localhost:4173
 ```
 
@@ -66,6 +67,7 @@ npm run web                     # browser terminal on http://localhost:4173
 - `--flow final-answer|guessing-response` chooses the flow of `scenario` and `scale`.
 - `--response` (guessing response `scenario`, `scale`): `valid`, `skip`, `outside`. These only build inputs; the engine judges them.
 - `--answer` (scenario, scale): `correct`, `wrong`, `short`, `empty`, `duplicate`. These only build inputs; the engine judges them.
+- `judge` builds a Global Item Set (`--global`, default 10) whose Final Answer Set is `--correct`, then prints the engine's verdict and outcome for `--final-answer`, its reason for an invalid answer (`Invalid answer: …`), or why it cannot judge (`Cannot judge: …`, `Precondition failed: …`, exit code 1). Write the empty list as `[]`.
 - `--seed N` repeats the random draws. Automated tests always pass a seed.
 - `--debug` writes JSON debug lines to stderr.
 - `--keys` reads raw keys from stdin, as the browser terminal sends them (`shell --keys`). `menu` always reads keys.
@@ -142,3 +144,6 @@ Keep the version pinned. Upgrade it on purpose, in its own commit.
 | M16 | Menu (open `http://localhost:4173`): wait for `What do you want to try?`, click the terminal, `browser_press_key` `Enter` twice, `browser_type` `4 5 6`, `Enter` | `Your final answer`, one `Winner:` line, and `Repeat: mystery play-final-answer`           |
 | M17 | Menu: `ArrowDown`, `Enter`, `ArrowDown`, `Enter` (Settings of guessing response), `ArrowDown` twice, `ArrowRight`                                                | `> Player Set  < 3 >`; `Escape` shows `Player Set 3` in the summary                        |
 | M18 | Menu: `Enter`, `ArrowDown`, `Enter`, `ArrowDown` twice, `browser_type` `1`, `Escape`, `Enter`                                                                    | `Cannot play: at least 2 players are needed`                                               |
+| M19 | `judge --global 9 --correct 1,3,9 --final-answer 9,1,3`                                                                                                          | `Verdict: Correct` and `Outcome: Won`                                                      |
+| M20 | `judge --global 9 --correct 1,3,9 --final-answer []`                                                                                                             | `Invalid answer: empty answer`, and no `Verdict` or `Outcome` line                         |
+| M21 | `judge --correct 1,1,3 --final-answer 1,3,9`                                                                                                                     | `Cannot judge: duplicate item` (exit code 1)                                               |

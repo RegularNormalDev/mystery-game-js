@@ -2,14 +2,7 @@
 // the arrow-key menu at /, and the typed shell at /?mode=shell.
 import { expect, test } from "@playwright/test";
 
-/**
- * @param {import("@playwright/test").Page} page
- * @param {string} line
- */
-async function typeLine(page, line) {
-  await page.keyboard.type(line);
-  await page.keyboard.press("Enter");
-}
+import { openTerminal, typeLine } from "./terminal-page.js";
 
 /**
  * @param {import("@playwright/test").Page} page
@@ -30,11 +23,7 @@ function expectTranscript(page, text) {
 }
 
 test.describe("typed shell", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/?mode=shell");
-    await expectTranscript(page, "mystery> ");
-    await page.locator("#terminal").click();
-  });
+  test.beforeEach(async ({ page }) => openTerminal(page));
 
   test("help lists the commands", async ({ page }) => {
     await typeLine(page, "help");

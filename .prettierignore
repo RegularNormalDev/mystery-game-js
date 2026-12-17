@@ -4,3 +4,4 @@ prototype/
 client/test-results/
 client/playwright-report/
 report/
+**/results/

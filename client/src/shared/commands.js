@@ -8,6 +8,7 @@ import {
   guessingResponseScale,
   guessingResponseScenario,
 } from "../guessing-response/guessing-response-commands.js";
+import { judgeFinalAnswer } from "../final-answer/judge.js";
 import { playFinalAnswerMatch } from "../final-answer/play-final-answer.js";
 import { playGuessingResponse } from "../guessing-response/play-guessing-response.js";
 import { text } from "./texts.js";
@@ -30,7 +31,7 @@ import { text } from "./texts.js";
  * @property {DebugLog} debugLog
  */
 
-/** @type {Record<string, (options: CommandOptions, context: CommandContext) => Promise<void> | void>} */
+/** @type {Record<string, (options: CommandOptions, context: CommandContext) => Promise<number | void> | number | void>} */
 const commands = {
   "play-final-answer": playFinalAnswerMatch,
   "play-guessing-response": playGuessingResponse,
@@ -42,6 +43,7 @@ const commands = {
     "final-answer": finalAnswerScale,
     "guessing-response": guessingResponseScale,
   }),
+  judge: judgeFinalAnswer,
   help: (_options, { terminal }) => terminal.print(text("help")),
 };
 
@@ -53,7 +55,7 @@ const commands = {
  *
  * @param {CommandLine} commandLine
  * @param {CommandContext} context
- * @returns {Promise<void>}
+ * @returns {Promise<number | void>} An exit code when the command asks for one.
  * @throws {Error} For an unknown command.
  */
 export async function runCommand({ command, options }, context) {
@@ -62,7 +64,7 @@ export async function runCommand({ command, options }, context) {
     throw new Error(text("errors.unknownCommand", { command }));
   }
   context.debugLog("command.start", { command, options });
-  await runner(options, context);
+  return runner(options, context);
 }
 
 /**

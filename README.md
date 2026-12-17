@@ -24,6 +24,10 @@ npm test
 
 Every commit runs prettier and ESLint on the staged files, jscpd for duplicated code, and the unit tests of the engine and the client. Every push also runs the Playwright end-to-end tests. Run the commit checks by hand with `npm run check` at the root.
 
+## Continuous integration
+
+GitHub Actions runs the same checks on every pull request and on pushes to `develop` and `main`: formatting, lint, duplication, unit tests with line coverage, and the Playwright end-to-end tests. One comment on the pull request shows the result of each check and suite, any failed tests, and the **final-answer evidence**: every final-answer case of the prototype that a client can reach, run through the client's `judge` command in the browser terminal. The screenshots are in the `playwright-html-report` artifact of the run.
+
 ## Client
 
 A command line client in `client/` uses the engine as a Node library (`mystery-game-engine`).
