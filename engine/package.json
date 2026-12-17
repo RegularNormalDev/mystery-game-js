@@ -10,7 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/**/*.test.js\"",
     "format": "prettier --write package.json src test",
     "format:check": "prettier --check package.json src test",
     "test:ci": "mkdir -p results && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/engine.xml --test-reporter=lcov --test-reporter-destination=results/engine.lcov"

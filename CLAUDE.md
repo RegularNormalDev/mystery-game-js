@@ -16,18 +16,20 @@ This repository implements, in JavaScript, the game specified as pseudocode in `
 
 ## The prototype
 
-- `prototype/` is a git submodule of `RegularNormalDev/engine-game-vibe-pseudocoding`. Treat it as read-only: never edit files in it or move it by hand. A GitHub Action keeps it up to date.
+- `prototype/` is a git submodule of `RegularNormalDev/engine-game-vibe-pseudocoding` that follows its `delivery2` branch (see `.gitmodules`). Treat it as read-only: never edit files in it or move it by hand. A GitHub Action keeps it up to date.
 - The pseudocode is the source of truth. If a rule must change, it changes in the prototype repository first.
 - `prototype/CLAUDE.md` applies to the prototype repository only. Its rule against creating source code does not apply here.
 
 ## Build order
 
-Implement deliverable 1 one interaction at a time, from 1 to 5. Start an interaction only when the user asks for it.
+Implement a delivery one interaction at a time, in order. Start only when the user asks for it.
 
-- Before writing code, read `prototype/deliverable1/interactionN/intent.md` and its module files.
-- Follow that interaction as written, even when a later one changes the rule. For example, a wrong-size answer is `Incorrect` in interaction 1 and raises `InvalidFinalAnswer` in interaction 4.
+- Before writing code, read `prototype/deliverableN/interactionM/intent.md` and its module files.
+- Follow that interaction as written, even when a later one changes the rule. For example, the `Player` subset kind of delivery 2, interaction 1 is renamed to `PlayerSet` in interaction 4.
+- Name things as `prototype/vocabulary.md` says; interaction 5 of delivery 2 renamed earlier names to match it.
 - Do not build ahead for later interactions (YAGNI).
 - Turn each module's given / when / then test cases into tests.
+- Delivery 1 is finished. Delivery 2 starts from its output; its specification is `prototype/deliverable2/`.
 
 ## Engineering principles
 
@@ -58,18 +60,19 @@ Run `npm install` once at the repository root: it installs the tools and the git
 ## Git flow
 
 - `main` holds releases. `develop` integrates finished work.
-- Each interaction has its own branch from `develop`:
+- Each feature has its own branch from `develop`. Delivery 1 used one branch per interaction; delivery 2 is built whole on one branch, with a commit per interaction.
 
-| Interaction   | Branch                  |
-| ------------- | ----------------------- |
-| 1             | `feature/final-answer`  |
-| 2             | `feature/randomness`    |
-| 3             | `feature/turn-flow`     |
-| 4             | `feature/config`        |
-| 5 (bug fixes) | `bugfix/single-winner`  |
-| Client        | `feature/client`        |
-| Quality tools | `feature/quality-gates` |
-| CI            | `feature/ci-report`     |
+| Delivery 1    | Branch                      |
+| ------------- | --------------------------- |
+| 1             | `feature/final-answer`      |
+| 2             | `feature/randomness`        |
+| 3             | `feature/turn-flow`         |
+| 4             | `feature/config`            |
+| 5 (bug fixes) | `bugfix/single-winner`      |
+| Client        | `feature/client`            |
+| Delivery 2    | `feature/guessing-response` |
+| Quality tools | `feature/quality-gates`     |
+| CI            | `feature/ci-report`         |
 
 - Push the branch and open a pull request into `develop`. The user merges it; never merge it yourself.
 - Before creating a feature branch, merge `origin/main` into `develop`: the `update-prototype` workflow commits to `main` daily.

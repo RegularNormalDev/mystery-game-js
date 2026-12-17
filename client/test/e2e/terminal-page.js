@@ -1,4 +1,5 @@
 // Drives the browser terminal the way a person does: click, type, Enter.
+// The typed shell is at /?mode=shell; plain / is the arrow-key menu.
 import { expect } from "@playwright/test";
 
 /**
@@ -7,7 +8,7 @@ import { expect } from "@playwright/test";
  * @param {import("@playwright/test").Page} page
  */
 export async function openTerminal(page) {
-  await page.goto("/");
+  await page.goto("/?mode=shell");
   await expect(page.locator("#transcript")).toContainText("mystery> ");
   await page.locator("#terminal").click();
 }

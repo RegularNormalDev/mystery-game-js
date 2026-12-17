@@ -5,27 +5,43 @@ import { test } from "node:test";
 import * as engine from "mystery-game-engine";
 
 const publicApi = [
-  // final-answer
-  "AnswerOutcome",
-  "AnswerVerdict",
+  // final answer flow
+  "FinalAnswerOutcome",
+  "FinalAnswerVerdict",
   "InvalidFinalAnswer",
   "evaluateFinalAnswer",
-  "resolveFinalAnswer",
-  // randomness
-  "INVALID_SELECTION",
+  "outcomeOfFinalAnswer",
+  "FinalAnswerPlayerStatus",
+  "isFinalAnswerMatchOver",
+  "playFinalAnswerTurn",
+  "startFinalAnswerMatch",
+  // guessing response flow
+  "InvalidGuess",
+  "InvalidResponse",
+  "ResponseType",
+  "acceptResponse",
+  "allowedResponses",
+  "matchingItems",
+  "isGuessingResponseRoundOver",
+  "playGuessingResponseTurn",
+  "startGuessingResponseRound",
+  "dealPlayerSets",
+  "randomOpponentResponse",
+  "validateGuessingResponseConfig",
+  // shared
+  "SubsetKind",
+  "createSubset",
+  "findSubset",
+  "partitionItemSet",
   "pickRandomItems",
-  // turn-flow
-  "PlayerStatus",
   "currentPlayer",
-  "isOver",
-  "playTurn",
-  "startMatch",
-  // config
+  "Flow",
   "ScenarioStatus",
   "buildGlobalItemSet",
-  "runScale",
+  "runFinalAnswerScale",
+  "runGuessingResponseScale",
   "runScenario",
-  "validateConfig",
+  "validateFinalAnswerConfig",
 ];
 
 test("the package entry exports exactly the public API", () => {
@@ -33,7 +49,10 @@ test("the package entry exports exactly the public API", () => {
 });
 
 test("engine internals are not reachable through the package", async () => {
-  await assert.rejects(import("mystery-game-engine/src/item-set.js"), {
-    code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
-  });
+  await assert.rejects(
+    import("mystery-game-engine/src/shared/item-collection.js"),
+    {
+      code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
+    },
+  );
 });

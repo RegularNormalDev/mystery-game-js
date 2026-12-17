@@ -1,50 +1,71 @@
 // Evidence that the engine's final-answer cases hold from the client side.
-// Each case of prototype/deliverable1/interaction5/final-answer is typed into
+// Each case of prototype/deliverable2/interaction5/final-answer is typed into
 // the browser terminal as a judge command, and a screenshot of the result is
-// attached to the report.
+// attached to the report. The Global Item Set is 1 to 9, as in the spec.
 //
-// Not reachable from a client: W3, W4 and P3 use resolveLastRemaining, which
-// the engine keeps internal. They are covered by engine/test/final-answer.test.js,
-// and W3 also by the play test where the last player left wins.
+// Not reachable from a client: P1 (a partition with no Final Answer Set),
+// because judge always builds one. It is covered by the engine tests.
 import { expect, test } from "@playwright/test";
 
 import { openTerminal, typeLine } from "./terminal-page.js";
 
+const GLOBAL_SIZE = 9;
 const NO_RESULT = /(Verdict|Outcome):/;
 
 /**
  * @typedef {object} FinalAnswerCase
  * @property {string} id Case ID in the prototype.
  * @property {string} title
- * @property {string} correct Typed as --correct.
+ * @property {string} correct Typed as --correct: the items of the Final Answer Set.
  * @property {string} finalAnswer Typed as --final-answer; [] is empty.
  * @property {string[]} expected Lines the terminal must show.
  * @property {boolean} [noResult] True when no verdict or outcome may appear.
  */
+
+/**
+ * An answer that cannot be judged shows the engine's reason and no result.
+ *
+ * @param {string} id
+ * @param {string} title
+ * @param {string} correct
+ * @param {string} finalAnswer
+ * @param {string} reason
+ * @returns {FinalAnswerCase}
+ */
+function invalidCase(id, title, correct, finalAnswer, reason) {
+  return {
+    id,
+    title,
+    correct,
+    finalAnswer,
+    expected: [`Invalid answer: ${reason}`],
+    noResult: true,
+  };
+}
 
 /** @type {Record<string, FinalAnswerCase[]>} */
 const CASES = {
   "game results": [
     {
       id: "T1",
-      title: "a correct answer is Correct",
+      title: "a correct answer is Correct and Won",
       correct: "1,3,9",
       finalAnswer: "1,3,9",
-      expected: ["Verdict: Correct"],
+      expected: ["Verdict: Correct", "Outcome: Won"],
     },
     {
       id: "T2",
       title: "the order is ignored",
       correct: "1,3,9",
       finalAnswer: "9,1,3",
-      expected: ["Verdict: Correct"],
+      expected: ["Verdict: Correct", "Outcome: Won"],
     },
     {
       id: "T3",
-      title: "one missing item is Incorrect",
+      title: "one missing item is Incorrect and Lost",
       correct: "1,3,9",
       finalAnswer: "1,3,8",
-      expected: ["Verdict: Incorrect"],
+      expected: ["Verdict: Incorrect", "Outcome: Lost"],
     },
     {
       id: "T4",
@@ -60,93 +81,52 @@ const CASES = {
       finalAnswer: "2",
       expected: ["Verdict: Incorrect"],
     },
-    {
-      id: "W1",
-      title: "a correct answer wins",
-      correct: "1,3,9",
-      finalAnswer: "1,3,9",
-      expected: ["Outcome: Won"],
-    },
-    {
-      id: "W2",
-      title: "an incorrect answer loses",
-      correct: "1,3,9",
-      finalAnswer: "1,3,8",
-      expected: ["Outcome: Lost"],
-    },
   ],
   "invalid input": [
-    {
-      id: "I1",
-      title: "a shorter answer is invalid",
-      correct: "1,3,9",
-      finalAnswer: "1,3",
-      expected: ["Invalid answer: size differs from the correct collection"],
-    },
-    {
-      id: "I2",
-      title: "a longer answer is invalid",
-      correct: "1,3,9",
-      finalAnswer: "1,3,9,5",
-      expected: ["Invalid answer: size differs from the correct collection"],
-    },
-    {
-      id: "I3",
-      title: "an empty answer is invalid",
-      correct: "1,3,9",
-      finalAnswer: "[]",
-      expected: ["Invalid answer: empty answer"],
-    },
-    {
-      id: "I4",
-      title: "a duplicate item is invalid",
-      correct: "1,3,9",
-      finalAnswer: "1,1,3",
-      expected: ["Invalid answer: duplicate item"],
-    },
-    {
-      id: "I5",
-      title:
-        "a duplicate item is invalid even at the right count of distinct items",
-      correct: "1,3,9",
-      finalAnswer: "1,1,3,9",
-      expected: ["Invalid answer: duplicate item"],
-    },
-    {
-      id: "I6",
-      title: "an empty answer to a single item is invalid",
-      correct: "1",
-      finalAnswer: "[]",
-      expected: ["Invalid answer: empty answer"],
-    },
-    {
-      id: "I7",
-      title: "an invalid answer has no outcome",
-      correct: "1,3,9",
-      finalAnswer: "[]",
-      expected: ["Invalid answer: empty answer"],
-      noResult: true,
-    },
-  ],
-  "precondition failures": [
-    {
-      id: "P1",
-      title: "an empty correct collection fails its precondition",
-      correct: "[]",
-      finalAnswer: "1",
-      expected: [
-        "Precondition failed: the correct collection must not be empty",
-      ],
-    },
-    {
-      id: "P2",
-      title: "a correct collection with a duplicate fails its precondition",
-      correct: "1,1,3",
-      finalAnswer: "1,3,9",
-      expected: [
-        "Precondition failed: the correct collection must not contain duplicates",
-      ],
-    },
+    invalidCase(
+      "I1",
+      "a shorter answer",
+      "1,3,9",
+      "1,3",
+      "size differs from the Final Answer Set",
+    ),
+    invalidCase(
+      "I2",
+      "a longer answer",
+      "1,3,9",
+      "1,3,9,5",
+      "size differs from the Final Answer Set",
+    ),
+    invalidCase("I3", "an empty answer", "1,3,9", "[]", "empty answer"),
+    invalidCase("I4", "a duplicate item", "1,3,9", "1,1,3", "duplicate item"),
+    invalidCase(
+      "I5",
+      "a duplicate item at the right size",
+      "1,3,9",
+      "1,1,3,9",
+      "duplicate item",
+    ),
+    invalidCase(
+      "I6",
+      "an empty answer to a single item",
+      "1",
+      "[]",
+      "empty answer",
+    ),
+    invalidCase(
+      "I8",
+      "an item outside the Global Item Set",
+      "1,3,9",
+      "1,3,99",
+      "item is not in the global set",
+    ),
+    invalidCase(
+      "I9",
+      "the item check comes before the size check",
+      "1,3,9",
+      "99",
+      "item is not in the global set",
+    ),
   ],
 };
 
@@ -179,7 +159,7 @@ async function judgeInTerminal(
   const transcript = page.locator("#transcript");
   await typeLine(
     page,
-    `judge --correct ${correct} --final-answer ${finalAnswer}`,
+    `judge --global ${GLOBAL_SIZE} --correct ${correct} --final-answer ${finalAnswer}`,
   );
   for (const line of expected) {
     await expect(transcript).toContainText(line);
