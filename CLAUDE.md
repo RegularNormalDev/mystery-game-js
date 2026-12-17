@@ -54,7 +54,7 @@ Run `npm install` once at the repository root: it installs the tools and the git
 - ESLint enforces the code style limits of `engine/CLAUDE.md` (functions up to 20 lines, files under 500 lines, depth 2, complexity 6, cognitive complexity 10), sonarjs code smells, and JSDoc on exported functions.
 - Fix a finding instead of silencing it. A real false positive gets a one-line `eslint-disable-next-line` with the reason.
 - Never bypass the hooks with `--no-verify`. If a hook cannot run, say why and ask the user.
-- CI (`.github/workflows/ci.yml`) is the gate; the hooks are the early warning. The `Report` job keeps one comment per pull request up to date (`scripts/ci-report.js`), and the Playwright HTML report with the final-answer screenshots is a run artifact.
+- CI (`.github/workflows/ci.yml`) is the gate; the hooks are the early warning. The `Report` job keeps one comment per pull request up to date (`scripts/ci-report.js`), and the Playwright HTML report with the screenshots of the item-collection, final-answer and guessing-response evidence is a run artifact.
 - Tool versions are pinned. Upgrade them on purpose, in their own commit.
 
 ## Git flow

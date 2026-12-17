@@ -3,10 +3,14 @@
 // the browser terminal as a judge command, and a screenshot of the result is
 // attached to the report. The Global Item Set is 1 to 9, as in the spec.
 //
+// The same file also holds the final-answer flows that run the CLI as a
+// process, so the module has one place in the report.
+//
 // Not reachable from a client: P1 (a partition with no Final Answer Set),
 // because judge always builds one. It is covered by the engine tests.
 import { expect, test } from "@playwright/test";
 
+import { countLines, runCli } from "./run-cli.js";
 import { openTerminal, typeLine } from "./terminal-page.js";
 
 const GLOBAL_SIZE = 9;
@@ -130,10 +134,10 @@ const CASES = {
   ],
 };
 
-test.beforeEach(async ({ page }) => openTerminal(page));
-
 for (const [kind, cases] of Object.entries(CASES)) {
   test.describe(`final-answer: ${kind}`, () => {
+    test.beforeEach(async ({ page }) => openTerminal(page));
+
     for (const finalAnswerCase of cases) {
       test(`${finalAnswerCase.id} ${finalAnswerCase.title}`, async ({
         page,
@@ -168,3 +172,31 @@ async function judgeInTerminal(
     await expect(transcript).not.toContainText(NO_RESULT);
   }
 }
+
+test.describe("final-answer: play", () => {
+  test("an invalid answer is asked again, then the match ends with one winner", async () => {
+    const { stdout } = await runCli(
+      ["play-final-answer", "--seed", "7"],
+      "1 1 2\n4 5 6\n",
+    );
+    expect(stdout).toContain(
+      "Invalid final answer: duplicate item. Try again.",
+    );
+    expect(stdout).toContain("Player 1 answers 4 5 6: Eliminated");
+    expect(countLines(stdout, /^Winner: player \d+$/)).toBe(1);
+  });
+
+  test("replaying a seed with its Final Answer Set wins", async () => {
+    const first = await runCli(
+      ["play-final-answer", "--seed", "21"],
+      "1 2 3\n",
+    );
+    const correct = first.stdout.match(/^Final Answer Set: (.+)$/m)[1];
+    const second = await runCli(
+      ["play-final-answer", "--seed", "21"],
+      `${correct}\n`,
+    );
+    expect(second.stdout).toContain(`Player 1 answers ${correct}: Winner`);
+    expect(second.stdout).toContain("Winner: player 1");
+  });
+});

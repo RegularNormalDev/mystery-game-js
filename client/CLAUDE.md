@@ -13,13 +13,13 @@ A command line client of the engine, to test it by hand and automatically. The p
 
 ## Layout
 
-| Path             | Contents                                                                                                                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bin/mystery.js` | CLI entry: one command, the arrow-key menu, or the typed shell (see "Entry")                                                                                                          |
-| `src/`           | Client code, grouped by flow like `engine/src/`: see "Source folders" below                                                                                                           |
-| `web/`           | Browser terminal: `server.js` runs the CLI per WebSocket session (`/` the menu, `/?mode=shell` the typed shell), `index.html` shows it with xterm.js and sends raw keys               |
-| `test/unit/`     | `node:test` unit tests for `src/`, in the same folders as `src/`. Helpers live in `test/support/`                                                                                     |
-| `test/e2e/`      | Playwright runner: `cli.spec.js` (the CLI as a process) and `web-terminal.spec.js` (the browser terminal) and `final-answer.spec.js` (final-answer evidence, one screenshot per case) |
+| Path             | Contents                                                                                                                                                                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/mystery.js` | CLI entry: one command, the arrow-key menu, or the typed shell (see "Entry")                                                                                                                                                                                                                                          |
+| `src/`           | Client code, grouped by flow like `engine/src/`: see "Source folders" below                                                                                                                                                                                                                                           |
+| `web/`           | Browser terminal: `server.js` runs the CLI per WebSocket session (`/` the menu, `/?mode=shell` the typed shell), `index.html` shows it with xterm.js and sends raw keys                                                                                                                                               |
+| `test/unit/`     | `node:test` unit tests for `src/`, in the same folders as `src/`. Helpers live in `test/support/`                                                                                                                                                                                                                     |
+| `test/e2e/`      | Playwright runner: `cli.spec.js` (the CLI as a process) and `web-terminal.spec.js` (the browser terminal) and `item-collection.spec.js`, `final-answer.spec.js` and `guessing-response.spec.js` (one file per module: the prototype's cases as evidence with one screenshot each, and that module's own client flows) |
 
 The engine is linked with `"mystery-game-engine": "file:../engine"`.
 
@@ -29,6 +29,7 @@ The engine is linked with `"mystery-game-engine": "file:../engine"`.
 
 | Folder               | What goes in it                                                                                                                                                                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `item-collection/`   | Only the item collection command: `partition`                                                                                                                                                                                                                      |
 | `final-answer/`      | Only the final answer flow: `final-answer-commands`, `play-final-answer`, `judge`, `answers`, `output`, `settings` (its menu screen)                                                                                                                               |
 | `guessing-response/` | Only the guessing response flow: `guessing-response-commands`, `play-guessing-response`, `responses`, `output`, `settings` (its menu screen)                                                                                                                       |
 | `shared/`            | What both flows use: `commands` (imports both flows), `arguments`, `combinations`, `output` (`formatItems`, `table`), `random-source`, `debug-log`, `line-terminal`, `texts`, and the menu parts: `key-reader`, `key-queue`, `key-terminal`, `menu`, `flow-screen` |
@@ -60,6 +61,8 @@ node bin/mystery.js scenario --flow guessing-response --response skip --seed 7
 node bin/mystery.js scale --global 2,5,10 --final-answer-set 1,3 --players 1,2,4 --seed 7
 node bin/mystery.js scale --flow guessing-response --global 6,10 --player-set 1,4 --guess 2 --seed 7
 node bin/mystery.js judge --global 9 --correct 1,3,9 --final-answer 9,1,3
+node bin/mystery.js partition --global 5 --subsets final-answer-set:1/player-set@1:2,3 --find player-set@1
+node bin/mystery.js respond --global 8 --correct 1,2 --held 3,4,5 --others 6 --guessed 1,4 --reply 4
 npm run web                     # browser terminal on http://localhost:4173
 ```
 
@@ -68,6 +71,8 @@ npm run web                     # browser terminal on http://localhost:4173
 - `--response` (guessing response `scenario`, `scale`): `valid`, `skip`, `outside`. These only build inputs; the engine judges them.
 - `--answer` (scenario, scale): `correct`, `wrong`, `short`, `empty`, `duplicate`. These only build inputs; the engine judges them.
 - `judge` builds a Global Item Set (`--global`, default 10) whose Final Answer Set is `--correct`, then prints the engine's verdict and outcome for `--final-answer`, its reason for an invalid answer (`Invalid answer: …`), or why it cannot judge (`Cannot judge: …`, `Precondition failed: …`, exit code 1). Write the empty list as `[]`.
+- `respond` is `judge` for the guessing response: player 1 holds `--held`, the optional `--others` is player 2's Player Set and `--correct` the Final Answer Set. It prints the matching items and the allowed responses for `--guessed`, and with `--reply` (an item or `skip`) whether the engine accepts that response. Refusals print `Invalid guess: …` or `Invalid response: …`; sets the engine rejects print `Cannot respond: …` (exit code 1).
+- `partition` is `judge` for item collection: `--subsets` lists `kind[@owner]:items` groups joined by `/` (kinds `final-answer-set`, `player-set`, `remaining`, or any other name; `none` for no subset). Each is made with `createSubset`, then partitioned. It prints the subsets and the Remaining Item Set, and with `--find kind[@owner]` the subset `findSubset` returns. `--raw` hands the groups to `partitionItemSet` unchecked, as a record built by hand. Refusals print `Invalid subset: …` or `Invalid partition: …`; a Global Item Set that breaks its precondition prints `Precondition failed: …` (exit code 1).
 - `--seed N` repeats the random draws. Automated tests always pass a seed.
 - `--debug` writes JSON debug lines to stderr.
 - `--keys` reads raw keys from stdin, as the browser terminal sends them (`shell --keys`). `menu` always reads keys.
@@ -96,6 +101,8 @@ The menu holds no rules: it calls the same `play-*` functions as the commands.
 | Playwright MCP | See below          | Claude drives the browser terminal and checks the results           |
 
 Before the first end-to-end run: `npx playwright install chromium`.
+
+Each of the three modules of the current delivery has its own Playwright file, and the PR report shows a section per module, ahead of the generic tables: `item-collection.spec.js` (T1 to P1 as `partition` commands), `final-answer.spec.js` (as `judge` commands) and `guessing-response.spec.js` (as `respond` commands). `evidence.js` holds what these files share. `cli.spec.js` and `web-terminal.spec.js` hold only what is shared by both modules.
 
 `npm run test:e2e` is the source of truth for CI and before every pull request. The MCP run complements it; it never replaces it.
 
@@ -147,3 +154,7 @@ Keep the version pinned. Upgrade it on purpose, in its own commit.
 | M19 | `judge --global 9 --correct 1,3,9 --final-answer 9,1,3`                                                                                                          | `Verdict: Correct` and `Outcome: Won`                                                      |
 | M20 | `judge --global 9 --correct 1,3,9 --final-answer []`                                                                                                             | `Invalid answer: empty answer`, and no `Verdict` or `Outcome` line                         |
 | M21 | `judge --correct 1,1,3 --final-answer 1,3,9`                                                                                                                     | `Cannot judge: duplicate item` (exit code 1)                                               |
+| M22 | `respond --global 8 --held 3,4,5 --guessed 3,4,7`                                                                                                                | `Matching items: 3 4` and `Allowed responses: Show 3, Show 4`                              |
+| M23 | `respond --global 8 --held 3,4,5 --guessed 1,4 --reply skip`                                                                                                     | `Invalid response: a matching item must be shown`, and no `Response accepted` line         |
+| M24 | `partition --global 5 --subsets final-answer-set:1/player-set@1:2,3 --find player-set@1`                                                                         | `Remaining Item Set: 4 5` and `Found subset player-set@1: 2 3`                             |
+| M25 | `partition --global 5 --subsets final-answer-set:1,2/player-set@1:2,3`                                                                                           | `Invalid partition: subsets share an item`, and no `Remaining Item Set` line               |

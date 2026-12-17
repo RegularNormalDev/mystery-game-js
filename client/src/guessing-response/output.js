@@ -50,10 +50,7 @@ export function formatPlayerSets(partition) {
     }),
   );
   const remaining = formatItems(partition.remainingItemSet);
-  return [
-    ...playerSets,
-    text("guessingResponse.remaining", { items: remaining }),
-  ];
+  return [...playerSets, text("play.remaining", { items: remaining })];
 }
 
 /**

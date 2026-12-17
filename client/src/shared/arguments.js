@@ -15,8 +15,15 @@ import { text } from "./texts.js";
  * @property {number | undefined} seed Makes the run repeatable.
  * @property {boolean} debug Writes JSON debug lines to stderr.
  * @property {boolean} keys Reads raw keys from stdin, as the browser terminal sends them.
+ * @property {boolean} raw For partition: hand the subsets to the engine without createSubset.
+ * @property {string} subsets For partition: kind[@owner]:items groups joined by "/", or none.
+ * @property {string} find For partition: kind[@owner] of the subset to look up.
  * @property {number[] | undefined} correct Correct collection, for judge.
  * @property {number[] | undefined} finalAnswer Final answer, for judge.
+ * @property {number[] | undefined} held Player Set of player 1, for respond.
+ * @property {number[] | undefined} others Player Set of player 2, for respond.
+ * @property {number[] | undefined} guessed Guess, for respond.
+ * @property {string} reply Response to check, for respond: an item or skip; empty for none.
  */
 /** @typedef {{ command: string, options: CommandOptions }} CommandLine */
 
@@ -32,11 +39,20 @@ const DEFAULT_NAMES = {
   flow: "final-answer",
   answer: "correct",
   response: "valid",
+  reply: "",
+  subsets: "",
+  find: "",
 };
 const TEXT_OPTIONS = Object.keys(DEFAULT_NAMES);
-const FLAG_OPTIONS = ["debug", "keys"];
+const FLAG_OPTIONS = ["debug", "keys", "raw"];
 // Item lists for judge: option name to its key in CommandOptions.
-const ITEM_LIST_OPTIONS = { correct: "correct", "final-answer": "finalAnswer" };
+const ITEM_LIST_OPTIONS = {
+  correct: "correct",
+  "final-answer": "finalAnswer",
+  held: "held",
+  others: "others",
+  guessed: "guessed",
+};
 const EMPTY_LIST = "[]";
 
 /**
@@ -111,8 +127,10 @@ export function defaultOptions(sizesAreLists) {
     seed: undefined,
     debug: false,
     keys: false,
-    correct: undefined,
-    finalAnswer: undefined,
+    raw: false,
+    ...Object.fromEntries(
+      Object.values(ITEM_LIST_OPTIONS).map((name) => [name, undefined]),
+    ),
   };
 }
 

@@ -36,11 +36,18 @@ describe("parseCommandLine", () => {
       flow: "final-answer",
       answer: "correct",
       response: "valid",
+      reply: "",
+      subsets: "",
+      find: "",
       seed: undefined,
       debug: false,
       keys: false,
+      raw: false,
       correct: undefined,
       finalAnswer: undefined,
+      held: undefined,
+      others: undefined,
+      guessed: undefined,
     });
   });
 
@@ -83,6 +90,26 @@ describe("splitLine", () => {
       "--seed",
       "3",
     ]);
+  });
+});
+
+describe("parseCommandLine for respond", () => {
+  test("reads the item lists and the reply", () => {
+    const { options } = parseCommandLine([
+      "respond",
+      "--held",
+      "3,4,5",
+      "--others",
+      "6",
+      "--guessed",
+      "[]",
+      "--reply",
+      "skip",
+    ]);
+    assert.deepEqual(options.held, [3, 4, 5]);
+    assert.deepEqual(options.others, [6]);
+    assert.deepEqual(options.guessed, []);
+    assert.equal(options.reply, "skip");
   });
 });
 
