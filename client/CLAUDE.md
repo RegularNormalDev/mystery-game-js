@@ -13,13 +13,13 @@ A command line client of the engine, to test it by hand and automatically. The p
 
 ## Layout
 
-| Path             | Contents                                                                                                    |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| `bin/mystery.js` | CLI entry: one command, or the interactive shell when no command is given                                   |
-| `src/`           | `arguments`, `commands`, `play`, `answers`, `output`, `random-source`, `debug-log`, `line-terminal`, `cli`  |
-| `web/`           | Browser terminal: `server.js` runs the CLI shell per WebSocket session, `index.html` shows it with xterm.js |
-| `test/unit/`     | `node:test` unit tests for `src/`                                                                           |
-| `test/e2e/`      | Playwright runner: `cli.spec.js` (the CLI as a process) and `web-terminal.spec.js` (the browser terminal)   |
+| Path             | Contents                                                                                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/mystery.js` | CLI entry: one command, or the interactive shell when no command is given                                                                                                          |
+| `src/`           | `arguments`, `commands`, `play`, `judge`, `answers`, `output`, `random-source`, `debug-log`, `line-terminal`, `cli`                                                                |
+| `web/`           | Browser terminal: `server.js` runs the CLI shell per WebSocket session, `index.html` shows it with xterm.js                                                                        |
+| `test/unit/`     | `node:test` unit tests for `src/`                                                                                                                                                  |
+| `test/e2e/`      | Playwright runner: `cli.spec.js` (the CLI as a process), `web-terminal.spec.js` (the browser terminal) and `final-answer.spec.js` (final-answer evidence, one screenshot per case) |
 
 The engine is linked with `"mystery-game-engine": "file:../engine"`.
 
@@ -32,10 +32,12 @@ node bin/mystery.js help
 node bin/mystery.js play --global 10 --subset 3 --players 4 --seed 7
 node bin/mystery.js scenario --global 5 --subset 2 --players 3 --answer wrong --seed 7
 node bin/mystery.js scale --global 2,5,10 --subset 1,3 --players 1,2,4 --seed 7
+node bin/mystery.js judge --correct 1,3,9 --final-answer 9,1,3
 npm run web                     # browser terminal on http://localhost:4173
 ```
 
 - `--answer` (scenario, scale): `correct`, `wrong`, `short`, `empty`, `duplicate`. These only build inputs; the engine judges them.
+- `judge` prints the engine's verdict and outcome for one final answer, its reason for an invalid answer, or the failed precondition (exit code 1). Write the empty list as `[]`.
 - `--seed N` repeats the random draws. Automated tests always pass a seed.
 - `--debug` writes JSON debug lines to stderr.
 - A usage error exits with code 2. In the shell it is printed and the shell stays open.
@@ -92,3 +94,6 @@ Keep the version pinned. Upgrade it on purpose, in its own commit.
 | M11 | `play --seed 7`, then `1 1 2`, then `4 5 6`                                                    | `Invalid answer: duplicate item. Try again.`, then exactly one `Winner:` line       |
 | M12 | `play --seed 21`, any 3 numbers; read `Correct collection`; run `play --seed 21` again with it | `Player 1 answers …: Winner` and `Winner: player 1`                                 |
 | M13 | `jump`                                                                                         | `Error: unknown command "jump": type help for the commands`, and the prompt returns |
+| M14 | `judge --correct 1,3,9 --final-answer 9,1,3`                                                   | `Verdict: Correct` and `Outcome: Won`                                               |
+| M15 | `judge --correct 1,3,9 --final-answer []`                                                      | `Invalid answer: empty answer`, and no `Verdict` or `Outcome` line                  |
+| M16 | `judge --correct 1,1,3 --final-answer 1,3,9`                                                   | `Precondition failed: the correct collection must not contain duplicates`           |

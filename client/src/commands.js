@@ -3,6 +3,7 @@
 import { runScale, runScenario } from "mystery-game-engine";
 
 import { clientAnswerFor } from "./answers.js";
+import { judgeFinalAnswer } from "./judge.js";
 import { formatScaleReport, formatScenarioResult } from "./output.js";
 import { playMatch } from "./play.js";
 
@@ -28,6 +29,7 @@ export const HELP_TEXT = `Commands:
   play      Play a match as player 1 against random opponents.
   scenario  Run one scenario with a ready-made client answer.
   scale     Run every combination of sizes (comma lists) and print a table.
+  judge     Judge one final answer against a correct collection.
   help      Show this help.
   exit      Leave the shell.
 
@@ -38,13 +40,16 @@ Options:
   --answer A   Client answer for scenario and scale:
                correct, wrong, short, empty, duplicate (default correct)
   --seed N     Repeat the same random draws
+  --correct L       Correct collection for judge, such as 1,3,9
+  --final-answer L  Final answer for judge; [] is the empty answer
   --debug      Write JSON debug lines to stderr`;
 
-/** @type {Record<string, (options: CommandOptions, context: CommandContext) => Promise<void> | void>} */
+/** @type {Record<string, (options: CommandOptions, context: CommandContext) => Promise<number | void> | number | void>} */
 const commands = {
   play: playMatch,
   scenario: scenarioCommand,
   scale: scaleCommand,
+  judge: judgeFinalAnswer,
   help: (_options, { terminal }) => terminal.print(HELP_TEXT),
 };
 
@@ -56,7 +61,7 @@ const commands = {
  *
  * @param {CommandLine} commandLine
  * @param {CommandContext} context
- * @returns {Promise<void>}
+ * @returns {Promise<number | void>} An exit code when the command sets one.
  * @throws {Error} For an unknown command.
  */
 export async function runCommand({ command, options }, context) {
@@ -65,7 +70,7 @@ export async function runCommand({ command, options }, context) {
     throw new Error(`unknown command "${command}": type help for the commands`);
   }
   context.debugLog("command.start", { command, options });
-  await runner(options, context);
+  return runner(options, context);
 }
 
 /**

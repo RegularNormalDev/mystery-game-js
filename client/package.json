@@ -15,7 +15,8 @@
     "test": "node --test \"test/unit/*.test.js\"",
     "test:e2e": "playwright test",
     "format": "prettier --write package.json bin src web test playwright.config.js",
-    "format:check": "prettier --check package.json bin src web test playwright.config.js"
+    "format:check": "prettier --check package.json bin src web test playwright.config.js",
+    "test:ci": "mkdir -p results && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/client.xml --test-reporter=lcov --test-reporter-destination=results/client.lcov \"test/unit/*.test.js\""
   },
   "dependencies": {
     "@xterm/xterm": "6.0.0",
