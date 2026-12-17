@@ -1,6 +1,7 @@
 // Ready-made client responses for guessing scenarios. They build test inputs
 // only: whether a response is allowed is decided by the engine.
 import { ResponseType } from "mystery-game-engine";
+import { text } from "../shared/texts.js";
 
 /** @typedef {number} Item */
 /** @typedef {{ type: string, item?: number }} Response */
@@ -38,7 +39,10 @@ export function clientResponseFor(responseName) {
   const builder = responseBuilders[responseName];
   if (!builder) {
     throw new Error(
-      `unknown response "${responseName}": expected one of ${RESPONSE_NAMES.join(", ")}`,
+      text("errors.unknownResponse", {
+        name: responseName,
+        names: RESPONSE_NAMES.join(", "),
+      }),
     );
   }
   return builder;

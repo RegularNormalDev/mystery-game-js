@@ -1,5 +1,6 @@
 // Turns command line words into a command and its options. Only the input
 // format is checked here; sizes are checked by the engine.
+import { text } from "./texts.js";
 
 /**
  * @typedef {object} CommandOptions
@@ -13,6 +14,7 @@
  * @property {string} response Client response name, for the guessing flow.
  * @property {number | undefined} seed Makes the run repeatable.
  * @property {boolean} debug Writes JSON debug lines to stderr.
+ * @property {boolean} keys Reads raw keys from stdin, as the browser terminal sends them.
  */
 /** @typedef {{ command: string, options: CommandOptions }} CommandLine */
 
@@ -30,6 +32,7 @@ const DEFAULT_NAMES = {
   response: "valid",
 };
 const TEXT_OPTIONS = Object.keys(DEFAULT_NAMES);
+const FLAG_OPTIONS = ["debug", "keys"];
 
 /**
  * @example
@@ -61,7 +64,7 @@ export function splitLine(line) {
 }
 
 /**
- * @param {string[]} words Pairs of "--name value", plus the "--debug" flag.
+ * @param {string[]} words Pairs of "--name value", plus the flags "--debug" and "--keys".
  * @param {boolean} sizesAreLists
  * @returns {CommandOptions}
  */
@@ -69,8 +72,8 @@ function readOptions(words, sizesAreLists) {
   const options = defaultOptions(sizesAreLists);
   for (let index = 0; index < words.length; index += 1) {
     const name = optionName(words[index]);
-    if (name === "debug") {
-      options.debug = true;
+    if (FLAG_OPTIONS.includes(name)) {
+      options[name] = true;
       continue;
     }
     index += 1;
@@ -80,17 +83,26 @@ function readOptions(words, sizesAreLists) {
 }
 
 /**
- * @param {boolean} sizesAreLists
+ * @example
+ * defaultOptions(false).players; // 4
+ *
+ * @param {boolean} sizesAreLists True for scale, where each size is a list.
  * @returns {CommandOptions}
  */
-function defaultOptions(sizesAreLists) {
+export function defaultOptions(sizesAreLists) {
   const sizes = Object.fromEntries(
     SIZE_OPTIONS.map((name) => {
       const size = DEFAULT_SIZES[name];
       return [name, sizesAreLists ? [size] : size];
     }),
   );
-  return { ...sizes, ...DEFAULT_NAMES, seed: undefined, debug: false };
+  return {
+    ...sizes,
+    ...DEFAULT_NAMES,
+    seed: undefined,
+    debug: false,
+    keys: false,
+  };
 }
 
 /**
@@ -100,9 +112,9 @@ function defaultOptions(sizesAreLists) {
  */
 function optionName(word) {
   const name = word.replace(/^--/, "");
-  const known = [...SIZE_OPTIONS, ...TEXT_OPTIONS, "seed", "debug"];
+  const known = [...SIZE_OPTIONS, ...TEXT_OPTIONS, "seed", ...FLAG_OPTIONS];
   if (!word.startsWith("--") || !known.includes(name)) {
-    throw new Error(`unknown option "${word}"`);
+    throw new Error(text("errors.unknownOption", { word }));
   }
   return name;
 }
@@ -131,7 +143,7 @@ function readValue(name, value, sizesAreLists) {
  */
 function wholeNumber(name, value) {
   if (!/^-?\d+$/.test(value ?? "")) {
-    throw new Error(`expected a whole number for --${name}, got "${value}"`);
+    throw new Error(text("errors.expectedWholeNumber", { name, value }));
   }
   return Number(value);
 }

@@ -15,11 +15,12 @@ import {
   validateFinalAnswerConfig,
 } from "mystery-game-engine";
 
-import { splitLine } from "./arguments.js";
-import { formatItems } from "./output.js";
+import { splitLine } from "../shared/arguments.js";
+import { formatItems } from "../shared/output.js";
+import { text } from "../shared/texts.js";
 
-/** @typedef {import("./commands.js").CommandContext} CommandContext */
-/** @typedef {import("./arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
 /**
  * @typedef {object} PlayState
  * @property {ReturnType<typeof partitionItemSet>} partition
@@ -43,7 +44,7 @@ export async function playFinalAnswerMatch(options, context) {
   }
   const answered = await playClientFinalAnswerTurn(state, context);
   if (!answered) {
-    context.terminal.print("No answer: the game stopped.");
+    context.terminal.print(text("finalAnswer.noAnswer"));
     return;
   }
   playOpponentFinalAnswerTurns(state, context);
@@ -63,7 +64,7 @@ function setUpFinalAnswerMatch(options, context) {
   };
   const check = validateFinalAnswerConfig(sizes);
   if (check.status !== "Valid") {
-    context.terminal.print(`Cannot play: ${check.reason}`);
+    context.terminal.print(text("play.cannotPlay", { reason: check.reason }));
     return null;
   }
   return drawFinalAnswerMatch(sizes, context);
@@ -84,16 +85,30 @@ function drawFinalAnswerMatch(sizes, { terminal, randomInteger, debugLog }) {
     randomInteger,
   );
   debugLog("play.start", { sizes, finalAnswerSet });
-  terminal.print(`Global Item Set: ${formatItems(globalItemSet)}`);
-  terminal.print(
-    `Pick ${sizes.finalAnswerSetSize} items. You are player 1 of ${sizes.playerCount}.`,
-  );
+  announceMatch(terminal, sizes, globalItemSet);
   return {
     partition: partitionWithFinalAnswerSet(globalItemSet, finalAnswerSet),
     finalAnswerSet,
     match: startFinalAnswerMatch(sizes.playerCount),
     answeredPositions: new Set(),
   };
+}
+
+/**
+ * @param {import("../shared/commands.js").Terminal} terminal
+ * @param {{ finalAnswerSetSize: number, playerCount: number }} sizes
+ * @param {number[]} globalItemSet
+ */
+function announceMatch(terminal, sizes, globalItemSet) {
+  terminal.print(
+    text("play.globalItemSet", { items: formatItems(globalItemSet) }),
+  );
+  terminal.print(
+    text("finalAnswer.pick", {
+      size: sizes.finalAnswerSetSize,
+      players: sizes.playerCount,
+    }),
+  );
 }
 
 /**
@@ -117,15 +132,13 @@ function partitionWithFinalAnswerSet(globalItemSet, finalAnswerSet) {
  */
 async function playClientFinalAnswerTurn(state, { terminal }) {
   for (;;) {
-    const line = await terminal.ask(
-      "Your final answer (numbers separated by spaces): ",
-    );
+    const line = await terminal.ask(text("finalAnswer.prompt"));
     if (line === null) {
       return false;
     }
     const answer = readFinalAnswer(line);
     if (answer === null) {
-      terminal.print("Enter whole numbers separated by spaces.");
+      terminal.print(text("finalAnswer.notNumbers"));
       continue;
     }
     if (tryFinalAnswerTurn(state, answer, terminal)) {
@@ -149,7 +162,7 @@ function readFinalAnswer(line) {
 /**
  * @param {PlayState} state
  * @param {number[]} answer
- * @param {import("./commands.js").Terminal} terminal
+ * @param {import("../shared/commands.js").Terminal} terminal
  * @returns {boolean} False when the engine rejected the answer as invalid.
  */
 function tryFinalAnswerTurn(state, answer, terminal) {
@@ -160,7 +173,7 @@ function tryFinalAnswerTurn(state, answer, terminal) {
     if (!(error instanceof InvalidFinalAnswer)) {
       throw error;
     }
-    terminal.print(`Invalid final answer: ${error.reason}. Try again.`);
+    terminal.print(text("finalAnswer.invalid", { reason: error.reason }));
     return false;
   }
   reportTurn(state, position, answer, terminal);
@@ -189,13 +202,17 @@ function playOpponentFinalAnswerTurns(state, { terminal, randomInteger }) {
  * @param {PlayState} state
  * @param {number} position
  * @param {number[]} answer
- * @param {import("./commands.js").Terminal} terminal
+ * @param {import("../shared/commands.js").Terminal} terminal
  */
 function reportTurn(state, position, answer, terminal) {
   state.answeredPositions.add(position);
   const status = state.match.players[position - 1].status;
   terminal.print(
-    `Player ${position} answers ${formatItems(answer)}: ${status}`,
+    text("finalAnswer.playerAnswers", {
+      position,
+      items: formatItems(answer),
+      status,
+    }),
   );
 }
 
@@ -210,10 +227,12 @@ function reportEnd(state, { terminal, debugLog }) {
   );
   if (!answeredPositions.has(winner.position)) {
     terminal.print(
-      `Player ${winner.position} is the last player left and wins without answering.`,
+      text("finalAnswer.lastPlayer", { position: winner.position }),
     );
   }
-  terminal.print(`Final Answer Set: ${formatItems(finalAnswerSet)}`);
-  terminal.print(`Winner: player ${winner.position}`);
+  terminal.print(
+    text("finalAnswer.answerSet", { items: formatItems(finalAnswerSet) }),
+  );
+  terminal.print(text("finalAnswer.winner", { position: winner.position }));
   debugLog("play.end", { winnerPosition: winner.position });
 }

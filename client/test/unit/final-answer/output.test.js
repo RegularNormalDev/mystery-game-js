@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
-  formatItems,
   formatScaleReport,
   formatScenarioResult,
-} from "../../src/output.js";
+} from "../../../src/final-answer/output.js";
 
 const completed = {
   status: "Completed",
@@ -20,12 +19,7 @@ const invalid = {
   winnerPosition: null,
 };
 
-describe("output", () => {
-  test("formatItems joins items and names an empty list", () => {
-    assert.equal(formatItems([3, 8, 9]), "3 8 9");
-    assert.equal(formatItems([]), "(none)");
-  });
-
+describe("final answer output", () => {
   test("a completed scenario shows the client and the winner", () => {
     assert.deepEqual(formatScenarioResult(completed), [
       "Status: Completed",

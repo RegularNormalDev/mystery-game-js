@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { parseCommandLine, splitLine } from "../../src/arguments.js";
+import { parseCommandLine, splitLine } from "../../../src/shared/arguments.js";
 
 describe("parseCommandLine", () => {
   test("reads the command and its options", () => {
@@ -20,6 +20,11 @@ describe("parseCommandLine", () => {
     assert.equal(parsed.options.seed, 9);
   });
 
+  test("--keys is a flag like --debug", () => {
+    assert.equal(parseCommandLine(["shell", "--keys"]).options.keys, true);
+    assert.equal(parseCommandLine(["shell"]).options.keys, false);
+  });
+
   test("uses defaults for options left out", () => {
     const { options } = parseCommandLine(["play"]);
     assert.deepEqual(options, {
@@ -33,6 +38,7 @@ describe("parseCommandLine", () => {
       response: "valid",
       seed: undefined,
       debug: false,
+      keys: false,
     });
   });
 

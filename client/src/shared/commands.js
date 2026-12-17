@@ -3,13 +3,14 @@
 import {
   finalAnswerScale,
   finalAnswerScenario,
-} from "./final-answer-commands.js";
+} from "../final-answer/final-answer-commands.js";
 import {
   guessingResponseScale,
   guessingResponseScenario,
-} from "./guessing-response-commands.js";
-import { playFinalAnswerMatch } from "./play-final-answer.js";
-import { playGuessingResponse } from "./play-guessing-response.js";
+} from "../guessing-response/guessing-response-commands.js";
+import { playFinalAnswerMatch } from "../final-answer/play-final-answer.js";
+import { playGuessingResponse } from "../guessing-response/play-guessing-response.js";
+import { text } from "./texts.js";
 
 /** @typedef {import("./arguments.js").CommandLine} CommandLine */
 /** @typedef {import("./arguments.js").CommandOptions} CommandOptions */
@@ -29,34 +30,6 @@ import { playGuessingResponse } from "./play-guessing-response.js";
  * @property {DebugLog} debugLog
  */
 
-export const HELP_TEXT = `Commands:
-  play-final-answer       Guess the Final Answer Set as player 1.
-  play-guessing-response  Respond to a guess as player 1.
-  scenario                Run one scenario with a ready-made client move.
-  scale                   Run every combination of sizes (comma lists).
-  help                    Show this help.
-  exit                    Leave the shell.
-
-Options:
-  --global N            Size of the Global Item Set (default 10)
-  --players N           Number of players (default 4)
-  --flow F              For scenario and scale: final-answer or
-                        guessing-response (default final-answer)
-  --seed N              Repeat the same random draws
-  --debug               Write JSON debug lines to stderr
-
-Final answer flow:
-  --final-answer-set N  Size of the Final Answer Set (default 3)
-  --answer A            Client answer for scenario and scale:
-                        correct, wrong, short, empty, duplicate
-                        (default correct)
-
-Guessing response flow:
-  --player-set N        Items each player holds (default 2)
-  --guess N             Items in the guess (default 3)
-  --response R          Client response for scenario and scale:
-                        valid, skip, outside (default valid)`;
-
 /** @type {Record<string, (options: CommandOptions, context: CommandContext) => Promise<void> | void>} */
 const commands = {
   "play-final-answer": playFinalAnswerMatch,
@@ -69,7 +42,7 @@ const commands = {
     "final-answer": finalAnswerScale,
     "guessing-response": guessingResponseScale,
   }),
-  help: (_options, { terminal }) => terminal.print(HELP_TEXT),
+  help: (_options, { terminal }) => terminal.print(text("help")),
 };
 
 /**
@@ -86,7 +59,7 @@ const commands = {
 export async function runCommand({ command, options }, context) {
   const runner = commands[command];
   if (!runner) {
-    throw new Error(`unknown command "${command}": type help for the commands`);
+    throw new Error(text("errors.unknownCommand", { command }));
   }
   context.debugLog("command.start", { command, options });
   await runner(options, context);
@@ -104,7 +77,7 @@ function byFlow(runners) {
     if (!runner) {
       const names = Object.keys(runners).join(", ");
       throw new Error(
-        `unknown flow "${options.flow}": expected one of ${names}`,
+        text("errors.unknownFlow", { flow: options.flow, names }),
       );
     }
     runner(options, context);

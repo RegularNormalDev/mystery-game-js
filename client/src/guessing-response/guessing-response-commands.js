@@ -5,15 +5,16 @@ import {
   runScenario,
 } from "mystery-game-engine";
 
-import { combinations } from "./combinations.js";
+import { combinations } from "../shared/combinations.js";
 import {
   formatGuessingResponseReport,
   formatGuessingResponseResult,
 } from "./output.js";
 import { clientResponseFor } from "./responses.js";
+import { text } from "../shared/texts.js";
 
-/** @typedef {import("./arguments.js").CommandOptions} CommandOptions */
-/** @typedef {import("./commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
 
 /**
  * @example
@@ -24,7 +25,26 @@ import { clientResponseFor } from "./responses.js";
  * @param {CommandContext} context
  */
 export function guessingResponseScenario(options, context) {
-  const config = {
+  const config = scenarioConfig(options);
+  const result = runScenario(config, context.randomInteger);
+  context.debugLog("scenario.result", { result });
+  context.terminal.print(
+    [
+      text("guessingResponse.scenario", {
+        ...config,
+        response: options.response,
+      }),
+      ...formatGuessingResponseResult(result),
+    ].join("\n"),
+  );
+}
+
+/**
+ * @param {CommandOptions} options
+ * @returns {object} What the engine's runScenario takes for this flow.
+ */
+function scenarioConfig(options) {
+  return {
     flow: Flow.GuessingResponse,
     globalSize: options.global,
     playerCount: options.players,
@@ -32,14 +52,6 @@ export function guessingResponseScenario(options, context) {
     guessSize: options.guess,
     clientResponseFor: clientResponseFor(options.response),
   };
-  const result = runScenario(config, context.randomInteger);
-  context.debugLog("scenario.result", { result });
-  context.terminal.print(
-    [
-      `Scenario: guessing-response, Global Item Set ${config.globalSize}, players ${config.playerCount}, player set ${config.playerSetSize}, guess ${config.guessSize}, response ${options.response}`,
-      ...formatGuessingResponseResult(result),
-    ].join("\n"),
-  );
 }
 
 /**

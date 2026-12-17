@@ -15,11 +15,13 @@ import {
   validateGuessingResponseConfig,
 } from "mystery-game-engine";
 
-import { formatItems, formatPlayerSets, formatShown } from "./output.js";
+import { formatItems } from "../shared/output.js";
+import { formatPlayerSets, formatShown } from "./output.js";
+import { text } from "../shared/texts.js";
 
-/** @typedef {import("./commands.js").CommandContext} CommandContext */
-/** @typedef {import("./commands.js").Terminal} Terminal */
-/** @typedef {import("./arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/commands.js").Terminal} Terminal */
+/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
 /** @typedef {{ type: string, item?: number }} Response */
 /**
  * @typedef {object} PlayState
@@ -50,7 +52,7 @@ export async function playGuessingResponse(options, context) {
   }
   const finished = await playResponseTurns(state, context);
   if (!finished) {
-    context.terminal.print("No response: the game stopped.");
+    context.terminal.print(text("guessingResponse.noResponse"));
     return;
   }
   reportEnd(state, context);
@@ -70,7 +72,7 @@ function setUpRound(options, context) {
   };
   const check = validateGuessingResponseConfig(sizes);
   if (check.status !== "Valid") {
-    context.terminal.print(`Cannot play: ${check.reason}`);
+    context.terminal.print(text("play.cannotPlay", { reason: check.reason }));
     return null;
   }
   return drawRound(sizes, context);
@@ -94,9 +96,11 @@ function drawRound(sizes, { terminal, randomInteger, debugLog }) {
   const guess = pickRandomItems(items, guessSize, randomInteger);
   debugLog("play.start", { sizes, guess, subsets: partition.subsets });
   const own = formatItems(partition.subsets[0].items);
-  terminal.print(`Global Item Set: ${formatItems(items)}`);
-  terminal.print(`You are player 1 of ${playerCount}. Your Player Set: ${own}`);
-  terminal.print(`Guess: ${formatItems(guess)}`);
+  terminal.print(text("play.globalItemSet", { items: formatItems(items) }));
+  terminal.print(
+    text("guessingResponse.youArePlayer", { players: playerCount, own }),
+  );
+  terminal.print(text("result.guess", { items: formatItems(guess) }));
   return {
     partition,
     round: startGuessingResponseRound(playerCount, guess),
@@ -137,15 +141,13 @@ async function playResponseTurns(state, { terminal, randomInteger }) {
  */
 async function playClientResponseTurn(state, terminal) {
   for (;;) {
-    const line = await terminal.ask(
-      "Your response (an item to show, or skip): ",
-    );
+    const line = await terminal.ask(text("guessingResponse.prompt"));
     if (line === null) {
       return false;
     }
     const response = readResponse(line);
     if (response === null) {
-      terminal.print("Enter one item number, or skip.");
+      terminal.print(text("guessingResponse.notAnItem"));
       continue;
     }
     if (tryResponse(state, response, terminal)) {
@@ -182,7 +184,7 @@ function tryResponse(state, response, terminal) {
     if (!(error instanceof InvalidResponse)) {
       throw error;
     }
-    terminal.print(`Invalid response: ${error.reason}. Try again.`);
+    terminal.print(text("guessingResponse.invalid", { reason: error.reason }));
     return false;
   }
   return true;
@@ -196,9 +198,16 @@ function tryResponse(state, response, terminal) {
  */
 function playAndReport({ partition, round }, position, response, terminal) {
   playGuessingResponseTurn(round, partition, response);
-  const action =
-    response.type === ResponseType.Show ? `shows ${response.item}` : "skips";
-  terminal.print(`Player ${position} ${action}`);
+  const shows = response.type === ResponseType.Show;
+  terminal.print(
+    text(
+      shows ? "guessingResponse.playerShows" : "guessingResponse.playerSkips",
+      {
+        position,
+        item: response.item,
+      },
+    ),
+  );
 }
 
 /**

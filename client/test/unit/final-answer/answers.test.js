@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { ANSWER_NAMES, clientAnswerFor } from "../../src/answers.js";
+import {
+  ANSWER_NAMES,
+  clientAnswerFor,
+} from "../../../src/final-answer/answers.js";
 
 describe("clientAnswerFor", () => {
   const finalAnswerSet = [4, 1, 7];

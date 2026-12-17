@@ -185,3 +185,63 @@ test.describe("usage errors", () => {
     expect(stderr).toContain('unknown answer "lucky"');
   });
 });
+
+test.describe("menu", () => {
+  const DOWN = "\u001b[B";
+  const CTRL_C = "\u0003";
+
+  test("shows the intro and both flows, and Ctrl+C leaves with code 0", async () => {
+    const { stdout, code } = await runCli(["menu"], CTRL_C);
+    expect(code).toBe(0);
+    expect(stdout).toContain("Mystery game client");
+    expect(stdout).toContain("> Play final answer");
+    expect(stdout).toContain("  Play guessing response");
+  });
+
+  test("Enter, Enter plays a final answer match with a repeat command", async () => {
+    const { stdout } = await runCli(["menu"], "\r\r4 5 6\r\u001b\u001b");
+    expect(stdout).toContain("Your final answer");
+    expect(countLines(stdout, /^Winner: player \d+$/)).toBe(1);
+    expect(stdout).toMatch(/Repeat: mystery play-final-answer --global 10/);
+  });
+
+  test("an invalid size reaches the engine and shows its reason", async () => {
+    // Final answer > Settings > Players (two rows down) typed 1 > Esc > Play
+    const keys = `\r${DOWN}\r${DOWN}${DOWN}1\u001b\r\u001b\u001b`;
+    const { stdout } = await runCli(["menu"], keys);
+    expect(stdout).toContain("Cannot play: at least 2 players are needed");
+  });
+
+  test("a menu round repeats with the printed command", async () => {
+    const first = await runCli(
+      ["menu"],
+      `${DOWN}\r${DOWN}\r${DOWN}${DOWN}${DOWN}${DOWN}7${DOWN}\r1\r\u001b\u001b\u001b`,
+    );
+    const repeat = first.stdout.match(/^Repeat: mystery (.+)$/m)[1];
+    expect(repeat).toContain("--seed 7");
+    const again = await runCli(repeat.split(" "), "1\n");
+    expect(again.stdout).toContain("Your Player Set:");
+  });
+
+  test("the command line goes back to the menu with back, and exit leaves", async () => {
+    const back = await runCli(
+      ["menu"],
+      `${DOWN}${DOWN}\rhelp\rback\r${CTRL_C}`,
+    );
+    expect(back.code).toBe(0);
+    expect(back.stdout).toContain("Commands:");
+    expect(back.stdout.lastIndexOf("What do you want to try?")).toBeGreaterThan(
+      back.stdout.indexOf("Commands:"),
+    );
+    const exit = await runCli(["menu"], `${DOWN}${DOWN}\rexit\r`);
+    const banner = exit.stdout.indexOf("Command line. Type help");
+    expect(banner).toBeGreaterThan(0);
+    expect(exit.stdout.indexOf("What do you want to try?", banner)).toBe(-1);
+  });
+
+  test("with no arguments on a pipe it stays the typed shell", async () => {
+    const { stdout } = await runCli([], "help\nexit\n");
+    expect(stdout).toContain("mystery> ");
+    expect(stdout).not.toContain("What do you want to try?");
+  });
+});

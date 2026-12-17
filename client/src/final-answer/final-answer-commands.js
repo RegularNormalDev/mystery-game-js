@@ -2,11 +2,12 @@
 import { Flow, runFinalAnswerScale, runScenario } from "mystery-game-engine";
 
 import { clientAnswerFor } from "./answers.js";
-import { combinations } from "./combinations.js";
+import { combinations } from "../shared/combinations.js";
 import { formatScaleReport, formatScenarioResult } from "./output.js";
+import { text } from "../shared/texts.js";
 
-/** @typedef {import("./arguments.js").CommandOptions} CommandOptions */
-/** @typedef {import("./commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
 
 /**
  * @example
@@ -27,7 +28,7 @@ export function finalAnswerScenario(options, context) {
   context.debugLog("scenario.result", { result });
   context.terminal.print(
     [
-      `Scenario: final-answer, Global Item Set ${config.globalSize}, final answer set ${config.finalAnswerSetSize}, players ${config.playerCount}, answer ${options.answer}`,
+      text("finalAnswer.scenario", { ...config, answer: options.answer }),
       ...formatScenarioResult(result),
     ].join("\n"),
   );

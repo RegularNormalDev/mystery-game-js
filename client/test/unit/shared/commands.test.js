@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { runCommand } from "../../src/commands.js";
-import { FakeTerminal } from "./fake-terminal.js";
+import { runCommand } from "../../../src/shared/commands.js";
+import { FakeTerminal } from "../../support/fake-terminal.js";
 
 // With the lowest values, the Final Answer Set is the first items of the
 // global set and every opponent picks it too.

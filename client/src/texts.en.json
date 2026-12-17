@@ -1,0 +1,130 @@
+{
+  "vocabulary": {
+    "globalItemSet": "Global Item Set",
+    "finalAnswerSet": "Final Answer Set",
+    "playerSet": "Player Set",
+    "remainingItemSet": "Remaining Item Set",
+    "players": "Players",
+    "guess": "Guess",
+    "seed": "Seed"
+  },
+  "menu": {
+    "intro": [
+      "Mystery game client",
+      "A tool to try the game engine by hand. It plays the engine's two modules:",
+      "Final Answer and Guessing Response. Choose one, play it with the defaults,",
+      "or open Settings to change the sizes and the seed.",
+      "To script it, run a command such as: mystery play-final-answer --seed 7",
+      "(type help in the command line for all of them).",
+      ""
+    ],
+    "homeTitle": "What do you want to try?",
+    "commandLine": "Command line (type commands)",
+    "exit": "Exit",
+    "play": "Play",
+    "settings": "Settings",
+    "playWithSettings": "Play with these settings",
+    "settingsTitle": "{title}: settings",
+    "backToMain": "Back to main menu",
+    "backTo": "Back to {title}",
+    "random": "random",
+    "repeat": "Repeat: {command}",
+    "hintMenu": "Up/Down: choose  Enter: select  Esc: back",
+    "hintSettings": "Up/Down: choose  Left/Right: change  0-9: type  Esc: back"
+  },
+  "shell": {
+    "prompt": "mystery> ",
+    "banner": "Mystery game client. Type help for the commands.",
+    "bannerFromMenu": "Command line. Type help for the commands, back for the menu, exit to leave.",
+    "error": "Error: {message}"
+  },
+  "help": [
+    "Commands:",
+    "  play-final-answer       Guess the Final Answer Set as player 1.",
+    "  play-guessing-response  Respond to a guess as player 1.",
+    "  scenario                Run one scenario with a ready-made client move.",
+    "  scale                   Run every combination of sizes (comma lists).",
+    "  help                    Show this help.",
+    "  back                    Back to the menu (only when opened from it).",
+    "  exit                    Leave the program (quit does the same).",
+    "",
+    "Options:",
+    "  --global N            Size of the Global Item Set (default 10)",
+    "  --players N           Number of players (default 4)",
+    "  --flow F              For scenario and scale: final-answer or",
+    "                        guessing-response (default final-answer)",
+    "  --seed N              Repeat the same random draws",
+    "  --debug               Write JSON debug lines to stderr",
+    "",
+    "Final answer flow:",
+    "  --final-answer-set N  Size of the Final Answer Set (default 3)",
+    "  --answer A            Client answer for scenario and scale:",
+    "                        correct, wrong, short, empty, duplicate",
+    "                        (default correct)",
+    "",
+    "Guessing response flow:",
+    "  --player-set N        Items each player holds (default 2)",
+    "  --guess N             Items in the guess (default 3)",
+    "  --response R          Client response for scenario and scale:",
+    "                        valid, skip, outside (default valid)"
+  ],
+  "errors": {
+    "unknownOption": "unknown option \"{word}\"",
+    "expectedWholeNumber": "expected a whole number for --{name}, got \"{value}\"",
+    "unknownCommand": "unknown command \"{command}\": type help for the commands",
+    "unknownFlow": "unknown flow \"{flow}\": expected one of {names}",
+    "unknownAnswer": "unknown answer \"{name}\": expected one of {names}",
+    "unknownResponse": "unknown response \"{name}\": expected one of {names}"
+  },
+  "result": {
+    "status": "Status: {status}",
+    "reason": "Reason: {reason}",
+    "guess": "Guess: {items}"
+  },
+  "columns": {
+    "global": "global",
+    "finalAnswerSet": "final answer set",
+    "playerSet": "player set",
+    "players": "players",
+    "guess": "guess",
+    "status": "status",
+    "client": "client",
+    "winner": "winner",
+    "shownBy": "shown by",
+    "item": "item",
+    "reason": "reason"
+  },
+  "play": {
+    "cannotPlay": "Cannot play: {reason}",
+    "globalItemSet": "{vocabulary.globalItemSet}: {items}"
+  },
+  "finalAnswer": {
+    "title": "Play final answer",
+    "scenario": "Scenario: final-answer, {vocabulary.globalItemSet} {globalSize}, final answer set {finalAnswerSetSize}, players {playerCount}, answer {answer}",
+    "client": "Client (player 1): {clientStatus}",
+    "winner": "Winner: player {position}",
+    "noAnswer": "No answer: the game stopped.",
+    "pick": "Pick {size} items. You are player 1 of {players}.",
+    "prompt": "Your final answer (numbers separated by spaces): ",
+    "notNumbers": "Enter whole numbers separated by spaces.",
+    "invalid": "Invalid final answer: {reason}. Try again.",
+    "playerAnswers": "Player {position} answers {items}: {status}",
+    "lastPlayer": "Player {position} is the last player left and wins without answering.",
+    "answerSet": "{vocabulary.finalAnswerSet}: {items}"
+  },
+  "guessingResponse": {
+    "title": "Play guessing response",
+    "scenario": "Scenario: guessing-response, {vocabulary.globalItemSet} {globalSize}, players {playerCount}, player set {playerSetSize}, guess {guessSize}, response {response}",
+    "noResponse": "No response: the game stopped.",
+    "youArePlayer": "You are player 1 of {players}. Your {vocabulary.playerSet}: {own}",
+    "prompt": "Your response (an item to show, or skip): ",
+    "notAnItem": "Enter one item number, or skip.",
+    "invalid": "Invalid response: {reason}. Try again.",
+    "playerShows": "Player {position} shows {item}",
+    "playerSkips": "Player {position} skips",
+    "playerSet": "Player {position} set: {items}",
+    "remaining": "{vocabulary.remainingItemSet}: {items}",
+    "shownNothing": "Shown: nothing, every player skipped",
+    "shown": "Shown: {item} by player {player}"
+  }
+}

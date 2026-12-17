@@ -1,5 +1,6 @@
 // Ready-made client answers for scenarios. They build test inputs only: whether
 // an answer is correct, wrong or invalid is decided by the engine.
+import { text } from "../shared/texts.js";
 
 /** @typedef {number} Item */
 /** @typedef {(finalAnswerSet: Item[]) => Item[]} ClientAnswer */
@@ -37,7 +38,10 @@ export function clientAnswerFor(answerName) {
   const builder = answerBuilders[answerName];
   if (!builder) {
     throw new Error(
-      `unknown answer "${answerName}": expected one of ${ANSWER_NAMES.join(", ")}`,
+      text("errors.unknownAnswer", {
+        name: answerName,
+        names: ANSWER_NAMES.join(", "),
+      }),
     );
   }
   return builder;

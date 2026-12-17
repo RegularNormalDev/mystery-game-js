@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { createRandomSource } from "../../src/random-source.js";
+import { createRandomSource } from "../../../src/shared/random-source.js";
 
 describe("createRandomSource", () => {
   test("the same seed gives the same sequence", () => {
