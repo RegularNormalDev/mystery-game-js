@@ -31,7 +31,7 @@ export function pickRandomItems(globalItemSet, count, randomInteger) {
 }
 
 /**
- * Partial Fisher-Yates (D2): only the positions that are returned get shuffled.
+ * Partial Fisher-Yates: only the positions that are returned get shuffled.
  *
  * @param {Item[]} pool A copy, reordered in place.
  * @param {number} count
