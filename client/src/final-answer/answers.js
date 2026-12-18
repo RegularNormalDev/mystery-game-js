@@ -48,8 +48,8 @@ export function clientAnswerFor(answerName) {
 }
 
 /**
- * The global set is 1 to N and the collection is smaller than it, so the
- * smallest whole number missing from the collection is in the global set.
+ * The global set is 1 to N and the Final Answer Set is smaller than it, so the
+ * smallest whole number missing from the Final Answer Set is in the global set.
  *
  * @param {Item[]} finalAnswerSet
  * @returns {Item}

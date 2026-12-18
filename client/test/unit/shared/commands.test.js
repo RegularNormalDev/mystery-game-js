@@ -165,7 +165,7 @@ describe("play-final-answer", () => {
 
   test("the end of input stops the game", async () => {
     const { lines } = await run("play-final-answer", {}, []);
-    assert.ok(lines.includes("No answer: the game stopped."));
+    assert.ok(lines.includes("No answer: the match stopped."));
   });
 });
 
@@ -230,7 +230,7 @@ describe("play-guessing-response", () => {
 
   test("the end of input stops the game", async () => {
     const { lines } = await play({}, []);
-    assert.ok(lines.includes("No response: the game stopped."));
+    assert.ok(lines.includes("No response: the round stopped."));
   });
 });
 

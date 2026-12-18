@@ -105,6 +105,6 @@ function reportRejection(error, terminal) {
   if (error?.constructor !== Error) {
     throw error;
   }
-  terminal.print(text("judge.precondition", { message: error.message }));
+  terminal.print(text("result.precondition", { message: error.message }));
   return REJECTED_CODE;
 }

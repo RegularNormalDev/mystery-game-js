@@ -3,7 +3,7 @@
 // Final answer flow: judge one answer, then play it in turns.
 export {
   FinalAnswerOutcome,
-  FinalAnswerVerdict,
+  FinalAnswerCorrectness,
   InvalidFinalAnswer,
   evaluateFinalAnswer,
   outcomeOfFinalAnswer,
@@ -14,6 +14,7 @@ export {
   playFinalAnswerTurn,
   startFinalAnswerMatch,
 } from "./shared/turn-flow.js";
+export { validateFinalAnswerConfig } from "./config/config.js";
 
 // Guessing response flow: decide one response, then play it in turns.
 export {
@@ -51,5 +52,4 @@ export {
   runFinalAnswerScale,
   runGuessingResponseScale,
   runScenario,
-  validateFinalAnswerConfig,
 } from "./config/config.js";

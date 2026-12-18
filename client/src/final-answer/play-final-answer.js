@@ -1,4 +1,4 @@
-// An interactive final-answer match: the user is player 1, opponents answer at random.
+// An interactive final-answer match: the client is player 1, opponents answer at random.
 // The engine decides every outcome; this file only asks and reports.
 import {
   InvalidFinalAnswer,

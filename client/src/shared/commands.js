@@ -10,7 +10,9 @@ import {
 } from "../guessing-response/guessing-response-commands.js";
 import { judgeFinalAnswer } from "../final-answer/judge.js";
 import { playFinalAnswerMatch } from "../final-answer/play-final-answer.js";
+import { partitionItems } from "../item-collection/partition.js";
 import { playGuessingResponse } from "../guessing-response/play-guessing-response.js";
+import { respondToGuess } from "../guessing-response/respond.js";
 import { text } from "./texts.js";
 
 /** @typedef {import("./arguments.js").CommandLine} CommandLine */
@@ -44,6 +46,8 @@ const commands = {
     "guessing-response": guessingResponseScale,
   }),
   judge: judgeFinalAnswer,
+  respond: respondToGuess,
+  partition: partitionItems,
   help: (_options, { terminal }) => terminal.print(text("help")),
 };
 

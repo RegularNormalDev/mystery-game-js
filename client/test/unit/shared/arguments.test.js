@@ -36,11 +36,21 @@ describe("parseCommandLine", () => {
       flow: "final-answer",
       answer: "correct",
       response: "valid",
+      responder: 1,
+      subsets: "",
+      find: "",
       seed: undefined,
       debug: false,
       keys: false,
+      raw: false,
+      skip: false,
+      show: undefined,
       correct: undefined,
       finalAnswer: undefined,
+      held: undefined,
+      others: undefined,
+      guessed: undefined,
+      items: undefined,
     });
   });
 
@@ -86,8 +96,55 @@ describe("splitLine", () => {
   });
 });
 
+describe("parseCommandLine for responder and items", () => {
+  test("--responder is a whole number, and never a list, not even for scale", () => {
+    assert.equal(
+      parseCommandLine(["respond", "--responder", "2"]).options.responder,
+      2,
+    );
+    assert.equal(
+      parseCommandLine(["scale", "--responder", "2"]).options.responder,
+      2,
+    );
+    assert.throws(
+      () => parseCommandLine(["respond", "--responder", "x"]),
+      /whole number/,
+    );
+  });
+
+  test("--items is an item list, so the Global Item Set can hold what the client would never build", () => {
+    assert.deepEqual(
+      parseCommandLine(["partition", "--items", "1,1,2"]).options.items,
+      [1, 1, 2],
+    );
+    assert.equal(parseCommandLine(["partition"]).options.items, undefined);
+  });
+});
+
+describe("parseCommandLine for respond", () => {
+  test("reads the item lists and the response to check", () => {
+    const { options } = parseCommandLine([
+      "respond",
+      "--held",
+      "3,4,5",
+      "--others",
+      "6",
+      "--guessed",
+      "[]",
+      "--show",
+      "4",
+    ]);
+    assert.deepEqual(options.held, [3, 4, 5]);
+    assert.deepEqual(options.others, [6]);
+    assert.deepEqual(options.guessed, []);
+    assert.equal(options.show, 4);
+    assert.equal(options.skip, false);
+    assert.equal(parseCommandLine(["respond", "--skip"]).options.skip, true);
+  });
+});
+
 describe("parseCommandLine for judge", () => {
-  test("reads the correct collection and the final answer as item lists", () => {
+  test("reads the Final Answer Set and the final answer as item lists", () => {
     const { options } = parseCommandLine([
       "judge",
       "--correct",

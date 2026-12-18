@@ -62,7 +62,7 @@ export async function runFlowScreen(terminal, flow, session) {
       ({ values, choice } = await editSettings(terminal, flow, values));
     }
     if (choice === "play") {
-      await playRound(terminal, flow, values, session);
+      await playFlow(terminal, flow, values, session);
     } else if (choice === BACK || choice === EXIT) {
       return choice;
     }
@@ -83,7 +83,7 @@ async function editSettings(terminal, flow, values) {
 }
 
 /**
- * The command line that repeats a round, for a bug report or an automated test.
+ * The command line that repeats a match or a round, for a bug report or an automated test.
  *
  * @example
  * formatRepeatCommand("play-final-answer", ["global", "players"], { global: 10, players: 4, seed: 7 });
@@ -156,7 +156,7 @@ function settingsScreen(flow, values) {
 }
 
 /**
- * Plays one round. With no seed set, one is drawn so the round can be repeated.
+ * Plays one match or round. With no seed set, one is drawn so it can be repeated.
  *
  * @param {KeyTerminal} terminal
  * @param {FlowScreen} flow
@@ -164,7 +164,7 @@ function settingsScreen(flow, values) {
  * @param {Session} session
  * @returns {Promise<void>}
  */
-async function playRound(terminal, flow, values, session) {
+async function playFlow(terminal, flow, values, session) {
   const seed = values.seed ?? createRandomSource(undefined)(1, SEED_LIMIT);
   const options = { ...defaultOptions(false), ...values, seed };
   await flow.play(options, session.makeContext(seed, terminal));

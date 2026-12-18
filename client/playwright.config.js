@@ -19,7 +19,12 @@ export default defineConfig({
     { name: "cli", testMatch: "cli.spec.js" },
     {
       name: "web-terminal",
-      testMatch: ["web-terminal.spec.js", "final-answer.spec.js"],
+      testMatch: [
+        "web-terminal.spec.js",
+        "final-answer.spec.js",
+        "item-collection.spec.js",
+        "guessing-response.spec.js",
+      ],
       use: {
         ...devices["Desktop Chrome"],
         baseURL: `http://localhost:${WEB_PORT}`,

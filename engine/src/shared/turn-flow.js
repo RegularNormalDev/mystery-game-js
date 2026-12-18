@@ -80,11 +80,12 @@ export function startFinalAnswerMatch(playerCount) {
  * currentPlayer(startTurnOrder(3)).position; // 1
  *
  * @param {TurnOrder} turns
- * @returns {Player | undefined} Undefined past the last position.
+ * @returns {Player | null} Null past the last position.
  */
 export function currentPlayer(turns) {
-  return turns.players.find(
-    (player) => player.position === turns.currentPosition,
+  return (
+    turns.players.find((player) => player.position === turns.currentPosition) ??
+    null
   );
 }
 

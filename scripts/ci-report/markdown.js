@@ -1,5 +1,5 @@
 // Builds the Markdown report posted on every pull request.
-import { summarize } from "./results.js";
+import { evidenceCases, summarize } from "./results.js";
 
 /** @typedef {import("./results.js").TestCaseResult} TestCaseResult */
 /**
@@ -19,8 +19,26 @@ import { summarize } from "./results.js";
 
 // Lets the workflow find its own comment and edit it instead of adding one.
 export const REPORT_MARKER = "<!-- ci-report -->";
-// Matches "final-answer: game results › T1 a correct answer is Correct".
-const FINAL_ANSWER_CASE = /^final-answer: .+ › ([TWIP]\d+) (.+)$/;
+// The three modules of the engine get a section each, ahead of the generic
+// tables. Their Playwright cases are named "<prefix>: <kind> › T1 <title>",
+// such as "final-answer: game results › T1 a correct answer is Correct".
+const MODULES = [
+  {
+    prefix: "item-collection",
+    title: "Item-collection evidence (client side)",
+    command: "partition",
+  },
+  {
+    prefix: "final-answer",
+    title: "Final-answer evidence (client side)",
+    command: "judge",
+  },
+  {
+    prefix: "guessing-response",
+    title: "Guessing-response evidence (client side)",
+    command: "respond",
+  },
+];
 
 /**
  * @example
@@ -33,9 +51,9 @@ export function buildReport(input) {
   return [
     REPORT_MARKER,
     headline(input),
+    ...MODULES.map((module) => evidenceSection(module, input)),
     checksSection(input),
     suitesSection(input.suites),
-    evidenceSection(input),
     failuresSection(input.suites),
     `[Workflow run and Playwright HTML report](${input.runUrl})`,
   ]
@@ -97,24 +115,27 @@ function suitesSection(suites) {
 }
 
 /**
+ * @param {{ prefix: string, title: string, command: string }} module
  * @param {ReportInput} input
- * @returns {string} Empty when no final-answer case ran.
+ * @returns {string} Empty when no case of the module ran.
  */
-function evidenceSection({ suites, runUrl }) {
-  const rows = suites
-    .flatMap(({ cases }) => cases ?? [])
-    .map(({ name, status }) => [name.match(FINAL_ANSWER_CASE), status])
-    .filter(([match]) => match)
-    .map(
-      ([[, id, title], status]) =>
-        `| ${id} | ${title} | ${statusIcon(status)} |`,
-    );
-  if (rows.length === 0) {
+function evidenceSection({ prefix, title, command }, { suites, runUrl }) {
+  const found = evidenceCases(
+    suites.flatMap(({ cases }) => cases ?? []),
+    prefix,
+  );
+  if (found.length === 0) {
     return "";
   }
-  const intro = `Each case ran as a \`judge\` command in the browser terminal. Screenshots are in the [Playwright HTML report](${runUrl}) artifact.`;
+  const passed = found.filter(({ status }) => status === "passed").length;
+  const icon = passed === found.length ? "✅" : "❌";
+  const rows = found.map(
+    ({ id, title: caseTitle, status }) =>
+      `| ${id} | ${caseTitle} | ${statusIcon(status)} |`,
+  );
+  const intro = `${passed} of ${found.length} cases passed. Each case ran as a \`${command}\` command in the browser terminal. Screenshots are in the [Playwright HTML report](${runUrl}) artifact.`;
   return [
-    "### Final-answer evidence (client side)",
+    `### ${icon} ${title}`,
     intro,
     "",
     "| Case | Test | Result |",

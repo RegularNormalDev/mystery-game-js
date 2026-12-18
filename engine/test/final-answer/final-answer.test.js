@@ -4,7 +4,7 @@ import { describe, test } from "node:test";
 
 import {
   FinalAnswerOutcome,
-  FinalAnswerVerdict,
+  FinalAnswerCorrectness,
   InvalidFinalAnswer,
   evaluateFinalAnswer,
   outcomeOfFinalAnswer,
@@ -15,7 +15,7 @@ import {
   partitionItemSet,
 } from "../../src/shared/item-collection.js";
 
-const { Correct, Incorrect } = FinalAnswerVerdict;
+const { Correct, Incorrect } = FinalAnswerCorrectness;
 const { Won, Lost, Undecided } = FinalAnswerOutcome;
 
 const globalItemSet = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -49,7 +49,7 @@ function assertPreconditionFails(call, message) {
 }
 
 describe("game results", () => {
-  const verdictCases = [
+  const correctnessCases = [
     ["T1 the same items are correct", [1, 3, 9], [1, 3, 9], Correct],
     ["T2 order is ignored", [1, 3, 9], [9, 1, 3], Correct],
     ["T3 one missing item is incorrect", [1, 3, 9], [1, 3, 8], Incorrect],
@@ -57,10 +57,10 @@ describe("game results", () => {
     ["T5 a single wrong item is incorrect", [1], [2], Incorrect],
   ];
 
-  for (const [name, items, finalAnswer, verdict] of verdictCases) {
+  for (const [name, items, finalAnswer, correctness] of correctnessCases) {
     test(name, () => {
       const partition = withFinalAnswerSet(items);
-      assert.equal(evaluateFinalAnswer(partition, finalAnswer), verdict);
+      assert.equal(evaluateFinalAnswer(partition, finalAnswer), correctness);
     });
   }
 
