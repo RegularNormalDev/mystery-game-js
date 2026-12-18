@@ -101,7 +101,7 @@ describe("game results", () => {
     const match = advanceTurn(
       advanceTurn(advanceTurn(startFinalAnswerMatch(2))),
     );
-    assert.equal(currentPlayer(match), undefined);
+    assert.equal(currentPlayer(match), null);
   });
 });
 

@@ -6,8 +6,14 @@
 // The same file also holds the final-answer flows that run the CLI as a
 // process, so the module has one place in the report.
 //
+// W1 and W2 are the outcome of one answer, which judge prints after the
+// verdict.
+//
 // Not reachable from a client: P1 (a partition with no Final Answer Set),
-// because judge always builds one. It is covered by the engine tests.
+// because judge always builds one; I7 (an empty answer to outcomeOfFinalAnswer),
+// because judge checks the verdict first and stops there; and W3, W4 and P3
+// (the outcome for the remaining players), because the engine does not export
+// that function. The engine tests cover them.
 import { expect, test } from "@playwright/test";
 
 import { countLines, runCli } from "./run-cli.js";
@@ -85,6 +91,20 @@ const CASES = {
       finalAnswer: "2",
       expected: ["Verdict: Incorrect"],
     },
+    {
+      id: "W1",
+      title: "the outcome of a correct answer is Won",
+      correct: "1,3,9",
+      finalAnswer: "1,3,9",
+      expected: ["Outcome: Won"],
+    },
+    {
+      id: "W2",
+      title: "the outcome of a wrong answer is Lost",
+      correct: "1,3,9",
+      finalAnswer: "1,3,8",
+      expected: ["Outcome: Lost"],
+    },
   ],
   "invalid input": [
     invalidCase(
@@ -105,7 +125,7 @@ const CASES = {
     invalidCase("I4", "a duplicate item", "1,3,9", "1,1,3", "duplicate item"),
     invalidCase(
       "I5",
-      "a duplicate item at the right size",
+      "a duplicate item, with more items",
       "1,3,9",
       "1,1,3,9",
       "duplicate item",

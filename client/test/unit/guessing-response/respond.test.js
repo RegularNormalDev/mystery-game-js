@@ -21,9 +21,10 @@ async function respond(line) {
 const BASE = "--global 8 --correct 1,2 --held 3,4,5 --others 6";
 
 describe("respond", () => {
-  test("one matching item must be shown, and no reply only lists the choices", async () => {
+  test("one matching item must be shown, and no response only lists the choices", async () => {
     const { lines, exitCode } = await respond(`${BASE} --guessed 1,4`);
     assert.deepEqual(lines, [
+      "Responder: player 1",
       "Player Set: 3 4 5",
       "Guess: 1 4",
       "Matching items: 4",
@@ -33,14 +34,14 @@ describe("respond", () => {
   });
 
   test("no matching item allows only Skip", async () => {
-    const { lines } = await respond(`${BASE} --guessed 1,7 --reply skip`);
+    const { lines } = await respond(`${BASE} --guessed 1,7 --skip`);
     assert.ok(lines.includes("Matching items: (none)"));
     assert.ok(lines.includes("Allowed responses: Skip"));
     assert.ok(lines.includes("Response accepted: Skip"));
   });
 
   test("several matching items can each be shown", async () => {
-    const { lines } = await respond(`${BASE} --guessed 3,4,7 --reply 4`);
+    const { lines } = await respond(`${BASE} --guessed 3,4,7 --show 4`);
     assert.ok(lines.includes("Allowed responses: Show 3, Show 4"));
     assert.ok(lines.includes("Response accepted: Show 4"));
   });
@@ -51,7 +52,7 @@ describe("respond", () => {
   });
 
   test("a refused response shows the engine's reason and is not accepted", async () => {
-    const { lines } = await respond(`${BASE} --guessed 1,4 --reply skip`);
+    const { lines } = await respond(`${BASE} --guessed 1,4 --skip`);
     assert.ok(
       lines.includes("Invalid response: a matching item must be shown"),
     );
@@ -82,15 +83,34 @@ describe("respond", () => {
     assert.equal(exitCode, 1);
   });
 
+  test("--responder says who answers: player 2 matches what player 2 holds", async () => {
+    const { lines } = await respond(`${BASE} --guessed 1,2,6 --responder 2`);
+    assert.ok(lines.includes("Responder: player 2"));
+    assert.ok(lines.includes("Player Set: 6"));
+    assert.ok(lines.includes("Matching items: 6"));
+  });
+
+  test("a responder with no Player Set breaks the engine's precondition, exit code 1", async () => {
+    const { lines, exitCode } = await respond(
+      `${BASE} --guessed 1,4 --responder 3`,
+    );
+    assert.ok(lines.includes("Player Set: (none)"));
+    assert.match(
+      lines.at(-1),
+      /^Precondition failed: the responder has no Player Set/,
+    );
+    assert.equal(exitCode, 1);
+  });
+
   test("both lists are required", async () => {
     await assert.rejects(respond("--held 3"), {
       message: "respond needs --held and --guessed",
     });
   });
 
-  test("a reply must be an item or skip", async () => {
-    await assert.rejects(respond(`${BASE} --guessed 1,4 --reply maybe`), {
-      message: 'expected an item number or skip for --reply, got "maybe"',
+  test("--show and --skip cannot be given together", async () => {
+    await assert.rejects(respond(`${BASE} --guessed 1,4 --show 4 --skip`), {
+      message: "respond takes --show or --skip, not both",
     });
   });
 });

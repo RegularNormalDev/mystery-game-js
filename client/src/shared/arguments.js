@@ -16,14 +16,17 @@ import { text } from "./texts.js";
  * @property {boolean} debug Writes JSON debug lines to stderr.
  * @property {boolean} keys Reads raw keys from stdin, as the browser terminal sends them.
  * @property {boolean} raw For partition: hand the subsets to the engine without createSubset.
- * @property {string} subsets For partition: kind[@owner]:items groups joined by "/", or none.
+ * @property {string} subsets For partition: subsets written kind[@owner]:items and joined by "/", or none.
  * @property {string} find For partition: kind[@owner] of the subset to look up.
- * @property {number[] | undefined} correct Correct collection, for judge.
+ * @property {number[] | undefined} correct The Final Answer Set, for judge.
  * @property {number[] | undefined} finalAnswer Final answer, for judge.
  * @property {number[] | undefined} held Player Set of player 1, for respond.
  * @property {number[] | undefined} others Player Set of player 2, for respond.
  * @property {number[] | undefined} guessed Guess, for respond.
- * @property {string} reply Response to check, for respond: an item or skip; empty for none.
+ * @property {number[] | undefined} items For partition: the Global Item Set as written, instead of one built from --global.
+ * @property {number} responder For respond: the position of the player who answers the guess.
+ * @property {number | undefined} show For respond: the item of the Show response to check.
+ * @property {boolean} skip For respond: check the Skip response.
  */
 /** @typedef {{ command: string, options: CommandOptions }} CommandLine */
 
@@ -39,12 +42,11 @@ const DEFAULT_NAMES = {
   flow: "final-answer",
   answer: "correct",
   response: "valid",
-  reply: "",
   subsets: "",
   find: "",
 };
 const TEXT_OPTIONS = Object.keys(DEFAULT_NAMES);
-const FLAG_OPTIONS = ["debug", "keys", "raw"];
+const FLAG_OPTIONS = ["debug", "keys", "raw", "skip"];
 // Item lists for judge: option name to its key in CommandOptions.
 const ITEM_LIST_OPTIONS = {
   correct: "correct",
@@ -52,7 +54,10 @@ const ITEM_LIST_OPTIONS = {
   held: "held",
   others: "others",
   guessed: "guessed",
+  items: "items",
 };
+// Numbers that are never lists, not even for scale.
+const SINGLE_NUMBERS = { responder: 1, show: undefined };
 const EMPTY_LIST = "[]";
 
 /**
@@ -124,10 +129,9 @@ export function defaultOptions(sizesAreLists) {
   return {
     ...sizes,
     ...DEFAULT_NAMES,
+    ...SINGLE_NUMBERS,
     seed: undefined,
-    debug: false,
-    keys: false,
-    raw: false,
+    ...Object.fromEntries(FLAG_OPTIONS.map((name) => [name, false])),
     ...Object.fromEntries(
       Object.values(ITEM_LIST_OPTIONS).map((name) => [name, undefined]),
     ),
@@ -145,6 +149,7 @@ function optionName(word) {
     ...SIZE_OPTIONS,
     ...TEXT_OPTIONS,
     ...Object.keys(ITEM_LIST_OPTIONS),
+    ...Object.keys(SINGLE_NUMBERS),
     "seed",
     ...FLAG_OPTIONS,
   ];
@@ -152,6 +157,16 @@ function optionName(word) {
     throw new Error(text("errors.unknownOption", { word }));
   }
   return name;
+}
+
+/**
+ * @param {string} name
+ * @param {boolean} sizesAreLists
+ * @returns {boolean} True for item lists, and for sizes when they are lists, as in scale.
+ */
+function isListOption(name, sizesAreLists) {
+  const isSize = sizesAreLists && name !== "seed" && !(name in SINGLE_NUMBERS);
+  return name in ITEM_LIST_OPTIONS || isSize;
 }
 
 /**
@@ -164,9 +179,9 @@ function readValue(name, value, sizesAreLists) {
   if (TEXT_OPTIONS.includes(name)) {
     return value ?? "";
   }
-  const isList =
-    name in ITEM_LIST_OPTIONS || (sizesAreLists && name !== "seed");
-  return isList ? wholeNumbers(name, value) : wholeNumber(name, value);
+  return isListOption(name, sizesAreLists)
+    ? wholeNumbers(name, value)
+    : wholeNumber(name, value);
 }
 
 /**

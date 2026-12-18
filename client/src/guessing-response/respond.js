@@ -22,32 +22,34 @@ import { text } from "../shared/texts.js";
 /** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
 
 const REJECTED_CODE = 1;
-const RESPONDER_POSITION = 1;
-const OTHER_POSITION = 2;
-const SKIP_WORD = "skip";
+const HELD_POSITION = 1;
+const OTHERS_POSITION = 2;
 
 /**
- * The responder is player 1, holding `--held`. `--others` is the Player Set of
- * player 2 and `--correct` the Final Answer Set; both only make the partition
- * look like a game. Without `--reply` it shows the allowed responses.
+ * Player 1 holds `--held` and player 2 `--others`; `--responder` says which
+ * player answers (default 1). `--correct` is the Final Answer Set; both only make the partition
+ * look like a game. Without `--show` or `--skip` it shows the allowed responses.
  *
  * @example
- * respondToGuess({ global: 8, held: [3, 4, 5], guessed: [1, 4], reply: "4" }, context);
+ * respondToGuess({ global: 8, held: [3, 4, 5], guessed: [1, 4], show: 4 }, context);
  * // prints "Matching items: 4" and "Response accepted: Show 4"
  *
  * @param {CommandOptions} options Needs held and guessed.
  * @param {CommandContext} context
  * @returns {number | void} 1 when the engine rejects the sets or breaks a precondition.
- * @throws {Error} When a list is missing or the reply is not an item or skip.
+ * @throws {Error} When a list is missing, or --show and --skip are both given.
  */
 export function respondToGuess(options, context) {
-  const { held, guessed, reply } = options;
+  const { held, guessed } = options;
   const { terminal } = context;
   if (held === undefined || guessed === undefined) {
     throw new Error(text("errors.respondNeedsLists"));
   }
-  const response = readReply(reply);
-  terminal.print(text("respond.playerSet", { items: formatItems(held) }));
+  const response = chosenResponse(options);
+  terminal.print(text("respond.responder", { position: options.responder }));
+  terminal.print(
+    text("respond.playerSet", { items: formatItems(setOfResponder(options)) }),
+  );
   terminal.print(text("result.guess", { items: formatItems(guessed) }));
   try {
     return respondInPartition(options, response, context);
@@ -57,21 +59,19 @@ export function respondToGuess(options, context) {
 }
 
 /**
- * @param {string} reply "skip", an item number, or "" for no reply.
- * @returns {{ type: string, item?: number } | null} Null when there is no reply.
- * @throws {Error} When the reply is neither an item nor skip.
+ * @param {CommandOptions} options
+ * @returns {{ type: string, item?: number } | null} The response to check, or
+ *   null when neither --show nor --skip was given.
+ * @throws {Error} When both were given.
  */
-function readReply(reply) {
-  if (reply === "") {
-    return null;
+function chosenResponse({ show, skip }) {
+  if (skip && show !== undefined) {
+    throw new Error(text("errors.showAndSkip"));
   }
-  if (reply.toLowerCase() === SKIP_WORD) {
+  if (skip) {
     return { type: ResponseType.Skip };
   }
-  if (!/^-?\d+$/.test(reply)) {
-    throw new Error(text("errors.badReply", { value: reply }));
-  }
-  return { type: ResponseType.Show, item: Number(reply) };
+  return show === undefined ? null : { type: ResponseType.Show, item: show };
 }
 
 /**
@@ -87,11 +87,11 @@ function respondInPartition(options, response, context) {
     terminal.print(text("respond.cannotRespond", { reason: partition.reason }));
     return REJECTED_CODE;
   }
-  showAllowed(partition, options.guessed, context);
+  showAllowed(partition, options, context);
   if (response !== null) {
     const accepted = acceptResponse(
       partition,
-      RESPONDER_POSITION,
+      options.responder,
       options.guessed,
       response,
     );
@@ -107,12 +107,26 @@ function respondInPartition(options, response, context) {
  * @param {CommandContext} context
  * @throws {InvalidGuess} When the guess breaks the item rules.
  */
-function showAllowed(partition, guessed, { terminal, debugLog }) {
-  const matching = matchingItems(partition, RESPONDER_POSITION, guessed);
+function showAllowed(
+  partition,
+  { responder, guessed },
+  { terminal, debugLog },
+) {
+  const matching = matchingItems(partition, responder, guessed);
   const allowed = allowedResponses(matching).map(describeResponse);
   debugLog("respond.result", { matching, allowed });
   terminal.print(text("respond.matching", { items: formatItems(matching) }));
   terminal.print(text("respond.allowed", { responses: allowed.join(", ") }));
+}
+
+/**
+ * @param {CommandOptions} options
+ * @returns {number[]} The Player Set the responder holds, or none when the
+ *   responder's position is not one the command gives a set.
+ */
+function setOfResponder({ responder, held, others }) {
+  const sets = { [HELD_POSITION]: held, [OTHERS_POSITION]: others };
+  return sets[responder] ?? [];
 }
 
 /**
@@ -124,8 +138,8 @@ function buildPartition({ global, correct, held, others }) {
   const globalItemSet = buildGlobalItemSet(global);
   const subsets = [
     [SubsetKind.FinalAnswerSet, correct, null],
-    [SubsetKind.PlayerSet, held, RESPONDER_POSITION],
-    [SubsetKind.PlayerSet, others, OTHER_POSITION],
+    [SubsetKind.PlayerSet, held, HELD_POSITION],
+    [SubsetKind.PlayerSet, others, OTHERS_POSITION],
   ]
     .filter(([, items]) => items !== undefined)
     .map(([kind, items, owner]) =>

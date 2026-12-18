@@ -62,7 +62,7 @@ node bin/mystery.js scale --global 2,5,10 --final-answer-set 1,3 --players 1,2,4
 node bin/mystery.js scale --flow guessing-response --global 6,10 --player-set 1,4 --guess 2 --seed 7
 node bin/mystery.js judge --global 9 --correct 1,3,9 --final-answer 9,1,3
 node bin/mystery.js partition --global 5 --subsets final-answer-set:1/player-set@1:2,3 --find player-set@1
-node bin/mystery.js respond --global 8 --correct 1,2 --held 3,4,5 --others 6 --guessed 1,4 --reply 4
+node bin/mystery.js respond --global 8 --correct 1,2 --held 3,4,5 --others 6 --guessed 1,4 --show 4
 npm run web                     # browser terminal on http://localhost:4173
 ```
 
@@ -71,8 +71,10 @@ npm run web                     # browser terminal on http://localhost:4173
 - `--response` (guessing response `scenario`, `scale`): `valid`, `skip`, `outside`. These only build inputs; the engine judges them.
 - `--answer` (scenario, scale): `correct`, `wrong`, `short`, `empty`, `duplicate`. These only build inputs; the engine judges them.
 - `judge` builds a Global Item Set (`--global`, default 10) whose Final Answer Set is `--correct`, then prints the engine's verdict and outcome for `--final-answer`, its reason for an invalid answer (`Invalid answer: …`), or why it cannot judge (`Cannot judge: …`, `Precondition failed: …`, exit code 1). Write the empty list as `[]`.
-- `respond` is `judge` for the guessing response: player 1 holds `--held`, the optional `--others` is player 2's Player Set and `--correct` the Final Answer Set. It prints the matching items and the allowed responses for `--guessed`, and with `--reply` (an item or `skip`) whether the engine accepts that response. Refusals print `Invalid guess: …` or `Invalid response: …`; sets the engine rejects print `Cannot respond: …` (exit code 1).
-- `partition` is `judge` for item collection: `--subsets` lists `kind[@owner]:items` groups joined by `/` (kinds `final-answer-set`, `player-set`, `remaining`, or any other name; `none` for no subset). Each is made with `createSubset`, then partitioned. It prints the subsets and the Remaining Item Set, and with `--find kind[@owner]` the subset `findSubset` returns. `--raw` hands the groups to `partitionItemSet` unchecked, as a record built by hand. Refusals print `Invalid subset: …` or `Invalid partition: …`; a Global Item Set that breaks its precondition prints `Precondition failed: …` (exit code 1).
+- `respond` is `judge` for the guessing response: player 1 holds `--held`, the optional `--others` is player 2's Player Set and `--correct` the Final Answer Set. It prints the matching items and the allowed responses for `--guessed`, and with `--show N` or `--skip` whether the engine accepts that response. Refusals print `Invalid guess: …` or `Invalid response: …`; sets the engine rejects print `Cannot respond: …` (exit code 1).
+- `partition` is `judge` for item collection: `--subsets` lists subsets written `kind[@owner]:items` and joined by `/` (kinds `final-answer-set`, `player-set`, `remaining`, or any other name; `none` for no subset). Each is made with `createSubset`, then partitioned. It prints the subsets and the Remaining Item Set, and with `--find kind[@owner]` the subset `findSubset` returns. `--raw` hands the subsets to `partitionItemSet` unchecked, as a record built by hand. Refusals print `Invalid subset: …` or `Invalid partition: …`; a Global Item Set that breaks its precondition prints `Precondition failed: …` (exit code 1).
+- `respond --responder N` says which player answers (default 1; player 1 holds `--held`, player 2 `--others`). A position that holds no Player Set breaks the engine's precondition: `Precondition failed: …`, exit code 1.
+- `partition --items 1,1,2` gives the engine the Global Item Set as written, instead of one built from `--global`, so a set the client would never build (a duplicate, one item) reaches the engine's own check.
 - `--seed N` repeats the random draws. Automated tests always pass a seed.
 - `--debug` writes JSON debug lines to stderr.
 - `--keys` reads raw keys from stdin, as the browser terminal sends them (`shell --keys`). `menu` always reads keys.
@@ -102,7 +104,7 @@ The menu holds no rules: it calls the same `play-*` functions as the commands.
 
 Before the first end-to-end run: `npx playwright install chromium`.
 
-Each of the three modules of the current delivery has its own Playwright file, and the PR report shows a section per module, ahead of the generic tables: `item-collection.spec.js` (T1 to P1 as `partition` commands), `final-answer.spec.js` (as `judge` commands) and `guessing-response.spec.js` (as `respond` commands). `evidence.js` holds what these files share. `cli.spec.js` and `web-terminal.spec.js` hold only what is shared by both modules.
+Each of the three modules of the current delivery has its own Playwright file, and the PR report shows a section per module, ahead of the generic tables: `item-collection.spec.js` (T1 to P2 as `partition` commands), `final-answer.spec.js` (as `judge` commands) and `guessing-response.spec.js` (as `respond` commands). `evidence.js` holds what these files share. `cli.spec.js` and `web-terminal.spec.js` hold only what is shared by both modules.
 
 `npm run test:e2e` is the source of truth for CI and before every pull request. The MCP run complements it; it never replaces it.
 
@@ -155,6 +157,8 @@ Keep the version pinned. Upgrade it on purpose, in its own commit.
 | M20 | `judge --global 9 --correct 1,3,9 --final-answer []`                                                                                                             | `Invalid answer: empty answer`, and no `Verdict` or `Outcome` line                         |
 | M21 | `judge --correct 1,1,3 --final-answer 1,3,9`                                                                                                                     | `Cannot judge: duplicate item` (exit code 1)                                               |
 | M22 | `respond --global 8 --held 3,4,5 --guessed 3,4,7`                                                                                                                | `Matching items: 3 4` and `Allowed responses: Show 3, Show 4`                              |
-| M23 | `respond --global 8 --held 3,4,5 --guessed 1,4 --reply skip`                                                                                                     | `Invalid response: a matching item must be shown`, and no `Response accepted` line         |
+| M23 | `respond --global 8 --held 3,4,5 --guessed 1,4 --skip`                                                                                                           | `Invalid response: a matching item must be shown`, and no `Response accepted` line         |
 | M24 | `partition --global 5 --subsets final-answer-set:1/player-set@1:2,3 --find player-set@1`                                                                         | `Remaining Item Set: 4 5` and `Found subset player-set@1: 2 3`                             |
 | M25 | `partition --global 5 --subsets final-answer-set:1,2/player-set@1:2,3`                                                                                           | `Invalid partition: subsets share an item`, and no `Remaining Item Set` line               |
+| M26 | `respond --global 8 --correct 1,2 --held 3,4,5 --others 6 --responder 2 --guessed 1,2,6`                                                                         | `Responder: player 2` and `Matching items: 6`                                              |
+| M27 | `partition --items 1,1,2 --subsets final-answer-set:1`                                                                                                           | `Precondition failed: the global set must not contain duplicates` (exit code 1)            |

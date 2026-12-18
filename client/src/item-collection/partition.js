@@ -19,7 +19,7 @@ import { text } from "../shared/texts.js";
 /** @typedef {{ kind: string, items: number[], ownerPosition: number | null }} SubsetRecord */
 
 const NO_SUBSETS_WORDS = ["none", "[]"];
-const GROUP = /^([A-Za-z][\w-]*)(?:@(-?\d+))?:(.*)$/;
+const WRITTEN_SUBSET = /^([A-Za-z][\w-]*)(?:@(-?\d+))?:(.*)$/;
 const ITEMS = /^(\[\]|-?\d+(,-?\d+)*)?$/;
 const KIND_BY_NAME = {
   "final-answer-set": SubsetKind.FinalAnswerSet,
@@ -67,8 +67,12 @@ export function partitionItems(options, context) {
  * @param {CommandContext} context
  * @returns {void}
  */
-function partitionInEngine({ global, find, raw }, records, { terminal }) {
-  const globalItemSet = buildGlobalItemSet(global);
+function partitionInEngine(
+  { global, items, find, raw },
+  records,
+  { terminal },
+) {
+  const globalItemSet = items ?? buildGlobalItemSet(global);
   printGlobal(globalItemSet, terminal);
   const subsets = raw ? records : createSubsets(globalItemSet, records);
   if (subsets.status === ScenarioStatus.Invalid) {
@@ -79,6 +83,15 @@ function partitionInEngine({ global, find, raw }, records, { terminal }) {
   if (partition === null) {
     return;
   }
+  printOutcome(partition, find, terminal);
+}
+
+/**
+ * @param {object} partition
+ * @param {string} find kind[@owner] to look up, or "" for none.
+ * @param {import("../shared/commands.js").Terminal} terminal
+ */
+function printOutcome(partition, find, terminal) {
   terminal.print(
     text("play.remaining", { items: formatItems(partition.remainingItemSet) }),
   );
@@ -154,22 +167,22 @@ function describeSubset(key, { kind, items, ownerPosition }) {
 }
 
 /**
- * @param {string} value Groups joined by "/", or none.
+ * @param {string} value Subsets written kind[@owner]:items and joined by "/", or none.
  * @returns {SubsetRecord[]}
- * @throws {Error} When a group is not kind[@owner]:items.
+ * @throws {Error} When a subset is not written kind[@owner]:items.
  */
 function parseSubsets(value) {
   if (NO_SUBSETS_WORDS.includes(value)) {
     return [];
   }
-  return value.split("/").map((group) => {
-    const match = GROUP.exec(group);
+  return value.split("/").map((written) => {
+    const match = WRITTEN_SUBSET.exec(written);
     if (match === null) {
-      throw new Error(text("errors.badSubsets", { value: group }));
+      throw new Error(text("errors.badSubsets", { value: written }));
     }
     const [, name, owner, items] = match;
     if (!ITEMS.test(items)) {
-      throw new Error(text("errors.badSubsets", { value: group }));
+      throw new Error(text("errors.badSubsets", { value: written }));
     }
     return {
       kind: KIND_BY_NAME[name] ?? name,
@@ -180,11 +193,11 @@ function parseSubsets(value) {
 }
 
 /**
- * @param {string | undefined} items Comma separated, "[]" or nothing.
+ * @param {string | undefined} items Comma separated, "[]", "" or nothing.
  * @returns {number[]}
  */
 function parseItems(items) {
-  return items === undefined || items === "[]"
+  return items === undefined || items === "" || items === "[]"
     ? []
     : items.split(",").map(Number);
 }

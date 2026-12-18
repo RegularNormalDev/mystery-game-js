@@ -59,6 +59,8 @@ describe("results", () => {
       [3, 3, 3],
     );
     assert.equal(partition.remainingItemSet.length, 1);
+    const dealt = itemsOf(partition).flat();
+    assert.equal(new Set(dealt).size, dealt.length);
   });
 
   test("G2 with all items dealt, the holder of the guess shows it", () => {

@@ -11,7 +11,7 @@
   "menu": {
     "intro": [
       "Mystery game client",
-      "A tool to try the game engine by hand. It plays the engine's two modules:",
+      "A tool to try the game engine by hand. It plays two flows of the engine:",
       "Final Answer and Guessing Response. Choose one, play it with the defaults,",
       "or open Settings to change the sizes and the seed.",
       "To script it, run a command such as: mystery play-final-answer --seed 7",
@@ -60,11 +60,14 @@
     "  --correct L           Items of the Final Answer Set for judge, such as 1,3,9",
     "  --final-answer L      Final answer for judge; [] is the empty answer",
     "  --held L              Player Set of player 1 for respond, such as 3,4,5",
+    "  --responder N         Player who answers for respond, 1 or 2 (default 1)",
     "  --others L            Player Set of player 2 for respond (optional)",
     "  --guessed L           Guess for respond, such as 1,4; [] is empty",
-    "  --reply R             Response to check for respond: an item or skip",
+    "  --show N              Response to check for respond: show item N",
+    "  --skip                Response to check for respond: skip",
     "  --subsets S           Subsets for partition: kind[@owner]:items joined by /,",
     "                        such as final-answer-set:1/player-set@1:2,3; none is no subset",
+    "  --items L             Global Item Set for partition as written, such as 1,1,2, instead of --global",
     "  --find K              Subset to look up after partition, such as player-set@2",
     "  --raw                 Give partition's subsets to the engine as written, unchecked",
     "  --debug               Write JSON debug lines to stderr",
@@ -90,9 +93,9 @@
     "unknownResponse": "unknown response \"{name}\": expected one of {names}",
     "judgeNeedsLists": "judge needs --correct and --final-answer",
     "respondNeedsLists": "respond needs --held and --guessed",
-    "badReply": "expected an item number or skip for --reply, got \"{value}\"",
+    "showAndSkip": "respond takes --show or --skip, not both",
     "partitionNeedsSubsets": "partition needs --subsets, such as final-answer-set:1/player-set@1:2,3 (or none)",
-    "badSubsets": "expected kind[@owner]:items groups such as player-set@1:2,3, got \"{value}\""
+    "badSubsets": "expected subsets written kind[@owner]:items, such as player-set@1:2,3, got \"{value}\""
   },
   "result": {
     "status": "Status: {status}",
@@ -123,7 +126,7 @@
     "scenario": "Scenario: final-answer, {vocabulary.globalItemSet} {globalSize}, final answer set {finalAnswerSetSize}, players {playerCount}, answer {answer}",
     "client": "Client (player 1): {clientStatus}",
     "winner": "Winner: player {position}",
-    "noAnswer": "No answer: the game stopped.",
+    "noAnswer": "No answer: the match stopped.",
     "pick": "Pick {size} items. You are player 1 of {players}.",
     "prompt": "Your final answer (numbers separated by spaces): ",
     "notNumbers": "Enter whole numbers separated by spaces.",
@@ -135,7 +138,7 @@
   "guessingResponse": {
     "title": "Play guessing response",
     "scenario": "Scenario: guessing-response, {vocabulary.globalItemSet} {globalSize}, players {playerCount}, player set {playerSetSize}, guess {guessSize}, response {response}",
-    "noResponse": "No response: the game stopped.",
+    "noResponse": "No response: the round stopped.",
     "youArePlayer": "You are player 1 of {players}. Your {vocabulary.playerSet}: {own}",
     "prompt": "Your response (an item to show, or skip): ",
     "notAnItem": "Enter one item number, or skip.",
@@ -162,7 +165,8 @@
     "skip": "Skip",
     "invalidGuess": "Invalid guess: {reason}",
     "invalidResponse": "Invalid response: {reason}",
-    "cannotRespond": "Cannot respond: {reason}"
+    "cannotRespond": "Cannot respond: {reason}",
+    "responder": "Responder: player {position}"
   },
   "partition": {
     "subset": "Subset {label}: {items}",

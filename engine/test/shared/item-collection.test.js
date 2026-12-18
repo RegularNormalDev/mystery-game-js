@@ -44,7 +44,10 @@ describe("results", () => {
 
   test("T4 the remaining set is what is left over", () => {
     const subsets = [FA([1]), PL(1, [2]), PL(2, [3])];
-    assert.deepEqual(partitionItemSet(G, subsets).remainingItemSet, [4, 5]);
+    const partition = partitionItemSet(G, subsets);
+    assert.deepEqual(partition.remainingItemSet, [4, 5]);
+    const sizes = partition.subsets.map((subset) => subset.items.length);
+    assert.equal(sizes.reduce((a, b) => a + b, 0) + 2, G.length);
   });
 
   test("T5 the remaining set may be empty", () => {

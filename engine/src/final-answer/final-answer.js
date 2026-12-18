@@ -7,7 +7,7 @@ import {
 
 /** @typedef {import("../shared/item-collection.js").Item} Item */
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
-/** @typedef {"Correct" | "Incorrect"} Verdict */
+/** @typedef {"Correct" | "Incorrect"} Correctness */
 /** @typedef {"Won" | "Lost" | "Undecided"} Outcome */
 
 /** What a final answer, or being the last one left, means for a player. */
@@ -41,7 +41,7 @@ export class InvalidFinalAnswer extends Error {
 }
 
 /** The two results a valid final answer can have. */
-export const FinalAnswerVerdict = Object.freeze({
+export const FinalAnswerCorrectness = Object.freeze({
   Correct: "Correct",
   Incorrect: "Incorrect",
 });
@@ -55,7 +55,7 @@ export const FinalAnswerVerdict = Object.freeze({
  *
  * @param {Partition} partition Its Final Answer Set is what is judged against.
  * @param {Item[]} finalAnswer
- * @returns {Verdict}
+ * @returns {Correctness}
  * @throws {Error} When the partition has no Final Answer Set.
  * @throws {InvalidFinalAnswer} When the answer is empty, repeats an item, has
  *   an unknown item or has another size.
@@ -69,16 +69,16 @@ export function evaluateFinalAnswer(partition, finalAnswer) {
 
   const answered = new Set(finalAnswer);
   if (!items.every((item) => answered.has(item))) {
-    return FinalAnswerVerdict.Incorrect;
+    return FinalAnswerCorrectness.Incorrect;
   }
-  return FinalAnswerVerdict.Correct;
+  return FinalAnswerCorrectness.Correct;
 }
 
 /**
  * The win and lose rule of one answer. It knows nothing about players or turns.
  *
  * @example
- * outcomeOfFinalAnswer(partition, [1, 3]); // "Lost" when the set is 1 3 9
+ * outcomeOfFinalAnswer(partition, [1, 3, 2]); // "Lost" when the set is 1 3 9
  *
  * @param {Partition} partition
  * @param {Item[]} finalAnswer
@@ -86,8 +86,8 @@ export function evaluateFinalAnswer(partition, finalAnswer) {
  * @throws {InvalidFinalAnswer} When the answer cannot be judged.
  */
 export function outcomeOfFinalAnswer(partition, finalAnswer) {
-  const verdict = evaluateFinalAnswer(partition, finalAnswer);
-  if (verdict === FinalAnswerVerdict.Correct) {
+  const correctness = evaluateFinalAnswer(partition, finalAnswer);
+  if (correctness === FinalAnswerCorrectness.Correct) {
     return FinalAnswerOutcome.Won;
   }
   return FinalAnswerOutcome.Lost;

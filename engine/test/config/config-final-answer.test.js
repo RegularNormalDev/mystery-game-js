@@ -10,6 +10,7 @@ import {
   runScenario,
   validateFinalAnswerConfig,
 } from "../../src/config/config.js";
+import { SubsetKind } from "../../src/shared/item-collection.js";
 import { FinalAnswerPlayerStatus } from "../../src/shared/turn-flow.js";
 import {
   LowestRandomSource,
@@ -78,6 +79,7 @@ describe("game results", () => {
 
   test("T2 a wrong client answer lets the match continue", () => {
     const result = scenario({ ...average, clientAnswerFor: wrongAnswer });
+    assert.equal(result.status, Completed);
     assert.equal(result.clientStatus, Eliminated);
     assert.equal(result.winnerPosition, 2);
   });
@@ -99,6 +101,11 @@ describe("game results", () => {
     const result = scenario({ ...average, playerSetSize: 2, guessSize: 3 });
     assert.equal(result.winnerPosition, 1);
     assert.equal(result.partition.subsets.length, 1);
+    assert.ok(
+      result.partition.subsets.every(
+        ({ kind }) => kind !== SubsetKind.PlayerSet,
+      ),
+    );
   });
 });
 

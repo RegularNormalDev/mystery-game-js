@@ -7,7 +7,7 @@ import * as engine from "mystery-game-engine";
 const publicApi = [
   // final answer flow
   "FinalAnswerOutcome",
-  "FinalAnswerVerdict",
+  "FinalAnswerCorrectness",
   "InvalidFinalAnswer",
   "evaluateFinalAnswer",
   "outcomeOfFinalAnswer",

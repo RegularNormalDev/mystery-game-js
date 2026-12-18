@@ -43,7 +43,7 @@ The engine is a Node library named `mystery-game-engine`. Its only entry is `src
 ## From pseudocode to JavaScript
 
 - Keep the pseudocode's names, in camelCase for functions and PascalCase for records and errors.
-- `InvalidFinalAnswer` is an `Error` subclass with a `reason` property.
+- `InvalidFinalAnswer`, `InvalidGuess` and `InvalidResponse` are `Error` subclasses with a `reason` property.
 - An `assert` precondition throws an `Error`.
 - Randomness is injected as `randomInteger(low, high)`, with both ends inclusive.
 

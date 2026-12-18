@@ -50,6 +50,11 @@ describe("partition", () => {
     assert.equal(lines.at(-1), "Invalid subset: subset must not be empty");
   });
 
+  test("a subset written with nothing after the colon is empty, not item 0", async () => {
+    const { lines } = await partition("--global 5 --subsets final-answer-set:");
+    assert.equal(lines.at(-1), "Invalid subset: subset must not be empty");
+  });
+
   test("subsets that clash are an invalid partition", async () => {
     const { lines } = await partition(
       "--global 5 --subsets final-answer-set:1/final-answer-set:2",
@@ -78,13 +83,32 @@ describe("partition", () => {
     assert.equal(exitCode, 1);
   });
 
+  test("--items gives the Global Item Set as written, such as one the engine must refuse", async () => {
+    const duplicate = await partition(
+      "--items 1,1,2 --subsets final-answer-set:1",
+    );
+    assert.equal(duplicate.lines[0], "Global Item Set: 1 1 2");
+    assert.match(
+      duplicate.lines.at(-1),
+      /^Precondition failed: the global set must not contain duplicates/,
+    );
+    assert.equal(duplicate.exitCode, 1);
+    const single = await partition("--items 1 --subsets final-answer-set:1");
+    assert.match(
+      single.lines.at(-1),
+      /^Precondition failed: the global set must have at least 2 items/,
+    );
+    const named = await partition("--items 4,5,6 --subsets final-answer-set:4");
+    assert.equal(named.lines.at(-1), "Remaining Item Set: 5 6");
+  });
+
   test("subsets are required and must be well written", async () => {
     await assert.rejects(partition("--global 5"), {
       message: /^partition needs --subsets/,
     });
     await assert.rejects(partition("--global 5 --subsets 1,2"), {
       message:
-        'expected kind[@owner]:items groups such as player-set@1:2,3, got "1,2"',
+        'expected subsets written kind[@owner]:items, such as player-set@1:2,3, got "1,2"',
     });
   });
 });

@@ -1,4 +1,4 @@
-// An interactive guessing response round: the user is player 1, opponents
+// An interactive guessing response round: the client is player 1, opponents
 // respond at random. The engine sets the round up and judges every response.
 import {
   InvalidResponse,

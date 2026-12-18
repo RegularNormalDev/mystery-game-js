@@ -178,8 +178,8 @@ function moveWithin(selected, key, count) {
  * @returns {string}
  */
 function showValue(field, value, selected) {
-  const text = value === undefined ? "random" : String(value);
-  return selected ? `< ${text} >` : text;
+  const shown = value === undefined ? text("menu.random") : String(value);
+  return selected ? `< ${shown} >` : shown;
 }
 
 /**

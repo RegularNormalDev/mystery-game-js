@@ -3,8 +3,12 @@
 // into the browser terminal as a partition command, and a screenshot of the
 // result is attached to the report. G is the Global Item Set 1 to 5.
 //
-// Not reachable from a client: P2 (a Global Item Set with a duplicate, because
-// the client builds it from a size). The engine tests cover it.
+// P1 and P2 type the Global Item Set as written with --items, so the engine's
+// own precondition answers, not the client's builder of a set from a size.
+//
+// Not reachable from a client: T8 (the Global Item Set and the subsets are
+// unchanged): no output can show a value after the call. The engine tests
+// cover it.
 import { defineEvidence, oneRun } from "./evidence.js";
 
 const G = "--global 5";
@@ -33,7 +37,7 @@ const CASES = {
     ),
     oneRun(
       "T4",
-      "the sizes add up with the remaining items",
+      "the remaining items are what is left over",
       part(`${FA}:1/player-set@1:2/player-set@2:3`),
       ["Remaining Item Set: 4 5"],
     ),
@@ -51,12 +55,6 @@ const CASES = {
       "a new kind of subset follows the same rules",
       part(`bonus:2/${FA}:1`),
       ["Subset bonus: 2", "Remaining Item Set: 3 4 5"],
-    ),
-    oneRun(
-      "T8",
-      "the Global Item Set and the subsets are unchanged",
-      part(`${FA}:1`),
-      ["Global Item Set: 1 2 3 4 5", "Subset final-answer-set: 1"],
     ),
     oneRun(
       "T9",
@@ -178,11 +176,14 @@ const CASES = {
     ),
   ],
   "precondition failures": [
+    oneRun("P1", "a Global Item Set of 1 item", `--items 1 --subsets ${FA}:1`, [
+      "Precondition failed: the global set must have at least 2 items",
+    ]),
     oneRun(
-      "P1",
-      "a Global Item Set of 1 item",
-      `--global 1 --subsets ${FA}:1`,
-      ["Precondition failed: global set must have at least 2 items"],
+      "P2",
+      "a Global Item Set with a duplicate item",
+      `--items 1,1,2 --subsets ${FA}:1`,
+      ["Precondition failed: the global set must not contain duplicates"],
     ),
   ],
 };
