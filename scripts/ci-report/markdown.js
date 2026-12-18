@@ -1,5 +1,5 @@
 // Builds the Markdown report posted on every pull request.
-import { summarize } from "./results.js";
+import { evidenceCases, summarize } from "./results.js";
 
 /** @typedef {import("./results.js").TestCaseResult} TestCaseResult */
 /**
@@ -19,7 +19,7 @@ import { summarize } from "./results.js";
 
 // Lets the workflow find its own comment and edit it instead of adding one.
 export const REPORT_MARKER = "<!-- ci-report -->";
-// The two modules of the engine get a section each, ahead of the generic
+// The three modules of the engine get a section each, ahead of the generic
 // tables. Their Playwright cases are named "<prefix>: <kind> › T1 <title>",
 // such as "final-answer: game results › T1 a correct answer is Correct".
 const MODULES = [
@@ -120,18 +120,17 @@ function suitesSection(suites) {
  * @returns {string} Empty when no case of the module ran.
  */
 function evidenceSection({ prefix, title, command }, { suites, runUrl }) {
-  const pattern = new RegExp(`^${prefix}: .+ › ([TWIP]\\d+) (.+)$`);
-  const found = suites
-    .flatMap(({ cases }) => cases ?? [])
-    .map(({ name, status }) => ({ match: name.match(pattern), status }))
-    .filter(({ match }) => match);
+  const found = evidenceCases(
+    suites.flatMap(({ cases }) => cases ?? []),
+    prefix,
+  );
   if (found.length === 0) {
     return "";
   }
   const passed = found.filter(({ status }) => status === "passed").length;
   const icon = passed === found.length ? "✅" : "❌";
   const rows = found.map(
-    ({ match: [, id, caseTitle], status }) =>
+    ({ id, title: caseTitle, status }) =>
       `| ${id} | ${caseTitle} | ${statusIcon(status)} |`,
   );
   const intro = `${passed} of ${found.length} cases passed. Each case ran as a \`${command}\` command in the browser terminal. Screenshots are in the [Playwright HTML report](${runUrl}) artifact.`;

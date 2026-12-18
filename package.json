@@ -16,6 +16,9 @@
     "test": "npm test --prefix engine && npm test --prefix client && npm run test:scripts",
     "test:e2e": "npm run test:e2e --prefix client",
     "check": "npm run format:check && npm run lint && npm run duplicates && npm test",
+    "review": "node scripts/review.js",
+    "review:evidence": "node scripts/review-evidence.js",
+    "review:status": "node scripts/review-status.js",
     "test:scripts": "node --test \"scripts/test/*.test.js\"",
     "test:scripts:ci": "mkdir -p results && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/scripts.xml \"scripts/test/*.test.js\""
   },

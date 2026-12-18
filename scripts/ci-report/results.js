@@ -82,3 +82,69 @@ function decodeXml(text) {
     (entity) => XML_ENTITIES[entity],
   );
 }
+
+/**
+ * @example
+ * eslintCounts('[{"errorCount":1,"warningCount":0,"messages":[]}]').errors; // 1
+ *
+ * @param {string} json ESLint's `--format json` output.
+ * @returns {{ errors: number, warnings: number, byRule: Record<string, number> }}
+ *   The totals, and how many messages each rule gave.
+ */
+export function eslintCounts(json) {
+  const files = JSON.parse(json);
+  const total = (key) => files.reduce((sum, file) => sum + file[key], 0);
+  const byRule = {};
+  for (const { ruleId } of files.flatMap((file) => file.messages ?? [])) {
+    const name = ruleId ?? "(no rule)";
+    byRule[name] = (byRule[name] ?? 0) + 1;
+  }
+  return {
+    errors: total("errorCount"),
+    warnings: total("warningCount"),
+    byRule,
+  };
+}
+
+/**
+ * @example
+ * duplicationCounts('{"statistics":{"total":{"clones":0,"percentage":0}}}').clones; // 0
+ *
+ * @param {string} json jscpd's JSON report.
+ * @returns {{ clones: number, percentage: number }}
+ */
+export function duplicationCounts(json) {
+  const { clones, percentage } = JSON.parse(json).statistics.total;
+  return { clones, percentage };
+}
+
+/**
+ * Playwright names a module's evidence tests "<module>: <kind> › T1 <title>".
+ *
+ * @example
+ * evidenceCases([{ name: "final-answer: results › T1 a win", status: "passed" }], "final-answer"); // [{ id: "T1", title: "a win", status: "passed" }]
+ *
+ * @param {TestCaseResult[]} cases
+ * @param {string} module The module's prefix, such as guessing-response.
+ * @returns {{ id: string, title: string, status: TestStatus }[]} The module's
+ *   evidence cases, in order. Other tests of the same file are not included.
+ */
+export function evidenceCases(cases, module) {
+  const prefix = `${module}: `;
+  return cases
+    .filter(({ name }) => name.startsWith(prefix))
+    .map(({ name, status }) => ({
+      parts: name.slice(prefix.length).split(" › "),
+      status,
+    }))
+    .map(({ parts, status }) => ({ label: parts.at(-1) ?? "", status }))
+    .map(({ label, status }) => {
+      const space = label.indexOf(" ");
+      return {
+        id: label.slice(0, space),
+        title: label.slice(space + 1),
+        status,
+      };
+    })
+    .filter(({ id }) => /^[A-Z]{1,2}\d+$/.test(id));
+}

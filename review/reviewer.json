@@ -1,0 +1,12 @@
+{
+  "name": "antigravity",
+  "command": "agy",
+  "args": [
+    "--sandbox",
+    "--settings",
+    "{\"permissions\":{\"allow\":[\"command(ls)\",\"command(cat)\",\"command(grep)\",\"command(find)\",\"command(head)\",\"command(tail)\",\"command(wc)\",\"command(sort)\",\"command(uniq)\",\"command(cut)\",\"command(diff)\",\"command(tr)\",\"command(nl)\",\"command(jq)\",\"command(pwd)\",\"command(stat)\",\"command(basename)\",\"command(dirname)\"]}}",
+    "--print"
+  ],
+  "promptVia": "argument",
+  "setup": "Install the Antigravity CLI (agy) and sign in with agy login. args allow only read-only shell commands, because print mode cannot ask for permission. Add --model or --effort if you want a particular model."
+}

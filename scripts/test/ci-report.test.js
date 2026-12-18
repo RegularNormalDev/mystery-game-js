@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { lineCoverage, parseJUnit, summarize } from "../ci-report/results.js";
+import {
+  duplicationCounts,
+  eslintCounts,
+  evidenceCases,
+  lineCoverage,
+  parseJUnit,
+  summarize,
+} from "../ci-report/results.js";
 import { REPORT_MARKER, buildReport } from "../ci-report/markdown.js";
 
 // Shapes as written by node:test's junit reporter and by Playwright.
@@ -176,5 +183,49 @@ describe("buildReport", () => {
     });
     assert.match(report, /\| End to end \| ⚠️ no results \|/);
     assert.match(report, /## ❌ CI failed/);
+  });
+});
+
+describe("shared result readers", () => {
+  test("eslintCounts adds up errors and warnings, and tallies the rules", () => {
+    const json = JSON.stringify([
+      { errorCount: 1, warningCount: 0, messages: [{ ruleId: "max-lines" }] },
+      {
+        errorCount: 1,
+        warningCount: 1,
+        messages: [{ ruleId: "max-lines" }, { ruleId: null }],
+      },
+    ]);
+    assert.deepEqual(eslintCounts(json), {
+      errors: 2,
+      warnings: 1,
+      byRule: { "max-lines": 2, "(no rule)": 1 },
+    });
+  });
+
+  test("duplicationCounts reads the jscpd totals", () => {
+    const json = JSON.stringify({
+      statistics: { total: { clones: 2, percentage: 0.4 } },
+    });
+    assert.deepEqual(duplicationCounts(json), { clones: 2, percentage: 0.4 });
+  });
+
+  test("evidenceCases lists the cases of one module with their ID and status", () => {
+    const cases = [
+      { name: "guessing-response: results › T3 one match", status: "passed" },
+      {
+        name: "guessing-response: invalid input › GI4 a case",
+        status: "failed",
+      },
+      { name: "final-answer: results › T1 other module", status: "passed" },
+      {
+        name: "guessing-response: scenario › a valid response completes",
+        status: "passed",
+      },
+    ];
+    assert.deepEqual(evidenceCases(cases, "guessing-response"), [
+      { id: "T3", title: "one match", status: "passed" },
+      { id: "GI4", title: "a case", status: "failed" },
+    ]);
   });
 });

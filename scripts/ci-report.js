@@ -7,7 +7,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { buildReport } from "./ci-report/markdown.js";
-import { lineCoverage, parseJUnit } from "./ci-report/results.js";
+import {
+  duplicationCounts,
+  eslintCounts,
+  lineCoverage,
+  parseJUnit,
+} from "./ci-report/results.js";
 
 const CHECKS = [
   ["Formatting", "FORMAT_OUTCOME"],
@@ -56,9 +61,8 @@ async function readEslint(folder) {
   if (text === null) {
     return null;
   }
-  const files = JSON.parse(text);
-  const total = (key) => files.reduce((sum, file) => sum + file[key], 0);
-  return { errors: total("errorCount"), warnings: total("warningCount") };
+  const { errors, warnings } = eslintCounts(text);
+  return { errors, warnings };
 }
 
 /**
@@ -70,8 +74,7 @@ async function readDuplication(folder) {
   if (text === null) {
     return null;
   }
-  const { clones, percentage } = JSON.parse(text).statistics.total;
-  return { clones, percentage };
+  return duplicationCounts(text);
 }
 
 const folder = process.argv[2] ?? "results";

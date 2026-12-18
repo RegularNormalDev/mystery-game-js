@@ -6,13 +6,13 @@ This repository implements, in JavaScript, the game specified as pseudocode in `
 
 ## Layout
 
-| Folder                                                                          | Contents                                                                                                                                | Rules                       |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `prototype/`                                                                    | The specification (git submodule)                                                                                                       | Read-only                   |
-| `engine/`                                                                       | The game, as the Node library `mystery-game-engine`. All game rules live here.                                                          | `engine/CLAUDE.md`          |
-| `client/`                                                                       | CLI and browser terminal to test the engine by hand and with Playwright (runner and MCP). Uses the engine only through its package API. | `client/CLAUDE.md`          |
-| `.mcp.json`                                                                     | The Playwright MCP server used by the client's automated tests                                                                          | `client/CLAUDE.md`          |
-| `package.json`, `eslint.config.js`, `.jscpd.json`, `.prettierignore`, `.husky/` | Repository tooling only: lint, duplication, formatting and git hooks for `engine/` and `client/`                                        | This file, "Quality checks" |
+| Folder                                                                                                 | Contents                                                                                                                                | Rules                       |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `prototype/`                                                                                           | The specification (git submodule)                                                                                                       | Read-only                   |
+| `engine/`                                                                                              | The game, as the Node library `mystery-game-engine`. All game rules live here.                                                          | `engine/CLAUDE.md`          |
+| `client/`                                                                                              | CLI and browser terminal to test the engine by hand and with Playwright (runner and MCP). Uses the engine only through its package API. | `client/CLAUDE.md`          |
+| `.mcp.json`                                                                                            | The Playwright MCP server used by the client's automated tests                                                                          | `client/CLAUDE.md`          |
+| `package.json`, `eslint.config.js`, `.jscpd.json`, `.prettierignore`, `.husky/`, `review/`, `scripts/` | Repository tooling only: lint, duplication, formatting and git hooks for `engine/` and `client/`                                        | This file, "Quality checks" |
 
 ## The prototype
 
@@ -56,6 +56,22 @@ Run `npm install` once at the repository root: it installs the tools and the git
 - Never bypass the hooks with `--no-verify`. If a hook cannot run, say why and ask the user.
 - CI (`.github/workflows/ci.yml`) is the gate; the hooks are the early warning. The `Report` job keeps one comment per pull request up to date (`scripts/ci-report.js`), and the Playwright HTML report with the screenshots of the item-collection, final-answer and guessing-response evidence is a run artifact.
 - Tool versions are pinned. Upgrade them on purpose, in their own commit.
+
+## Delivery review
+
+An independent reviewer, another AI agent started as a new process every time, checks the delivery against the prototype for correctness, completeness and coherence. The user runs it; no hook does.
+
+- `npm run review:evidence` collects facts, with no AI: which prototype cases no test names, banned vocabulary words, spec names against engine names, and the results of every check. It writes `results/review-evidence.json`. `--skip-e2e` leaves the end-to-end tests out.
+- `npm run review` collects the evidence if it is not fresh, then asks the reviewer, and saves `results/review.md`. The script stamps the report with a fingerprint of the code, and rejects a report whose reviewer changed a file.
+- `npm run review:status` says whether the report is missing, stale (the code changed after it), invalid, or fresh with its verdict and open questions. Its exit code is 0 only for a fresh report that approves with no open question.
+- The reviewer is a setting, `review/reviewer.json`, not tied to one tool. Its instructions are `review/reviewer-prompt.md`; the cases and scan folders are in `review/modules.json`. The human's answers to its questions go in `review/decisions.md`, so it does not ask them again.
+- `results/review.md` is not committed.
+
+When the user asks to commit, to open a pull request, or to approve one, run `npm run review:status` first:
+
+- Missing, stale or invalid: stop and tell the user to run `npm run review`. Do not run the reviewer unasked.
+- Fresh with open questions or "Changes needed": tell the user what they are, and do not commit until they decide.
+- Fresh and ready: go on. When opening a pull request, paste the report into its description.
 
 ## Git flow
 
