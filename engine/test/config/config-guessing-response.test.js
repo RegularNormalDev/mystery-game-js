@@ -104,6 +104,7 @@ describe("results", () => {
 
   test("G7 a later player shows after a skip", () => {
     const result = scenario(G4, new ScriptedRandomSource([0, 0, 1, 0]));
+    assert.deepEqual(itemsOf(result.partition), [[1], [2]]);
     assert.deepEqual(result.guess, [2]);
     assert.equal(result.shownBy, 2);
     assert.equal(result.shownItem, 2);
