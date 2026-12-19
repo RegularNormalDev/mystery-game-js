@@ -1,0 +1,44 @@
+{
+  "name": "mystery-game-js",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Repository tooling only: lint, duplication checks and git hooks for engine/ and client/.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "lint": "eslint --max-warnings 0 .",
+    "duplicates": "jscpd",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm test --prefix engine && npm test --prefix client && npm run test:scripts",
+    "test:e2e": "npm run test:e2e --prefix client",
+    "check": "npm run format:check && npm run lint && npm run duplicates && npm test",
+    "review": "node scripts/review.js",
+    "review:evidence": "node scripts/review-evidence.js",
+    "review:status": "node scripts/review-status.js",
+    "test:scripts": "node --test \"scripts/test/*.test.js\"",
+    "test:scripts:ci": "mkdir -p results && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/scripts.xml \"scripts/test/*.test.js\""
+  },
+  "lint-staged": {
+    "*.js": [
+      "prettier --write",
+      "eslint --max-warnings 0"
+    ],
+    "*.{json,md,html,yml}": "prettier --write"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-jsdoc": "65.8.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "globals": "17.15.0",
+    "husky": "9.1.7",
+    "jscpd": "5.4.3",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.2"
+  }
+}

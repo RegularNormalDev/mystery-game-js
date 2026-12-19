@@ -1,5 +1,6 @@
-// Browser terminal for the CLI. Each browser session runs bin/mystery.js in
-// shell mode, so Playwright MCP can drive the same client a person uses.
+// Browser terminal for the CLI. Each browser session runs bin/mystery.js, so
+// Playwright MCP can drive the same client a person uses: the arrow-key menu by
+// default, or the typed shell with ?mode=shell. The page sends raw keys.
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -44,14 +45,30 @@ async function serveStatic(request, response) {
   response.writeHead(200, { "content-type": entry[1] }).end(body);
 }
 
+/** @type {Record<string, string[]>} Mode to the CLI arguments. */
+const MODE_ARGUMENTS = { menu: ["menu"], shell: ["shell", "--keys"] };
+
+/**
+ * @param {import("node:http").IncomingMessage} request
+ * @returns {string} "shell" when asked for with ?mode=shell, else "menu".
+ */
+function sessionMode(request) {
+  const url = new URL(request.url, "http://localhost");
+  return url.searchParams.get("mode") === "shell" ? "shell" : "menu";
+}
+
 /**
  * Pipes one browser session to its own CLI process.
  *
  * @param {import("ws").WebSocket} socket
+ * @param {import("node:http").IncomingMessage} request
  */
-function startSession(socket) {
-  const cli = spawn(process.execPath, [CLI_PATH], { stdio: "pipe" });
-  logEvent("session.start", { pid: cli.pid });
+function startSession(socket, request) {
+  const mode = sessionMode(request);
+  const cli = spawn(process.execPath, [CLI_PATH, ...MODE_ARGUMENTS[mode]], {
+    stdio: "pipe",
+  });
+  logEvent("session.start", { pid: cli.pid, mode });
   const forward = (chunk) => socket.send(chunk.toString());
   cli.stdout.on("data", forward);
   cli.stderr.on("data", forward);

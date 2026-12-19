@@ -1,0 +1,75 @@
+{
+  "modules": [
+    {
+      "name": "item-collection",
+      "spec": "prototype/deliverable2/interaction5/item-collection/item-collection-pseudocode.md",
+      "engineTests": ["engine/test/shared/item-collection.test.js"],
+      "clientEvidence": ["client/test/e2e/item-collection.spec.js"],
+      "clientUnreachable": {
+        "T8": "no output can show a value after the call; the engine tests cover it"
+      }
+    },
+    {
+      "name": "final-answer",
+      "spec": "prototype/deliverable2/interaction5/final-answer/final-answer-pseudocode.md",
+      "engineTests": ["engine/test/final-answer/final-answer.test.js"],
+      "clientEvidence": ["client/test/e2e/final-answer.spec.js"],
+      "clientUnreachable": {
+        "P1": "the client always builds a Global Item Set that holds the Final Answer Set",
+        "I7": "judge checks the verdict first and stops on an empty answer, so outcomeOfFinalAnswer is never called with it; the engine test covers it",
+        "W3": "outcomeForRemainingPlayers is not part of the engine's public API",
+        "W4": "outcomeForRemainingPlayers is not part of the engine's public API",
+        "P3": "outcomeForRemainingPlayers is not part of the engine's public API"
+      }
+    },
+    {
+      "name": "guessing-response",
+      "spec": "prototype/deliverable2/interaction5/guessing-response/guessing-response-pseudocode.md",
+      "engineTests": [
+        "engine/test/guessing-response/guessing-response.test.js"
+      ],
+      "clientEvidence": ["client/test/e2e/guessing-response.spec.js"],
+      "clientUnreachable": {
+        "T12": "no output can show a value after the call; the engine tests cover it"
+      }
+    },
+    {
+      "name": "randomness",
+      "spec": "prototype/deliverable2/interaction5/randomness/randomness-pseudocode.md",
+      "engineTests": ["engine/test/shared/randomness.test.js"],
+      "clientEvidence": []
+    },
+    {
+      "name": "turn-flow",
+      "spec": "prototype/deliverable2/interaction5/turn-flow/turn-flow-pseudocode.md",
+      "engineTests": [
+        "engine/test/shared/turn-flow.test.js",
+        "engine/test/shared/turn-flow-final-answer.test.js",
+        "engine/test/shared/turn-flow-guessing-response.test.js"
+      ],
+      "clientEvidence": []
+    },
+    {
+      "name": "config",
+      "spec": "prototype/deliverable2/interaction5/config/config-pseudocode.md",
+      "engineTests": [
+        "engine/test/config/config.test.js",
+        "engine/test/config/config-final-answer.test.js",
+        "engine/test/config/config-guessing-response.test.js"
+      ],
+      "clientEvidence": []
+    }
+  ],
+  "vocabulary": {
+    "file": "prototype/vocabulary.md",
+    "scan": {
+      "folders": ["engine/src", "client/src", "client/web"],
+      "extensions": [".js", ".json", ".html"]
+    },
+    "prototype": "prototype/deliverable2/interaction5"
+  },
+  "drift": {
+    "index": "engine/src/index.js",
+    "folders": ["engine/src"]
+  }
+}

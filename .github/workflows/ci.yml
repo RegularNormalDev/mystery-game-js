@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Code quality
+    runs-on: ubuntu-latest
+    outputs:
+      format: ${{ steps.format.outcome }}
+      lint: ${{ steps.lint.outcome }}
+      duplicates: ${{ steps.duplicates.outcome }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: format
+        name: Formatting (prettier)
+        run: npm run format:check
+      - id: lint
+        name: Lint (ESLint)
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p results
+          npx eslint . --format json -o results/eslint.json || true
+          npm run lint
+      - id: duplicates
+        name: Duplication (jscpd)
+        if: ${{ !cancelled() }}
+        run: npm run duplicates
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: results-quality
+          path: results/
+          if-no-files-found: ignore
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            engine/package-lock.json
+            client/package-lock.json
+      - run: npm ci --prefix engine && npm ci --prefix client
+      - name: Engine
+        run: npm run test:ci --prefix engine
+      - name: Client
+        if: ${{ !cancelled() }}
+        run: npm run test:ci --prefix client
+      - name: Report script
+        if: ${{ !cancelled() }}
+        run: npm run test:scripts:ci
+      - name: Collect results
+        if: ${{ !cancelled() }}
+        run: mkdir -p results && cp engine/results/* client/results/* results/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: results-unit
+          path: results/
+          if-no-files-found: ignore
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            engine/package-lock.json
+            client/package-lock.json
+      - run: npm ci --prefix engine && npm ci --prefix client
+      - name: Install Chromium
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+      - name: Playwright
+        working-directory: client
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: results-e2e
+          path: client/results/e2e.xml
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-html-report
+          path: client/results/e2e-html/
+          if-no-files-found: ignore
+
+  report:
+    name: Report
+    needs: [quality, unit, e2e]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: results-*
+          path: results
+          merge-multiple: true
+      - name: Build report
+        env:
+          FORMAT_OUTCOME: ${{ needs.quality.outputs.format || 'not run' }}
+          LINT_OUTCOME: ${{ needs.quality.outputs.lint || 'not run' }}
+          DUPLICATES_OUTCOME: ${{ needs.quality.outputs.duplicates || 'not run' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/ci-report.js results > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the pull request
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          id=$(gh api "$COMMENTS" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ci-report -->"))) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@report.md > /dev/null
+          else
+            gh api --method POST "$COMMENTS" -F body=@report.md > /dev/null
+          fi
+      - name: Fail when a check failed
+        if: ${{ contains(needs.*.result, 'failure') }}
+        run: exit 1

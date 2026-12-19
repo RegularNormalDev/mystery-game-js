@@ -6,29 +6,44 @@ The core of the mystery game, in plain JavaScript (no TypeScript, since the code
 
 ## Modules
 
-One module per prototype module, with the same name. Each file appears only when its interaction introduces it.
+One module per prototype module, with the same name. Read `prototype/vocabulary.md` before naming anything. Each file appears only when its interaction introduces it.
 
-| Module | Source | Tests | Introduced in |
-|---|---|---|---|
-| `final-answer` | `src/final-answer.js` | `test/final-answer.test.js` | Interaction 1 |
-| `randomness` | `src/randomness.js` | `test/randomness.test.js` | Interaction 2 |
-| `turn-flow` | `src/turn-flow.js` | `test/turn-flow.test.js` | Interaction 3 |
-| `config` | `src/config.js` | `test/config.test.js` | Interaction 4 |
+| Module              | Source (in `src/`)                       | Tests (in `test/`)                            | Introduced in             |
+| ------------------- | ---------------------------------------- | --------------------------------------------- | ------------------------- |
+| `final-answer`      | `final-answer/final-answer.js`           | `final-answer/final-answer.test.js`           | Delivery 1, interaction 1 |
+| `randomness`        | `shared/randomness.js`                   | `shared/randomness.test.js`                   | Delivery 1, interaction 2 |
+| `turn-flow`         | `shared/turn-flow.js`                    | `shared/turn-flow*.test.js`                   | Delivery 1, interaction 3 |
+| `config`            | `config/config*.js`                      | `config/config*.test.js`                      | Delivery 1, interaction 4 |
+| `item-collection`   | `shared/item-collection.js`              | `shared/item-collection.test.js`              | Delivery 2, interaction 1 |
+| `guessing-response` | `guessing-response/guessing-response.js` | `guessing-response/guessing-response.test.js` | Delivery 2, interaction 2 |
 
-Code that several modules need lives in a small file named after its domain concept, such as `src/item-set.js`.
+## Folders
+
+`src/` and `test/` use the same folders. `src/index.js`, the public entry, stays at the top.
+
+| Folder               | What goes in it                                                           |
+| -------------------- | ------------------------------------------------------------------------- |
+| `final-answer/`      | Only the final answer flow                                                |
+| `guessing-response/` | Only the guessing response flow                                           |
+| `shared/`            | What both flows use. `turn-flow` lives here and imports the rules of both |
+| `config/`            | Scenarios: choosing a flow and running it                                 |
+
+A module with more than one flow has one test file per flow, named `<module>-<flow>.test.js`. Test helpers live in `test/support/`.
+
+Code that several modules need lives in a small file named after its domain concept, such as `src/shared/verdict.js`.
 
 ## Public API
 
 The engine is a Node library named `mystery-game-engine`. Its only entry is `src/index.js`, set in the `exports` field of `package.json`, so clients cannot import internal files.
 
 - Clients (such as `client/`) import from `"mystery-game-engine"` only.
-- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`item-set`, `advance`, `resolveLastRemaining`) stay internal.
+- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`verdict`, `advanceTurn`, `outcomeForRemainingPlayers`) stay internal.
 - Adding or removing an export is a deliberate API change: update `test/index.test.js` in the same commit.
 
 ## From pseudocode to JavaScript
 
 - Keep the pseudocode's names, in camelCase for functions and PascalCase for records and errors.
-- `InvalidFinalAnswer` is an `Error` subclass with a `reason` property.
+- `InvalidFinalAnswer`, `InvalidGuess` and `InvalidResponse` are `Error` subclasses with a `reason` property.
 - An `assert` precondition throws an `Error`.
 - Randomness is injected as `randomInteger(low, high)`, with both ends inclusive.
 
@@ -66,12 +81,13 @@ The engine is a Node library named `mystery-game-engine`. Its only entry is `src
 
 ## Structure
 
-- Follow the plain Node package layout: `src/` and `test/`.
+- Follow the plain Node package layout: `src/` and `test/`, grouped as in "Folders".
 - Prefer small focused modules over god files.
 
 ## Formatting
 
 - Use `prettier`. Don't discuss style beyond that.
+- The size, nesting and duplication rules above are enforced by ESLint and jscpd from the repository root, on every commit. See "Quality checks" in the root `CLAUDE.md`.
 
 ## Logging
 

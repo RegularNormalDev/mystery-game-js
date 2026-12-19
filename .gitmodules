@@ -1,4 +1,4 @@
 [submodule "prototype"]
 	path = prototype
 	url = https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding.git
-	branch = main
+	branch = delivery2
