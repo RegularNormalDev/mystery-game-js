@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction1/config
+// Spec: prototype/deliverable3/interaction2/config
 // What both flows of config share.
 import { VALID, invalid } from "../shared/verdict.js";
 
@@ -28,7 +28,7 @@ export const ScenarioStatus = Object.freeze({
 
 /** @type {ConfigRule[]} */
 const commonRules = [
-  [(config) => config.globalSize < 2, "global set must have at least 2 items"],
+  [(config) => config.globalSize < 3, "global set must have at least 3 items"],
   [(config) => config.playerCount < 2, "at least 2 players are needed"],
 ];
 
@@ -38,14 +38,14 @@ const commonRules = [
  * @example
  * buildGlobalItemSet(3); // [1, 2, 3]
  *
- * @param {number} globalSize At least 2.
+ * @param {number} globalSize At least 3.
  * @returns {Item[]}
  * @throws {Error} With a smaller size.
  */
 export function buildGlobalItemSet(globalSize) {
-  if (globalSize < 2) {
+  if (globalSize < 3) {
     throw new Error(
-      `global set must have at least 2 items: expected a size of 2 or more, got ${globalSize}`,
+      `global set must have at least 3 items: expected a size of 3 or more, got ${globalSize}`,
     );
   }
   return Array.from({ length: globalSize }, (_, index) => index + 1);
@@ -55,7 +55,7 @@ export function buildGlobalItemSet(globalSize) {
  * The rules of both flows, checked before those of one flow.
  *
  * @example
- * validateCommonSettings({ globalSize: 1, playerCount: 2 }).status; // "Invalid"
+ * validateCommonSettings({ globalSize: 2, playerCount: 2 }).status; // "Invalid"
  *
  * @param {object} config
  * @returns {ConfigCheck}

@@ -1,5 +1,5 @@
 // What both flows of config share, and the choice between them:
-// prototype/deliverable3/interaction1/config
+// prototype/deliverable3/interaction2/config
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -21,5 +21,5 @@ test("the global set is numbered from 1", () => {
 });
 
 test("a global set cannot be built with fewer than 2 items", () => {
-  assert.throws(() => buildGlobalItemSet(1), { message: /at least 2.*got 1/ });
+  assert.throws(() => buildGlobalItemSet(2), { message: /at least 3.*got 2/ });
 });

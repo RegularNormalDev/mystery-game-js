@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable3/interaction1/item-collection
+// Cases T, I and P: prototype/deliverable3/interaction2/item-collection
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -53,6 +53,13 @@ describe("results", () => {
   test("T5 the remaining set may be empty", () => {
     const subsets = [FA([1]), PL(1, [2, 3]), PL(2, [4, 5])];
     assert.deepEqual(partitionItemSet(G, subsets).remainingItemSet, []);
+  });
+
+  test("T12 the smallest global set holds one item per set", () => {
+    const subsets = [FA([1]), PL(1, [2]), PL(2, [3])];
+    const partition = partitionItemSet([1, 2, 3], subsets);
+    assert.deepEqual(partition.subsets, subsets);
+    assert.deepEqual(partition.remainingItemSet, []);
   });
 
   test("T6 item order does not matter", () => {
@@ -155,7 +162,7 @@ describe("invalid input", () => {
 
 describe("precondition failures", () => {
   const brokenSets = [
-    ["P1 one item", [1], /at least 2 items.*got \[1\]/],
+    ["P1 two items", [1, 2], /at least 3 items.*got \[1,2\]/],
     ["P2 a duplicate", [1, 1, 2], /must not contain duplicates.*got \[1,1,2\]/],
   ];
 

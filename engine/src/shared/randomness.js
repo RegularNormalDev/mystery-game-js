@@ -1,5 +1,5 @@
-// Spec: prototype/deliverable3/interaction1/randomness
-import { assertGlobalItemSet } from "./item-collection.js";
+// Spec: prototype/deliverable3/interaction2/randomness
+import { hasDuplicate } from "./item-collection.js";
 import { invalid } from "./verdict.js";
 
 /** @typedef {import("./item-collection.js").Item} Item */
@@ -7,27 +7,49 @@ import { invalid } from "./verdict.js";
 
 /**
  * Picks distinct items with equal chance, so a round can draw its Final Answer Set
- * from the global set. The set is not modified and the order is random.
+ * from the global set, or from what is left of it while dealing. The set is not
+ * modified and the order is random.
  *
  * @example
  * pickRandomItems([1, 3, 9], 2, (low) => low); // [1, 3]
  *
- * @param {Item[]} globalItemSet At least 2 items, no duplicates.
+ * @param {Item[]} itemSet At least 2 items, no duplicates.
  * @param {number} count From 1 to one less than the size of the set.
  * @param {RandomInteger} randomInteger
  * @returns {Item[] | import("./verdict.js").Invalid}
- * @throws {Error} When the global set breaks its precondition.
+ * @throws {Error} With fewer than 2 items or a duplicate.
  */
-export function pickRandomItems(globalItemSet, count, randomInteger) {
-  assertGlobalItemSet(globalItemSet);
+export function pickRandomItems(itemSet, count, randomInteger) {
+  assertItemSet(itemSet);
 
   if (count < 1) {
     return invalid("count must be at least 1");
   }
-  if (count >= globalItemSet.length) {
+  if (count >= itemSet.length) {
     return invalid("count must be smaller than the size of the set");
   }
-  return shuffleFirst([...globalItemSet], count, randomInteger);
+  return shuffleFirst([...itemSet], count, randomInteger);
+}
+
+/**
+ * Its own minimum, one item to pick and one to leave: while dealing, fewer
+ * items than a global set holds can be left.
+ *
+ * @param {Item[]} itemSet
+ * @throws {Error} With fewer than 2 items or a duplicate.
+ */
+function assertItemSet(itemSet) {
+  const received = JSON.stringify(itemSet);
+  if (itemSet.length < 2) {
+    throw new Error(
+      `the item set must have at least 2 items: expected 2 or more, got ${received}`,
+    );
+  }
+  if (hasDuplicate(itemSet)) {
+    throw new Error(
+      `the item set must not contain duplicates: expected distinct items, got ${received}`,
+    );
+  }
 }
 
 /**

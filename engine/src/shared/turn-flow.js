@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction1/turn-flow
+// Spec: prototype/deliverable3/interaction2/turn-flow
 import {
   FinalAnswerOutcome,
   outcomeOfFinalAnswer,
@@ -13,7 +13,6 @@ import {
 /** @typedef {import("./item-collection.js").Partition} Partition */
 /** @typedef {import("../final-answer/final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
 /** @typedef {import("../guessing-response/guessing-response.js").Response} Response */
-/** @typedef {import("../guessing-response/guessing-response.js").InvalidGuess} InvalidGuess */
 /** @typedef {import("../guessing-response/guessing-response.js").InvalidResponse} InvalidResponse */
 /**
  * @typedef {object} GuessingResponseRound
@@ -164,7 +163,7 @@ export function playFinalAnswerTurn(match, partition, finalAnswer) {
  * startGuessingResponseRound(3, [4, 7]).turns.currentPosition; // 1
  *
  * @param {number} playerCount At least 2.
- * @param {Item[]} guess Checked at the first response.
+ * @param {Item[]} guess Already accepted by guess; a round does not check it.
  * @returns {GuessingResponseRound}
  * @throws {Error} With fewer than 2 players.
  */
@@ -201,7 +200,7 @@ export function isGuessingResponseRoundOver(round) {
  * @param {Response} response
  * @returns {GuessingResponseRound}
  * @throws {Error} When the round is over or the player has no Player Set.
- * @throws {InvalidGuess | InvalidResponse} Before anything changes.
+ * @throws {InvalidResponse} Before anything changes.
  */
 export function playGuessingResponseTurn(round, partition, response) {
   assertGuessingResponseRoundNotOver(round);

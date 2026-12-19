@@ -163,7 +163,6 @@
     "accepted": "Response accepted: {response}",
     "show": "Show {item}",
     "skip": "Skip",
-    "invalidGuess": "Invalid guess: {reason}",
     "invalidResponse": "Invalid response: {reason}",
     "cannotRespond": "Cannot respond: {reason}",
     "responder": "Responder: player {position}"

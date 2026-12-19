@@ -59,11 +59,6 @@ describe("respond", () => {
     assert.ok(!lines.some((line) => line.startsWith("Response accepted")));
   });
 
-  test("a refused guess shows the engine's reason", async () => {
-    const { lines } = await respond(`${BASE} --guessed 3,99`);
-    assert.ok(lines.includes("Invalid guess: item is not in the global set"));
-  });
-
   test("sets the engine refuses are not played, exit code 1", async () => {
     const { lines, exitCode } = await respond(
       "--global 8 --held 3,3 --guessed 1",
@@ -78,7 +73,7 @@ describe("respond", () => {
     );
     assert.match(
       lines.at(-1),
-      /^Precondition failed: global set must have at least 2/,
+      /^Precondition failed: global set must have at least 3/,
     );
     assert.equal(exitCode, 1);
   });

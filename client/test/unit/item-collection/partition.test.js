@@ -78,7 +78,7 @@ describe("partition", () => {
     );
     assert.match(
       lines.at(-1),
-      /^Precondition failed: global set must have at least 2/,
+      /^Precondition failed: global set must have at least 3/,
     );
     assert.equal(exitCode, 1);
   });
@@ -96,7 +96,7 @@ describe("partition", () => {
     const single = await partition("--items 1 --subsets final-answer-set:1");
     assert.match(
       single.lines.at(-1),
-      /^Precondition failed: the global set must have at least 2 items/,
+      /^Precondition failed: the global set must have at least 3 items/,
     );
     const named = await partition("--items 4,5,6 --subsets final-answer-set:4");
     assert.equal(named.lines.at(-1), "Remaining Item Set: 5 6");

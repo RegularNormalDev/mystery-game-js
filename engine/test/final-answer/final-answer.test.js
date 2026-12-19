@@ -1,4 +1,4 @@
-// Cases T, W, I and P: prototype/deliverable3/interaction1/final-answer
+// Cases T, W, I and P: prototype/deliverable3/interaction2/final-answer
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -140,7 +140,7 @@ describe("precondition failures", () => {
 describe("as an action", () => {
   const action = () => startMainAction(FinalAnswerAction, 1, false);
   const smallest = partitionItemSet(
-    [1, 2],
+    [1, 2, 3],
     [{ kind: SubsetKind.FinalAnswerSet, items: [1], ownerPosition: null }],
   );
 
@@ -152,13 +152,14 @@ describe("as an action", () => {
     assert.deepEqual(requiredActions(action(), [1, 2, 3]), []);
   });
 
-  test("A3 in the smallest game both moves are allowed", () => {
+  test("A3 in the smallest game every move is allowed", () => {
     assert.equal(evaluateFinalAnswer(smallest, [1]), Correct);
     assert.equal(evaluateFinalAnswer(smallest, [2]), Incorrect);
+    assert.equal(evaluateFinalAnswer(smallest, [3]), Incorrect);
   });
 
   test("A4 a Final Answer is active even in the smallest game", () => {
-    assert.equal(activeOrPassive([[1], [2]]), ActionChoice.Active);
+    assert.equal(activeOrPassive([[1], [2], [3]]), ActionChoice.Active);
   });
 
   test("P4 an eliminated player gives no Final Answer", () => {

@@ -17,6 +17,7 @@ One module per prototype module, with the same name. Read `prototype/vocabulary.
 | `item-collection`   | `shared/item-collection.js`              | `shared/item-collection.test.js`              | Delivery 2, interaction 1 |
 | `guessing-response` | `guessing-response/guessing-response.js` | `guessing-response/guessing-response.test.js` | Delivery 2, interaction 2 |
 | `action`            | `shared/action.js`                       | `shared/action.test.js`                       | Delivery 3, interaction 1 |
+| `guess`             | `guess/guess.js`                         | `guess/guess.test.js`                         | Delivery 3, interaction 2 |
 
 ## Folders
 
@@ -26,6 +27,7 @@ One module per prototype module, with the same name. Read `prototype/vocabulary.
 | -------------------- | ------------------------------------------------------------------------- |
 | `final-answer/`      | Only the final answer flow                                                |
 | `guessing-response/` | Only the guessing response flow                                           |
+| `guess/`             | Only the guess                                                            |
 | `shared/`            | What both flows use. `turn-flow` lives here and imports the rules of both |
 | `config/`            | Scenarios: choosing a flow and running it                                 |
 

@@ -16,7 +16,6 @@ const publicApi = [
   "playFinalAnswerTurn",
   "startFinalAnswerMatch",
   // guessing response flow
-  "InvalidGuess",
   "InvalidResponse",
   "ResponseType",
   "acceptResponse",

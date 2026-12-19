@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable3/interaction1/randomness
+// Cases T, I and P: prototype/deliverable3/interaction2/randomness
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -41,6 +41,10 @@ describe("results", () => {
   test("T3 the lowest random values keep the set order", () => {
     const { randomInteger } = new LowestRandomSource();
     assert.deepEqual(pickRandomItems([1, 3, 9], 2, randomInteger), [1, 3]);
+  });
+
+  test("T5 the 2 items left while dealing can be picked from", () => {
+    assertDistinctItemsFrom(pickFromSet([1, 3], 1), [1, 3], 1);
   });
 
   test("T4 every item is picked roughly one third of the time", () => {

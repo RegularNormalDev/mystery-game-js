@@ -1,5 +1,5 @@
 // Guessing response flow, cases G, GI and R3 to R4:
-// prototype/deliverable3/interaction1/config
+// prototype/deliverable3/interaction2/config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -110,6 +110,14 @@ describe("results", () => {
     assert.equal(result.shownItem, 2);
   });
 
+  test("G8 the smallest global set leaves one item over", () => {
+    const sizes = { globalSize: 3, playerCount: 2, playerSetSize: 1 };
+    const result = scenario({ ...sizes, guessSize: 1 });
+    assert.equal(result.status, Completed);
+    assert.deepEqual(itemsOf(result.partition), [[1], [2]]);
+    assert.deepEqual(result.partition.remainingItemSet, [3]);
+  });
+
   test("the client cannot change the guess or its set", () => {
     const meddling = (playerSet, guess) => {
       const response = validClient(playerSet, guess);
@@ -132,9 +140,9 @@ function assertInvalid(result, reason) {
 describe("invalid input", () => {
   const invalidConfigs = [
     [
-      "GI1 one item",
-      { globalSize: 1 },
-      "global set must have at least 2 items",
+      "GI1 two items",
+      { globalSize: 2 },
+      "global set must have at least 3 items",
     ],
     ["GI2 one player", { playerCount: 1 }, "at least 2 players are needed"],
     ["GI3 empty sets", { playerSetSize: 0 }, "player set must not be empty"],

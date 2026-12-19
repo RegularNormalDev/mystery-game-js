@@ -1,13 +1,8 @@
-// Spec: prototype/deliverable3/interaction1/guessing-response
+// Spec: prototype/deliverable3/interaction2/guessing-response
 // How a player may respond to a guess. Who responds, and when, is decided
 // elsewhere.
 import { ActionOrigin } from "../shared/action.js";
-import {
-  SubsetKind,
-  findSubset,
-  validateItems,
-} from "../shared/item-collection.js";
-import { isInvalid } from "../shared/verdict.js";
+import { SubsetKind, findSubset } from "../shared/item-collection.js";
 
 /** @typedef {import("../shared/item-collection.js").Item} Item */
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
@@ -24,25 +19,6 @@ export const GuessingResponseAction = Object.freeze({
 });
 
 export const ResponseType = Object.freeze({ Show: "Show", Skip: "Skip" });
-
-/** A guess that cannot be answered. It changes nothing. */
-export class InvalidGuess extends Error {
-  /**
-   * @example
-   * new InvalidGuess("duplicate item", [3, 3]).reason; // "duplicate item"
-   *
-   * @param {string} reason
-   * @param {Item[]} guess
-   */
-  constructor(reason, guess) {
-    const received = JSON.stringify(guess);
-    super(
-      `${reason}: expected some but not all of the global items, each once, got ${received}`,
-    );
-    this.name = "InvalidGuess";
-    this.reason = reason;
-  }
-}
 
 /** A response the rules do not allow. It changes nothing. */
 export class InvalidResponse extends Error {
@@ -71,10 +47,9 @@ export class InvalidResponse extends Error {
  *
  * @param {Partition} partition
  * @param {number} responderPosition
- * @param {Item[]} guess Not added to the partition, so it may hold any item.
+ * @param {Item[]} guess Already accepted by guess, so it is not checked here.
  * @returns {Item[]}
  * @throws {Error} When the responder holds no Player Set.
- * @throws {InvalidGuess} When the guess breaks the item rules of a subset.
  */
 export function matchingItems(partition, responderPosition, guess) {
   const playerSet = findSubset(
@@ -83,11 +58,6 @@ export function matchingItems(partition, responderPosition, guess) {
     responderPosition,
   );
   assertPlayerSet(playerSet, responderPosition);
-
-  const check = validateItems(partition.globalItemSet, guess, "guess");
-  if (isInvalid(check)) {
-    throw new InvalidGuess(check.reason, guess);
-  }
   return guess.filter((item) => playerSet.items.includes(item));
 }
 
@@ -118,7 +88,6 @@ export function allowedResponses(matching) {
  * @param {Item[]} guess
  * @param {Response} response
  * @returns {Response} The accepted response.
- * @throws {InvalidGuess} When the guess cannot be answered.
  * @throws {InvalidResponse} When the rules do not allow the response.
  */
 export function acceptResponse(partition, responderPosition, guess, response) {

@@ -1,9 +1,8 @@
-// Cases T, I and P: prototype/deliverable3/interaction1/guessing-response
+// Cases T, I, P and A: prototype/deliverable3/interaction2/guessing-response
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
-  InvalidGuess,
   InvalidResponse,
   allowedResponses,
   matchingItems,
@@ -43,33 +42,24 @@ describe("results", () => {
   });
 
   test("T5 with several matches any one may be shown", () => {
-    assert.deepEqual(allowedFor([3, 4, 7]), [show(3), show(4)]);
+    assert.deepEqual(allowedFor([3, 4]), [show(3), show(4)]);
   });
 
   test("T6 each of several matches is accepted", () => {
-    assert.deepEqual(respond([3, 4, 7], show(3)), show(3));
-    assert.deepEqual(respond([3, 4, 7], show(4)), show(4));
+    assert.deepEqual(respond([3, 4], show(3)), show(3));
+    assert.deepEqual(respond([3, 4], show(4)), show(4));
   });
 
   test("T7 guess order does not matter", () => {
-    assert.deepEqual(sorted(matchingItems(P, 1, [4, 7, 3])), [3, 4]);
-  });
-
-  test("T8 the smallest guess can be answered", () => {
-    assert.deepEqual(respond([5], show(5)), show(5));
-  });
-
-  test("T9 the largest guess matches the whole player set", () => {
-    const matching = matchingItems(P, 1, [1, 2, 3, 4, 5, 6, 7]);
-    assert.deepEqual(sorted(matching), [3, 4, 5]);
+    assert.deepEqual(sorted(matchingItems(P, 1, [4, 3])), [3, 4]);
   });
 
   test("T10 other sets do not count", () => {
-    assert.deepEqual(matchingItems(P, 1, [1, 2, 6]), []);
+    assert.deepEqual(matchingItems(P, 1, [1, 6]), []);
   });
 
   test("T11 the responder's own set counts", () => {
-    assert.deepEqual(matchingItems(P, 2, [1, 2, 6]), [6]);
+    assert.deepEqual(matchingItems(P, 2, [1, 6]), [6]);
   });
 
   test("T12 the partition is unchanged", () => {
@@ -88,25 +78,11 @@ function assertRejected(call, ErrorType, reason) {
   });
 }
 
-const tooLarge = "guess must be smaller than the global set";
 const mustShow = "a matching item must be shown";
 const mustSkip = "no matching item: the response must be Skip";
 const onlyMatching = "only a matching item can be shown";
 
 describe("invalid input", () => {
-  const badGuesses = [
-    ["I1 an empty guess", [], "guess must not be empty"],
-    ["I2 a duplicate", [3, 3], "duplicate item"],
-    ["I3 an unknown item", [3, 99], "item is not in the global set"],
-    ["I4 the whole set", [1, 2, 3, 4, 5, 6, 7, 8], tooLarge],
-  ];
-
-  for (const [name, guess, reason] of badGuesses) {
-    test(name, () => {
-      assertRejected(() => matchingItems(P, 1, guess), InvalidGuess, reason);
-    });
-  }
-
   const badResponses = [
     ["I5 skipping one match", [1, 4], skip, mustShow],
     ["I6 skipping several matches", [3, 4], skip, mustShow],
@@ -124,7 +100,7 @@ describe("invalid input", () => {
 
 describe("precondition failures", () => {
   test("P1 the responder has no player set", () => {
-    assert.throws(() => matchingItems(P, 3, [1]), {
+    assert.throws(() => matchingItems(P, 3, [1, 7]), {
       name: "Error",
       message: /no Player Set.*position 3/,
     });
@@ -147,7 +123,7 @@ describe("as an action", () => {
   });
 
   test("A3 with two matching items the action is active", () => {
-    assert.equal(choiceFor([3, 4, 7]), ActionChoice.Active);
+    assert.equal(choiceFor([3, 4]), ActionChoice.Active);
   });
 
   test("A4 the engine skips for an eliminated player with no match", () => {
@@ -159,16 +135,16 @@ describe("as an action", () => {
   });
 
   test("A6 the engine can show either of two matches", () => {
-    assert.deepEqual(submitted([3, 4, 7]), show(3));
-    assert.deepEqual(submitted([3, 4, 7], "high"), show(4));
+    assert.deepEqual(submitted([3, 4]), show(3));
+    assert.deepEqual(submitted([3, 4], "high"), show(4));
   });
 
   test("A7 every move the engine submits is accepted", () => {
     const cases = [
       [[1, 7], "low"],
       [[1, 4], "low"],
-      [[3, 4, 7], "low"],
-      [[3, 4, 7], "high"],
+      [[3, 4], "low"],
+      [[3, 4], "high"],
     ];
     for (const [guess, end] of cases) {
       const response = submitted(guess, end);

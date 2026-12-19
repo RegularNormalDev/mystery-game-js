@@ -1,11 +1,8 @@
-// Guessing response round, cases G, I and P: prototype/deliverable3/interaction1/turn-flow, section 5
+// Guessing response round, cases G, I and P: prototype/deliverable3/interaction2/turn-flow, section 5
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import {
-  InvalidGuess,
-  InvalidResponse,
-} from "../../src/guessing-response/guessing-response.js";
+import { InvalidResponse } from "../../src/guessing-response/guessing-response.js";
 import {
   FinalAnswerPlayerStatus,
   currentPlayer,
@@ -58,7 +55,7 @@ describe("results", () => {
   });
 
   test("G5 the last player can show", () => {
-    assertShown(play([6], skip, skip, show(6)), 3, 6);
+    assertShown(play([6, 7], skip, skip, show(6)), 3, 6);
   });
 
   test("G6 the round ends after the last player skips", () => {
@@ -66,7 +63,7 @@ describe("results", () => {
   });
 
   test("G7 a round has no winner and no elimination", () => {
-    const { turns } = play([6], skip, skip, show(6));
+    const { turns } = play([6, 7], skip, skip, show(6));
     assert.ok(
       turns.players.every(
         (player) => player.status === FinalAnswerPlayerStatus.Active,
@@ -96,7 +93,6 @@ describe("invalid input", () => {
   const rejected = [
     ["I2 a refused skip", [3, 7], skip, InvalidResponse],
     ["I3 a refused show", [4, 7], show(4), InvalidResponse],
-    ["I4 an invalid guess", [99], skip, InvalidGuess],
   ];
 
   for (const [name, guess, response, ErrorType] of rejected) {
@@ -115,7 +111,7 @@ const roundOver = { message: /round is already over/ };
 
 describe("precondition failures", () => {
   test("P3 a round needs at least 2 players", () => {
-    assert.throws(() => startGuessingResponseRound(1, [3]), {
+    assert.throws(() => startGuessingResponseRound(1, [3, 4]), {
       message: /at least 2 players/,
     });
   });
@@ -131,7 +127,7 @@ describe("precondition failures", () => {
   });
 
   test("P6 a player without a Player Set cannot respond", () => {
-    const round = startGuessingResponseRound(4, [7]);
+    const round = startGuessingResponseRound(4, [7, 8]);
     for (let turn = 0; turn < 3; turn += 1) {
       playGuessingResponseTurn(round, P, skip);
     }

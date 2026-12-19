@@ -1,5 +1,5 @@
 // Evidence that the engine's final-answer cases hold from the client side.
-// Each case of prototype/deliverable3/interaction1/final-answer is typed into
+// Each case of prototype/deliverable3/interaction2/final-answer is typed into
 // the browser terminal as a judge command, and a screenshot of the result is
 // attached to the report. The Global Item Set is 1 to 9, as in the spec.
 //

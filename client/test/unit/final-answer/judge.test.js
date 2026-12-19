@@ -56,10 +56,10 @@ describe("judge", () => {
   });
 
   test("a Global Item Set that breaks its precondition exits with 1", async () => {
-    const { lines, exitCode } = await judge([1], [1], 1);
+    const { lines, exitCode } = await judge([1], [1], 2);
     assert.match(
       lines.at(-1),
-      /^Precondition failed: global set must have at least 2 items/,
+      /^Precondition failed: global set must have at least 3 items/,
     );
     assert.equal(exitCode, 1);
   });

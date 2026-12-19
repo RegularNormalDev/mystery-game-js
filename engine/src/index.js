@@ -18,7 +18,6 @@ export { validateFinalAnswerConfig } from "./config/config.js";
 
 // Guessing response flow: decide one response, then play it in turns.
 export {
-  InvalidGuess,
   InvalidResponse,
   ResponseType,
   acceptResponse,

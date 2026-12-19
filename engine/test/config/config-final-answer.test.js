@@ -1,5 +1,5 @@
 // Final answer flow, cases T, I and R1 to R2:
-// prototype/deliverable3/interaction1/config
+// prototype/deliverable3/interaction2/config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -109,7 +109,7 @@ describe("game results", () => {
   });
 });
 
-const tooFewItems = "global set must have at least 2 items";
+const tooFewItems = "global set must have at least 3 items";
 const emptyCollection = "final answer set must not be empty";
 const subsetTooLarge = "subset must be smaller than the global set";
 const tooFewPlayers = "at least 2 players are needed";
@@ -119,8 +119,8 @@ describe("invalid input", () => {
   const invalidScenarios = [
     ["I1 an empty global set", { globalSize: 0 }, tooFewItems],
     [
-      "I2 a global set of one",
-      { globalSize: 1, finalAnswerSetSize: 1 },
+      "I2 a global set of two",
+      { globalSize: 2, finalAnswerSetSize: 1 },
       tooFewItems,
     ],
     ["I3 an empty subset", { finalAnswerSetSize: 0 }, emptyCollection],
@@ -174,7 +174,7 @@ describe("scale runs", () => {
 });
 
 test("a config within every limit is valid", () => {
-  const config = { globalSize: 2, finalAnswerSetSize: 1, playerCount: 2 };
+  const config = { globalSize: 3, finalAnswerSetSize: 1, playerCount: 2 };
   assert.deepEqual(validateFinalAnswerConfig(config), { status: "Valid" });
 });
 

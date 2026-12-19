@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction1/config, guessing response flow
+// Spec: prototype/deliverable3/interaction2/config, guessing response flow
 // Deals the Player Sets, draws a guess and runs one guessing response round.
 import {
   buildGlobalItemSet,

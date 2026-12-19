@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction1/item-collection
+// Spec: prototype/deliverable3/interaction2/item-collection
 // The sets of items of a game. It receives items; drawing them is randomness.
 import { VALID, invalid, isInvalid } from "./verdict.js";
 
@@ -37,15 +37,14 @@ export function hasDuplicate(items) {
 }
 
 /**
- * @example
- * assertGlobalItemSet([1, 2]); // passes
+ * One item for the Final Answer Set and one for each of 2 players, at least.
  *
  * @param {Item[]} globalItemSet
- * @throws {Error} With fewer than 2 items or a duplicate.
+ * @throws {Error} With fewer than 3 items or a duplicate.
  */
-export function assertGlobalItemSet(globalItemSet) {
-  if (globalItemSet.length < 2) {
-    rejectGlobalItemSet("must have at least 2 items", globalItemSet);
+function assertGlobalItemSet(globalItemSet) {
+  if (globalItemSet.length < 3) {
+    rejectGlobalItemSet("must have at least 3 items", globalItemSet);
   }
   if (hasDuplicate(globalItemSet)) {
     rejectGlobalItemSet("must not contain duplicates", globalItemSet);
@@ -231,6 +230,6 @@ function computeRemainingItemSet(globalItemSet, subsets) {
 function rejectGlobalItemSet(reason, globalItemSet) {
   const received = JSON.stringify(globalItemSet);
   throw new Error(
-    `the global set ${reason}: expected two or more distinct items, got ${received}`,
+    `the global set ${reason}: expected three or more distinct items, got ${received}`,
   );
 }

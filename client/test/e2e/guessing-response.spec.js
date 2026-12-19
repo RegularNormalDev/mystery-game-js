@@ -1,5 +1,5 @@
 // Evidence that the engine's guessing-response cases hold from the client side.
-// Each case of prototype/deliverable3/interaction1/guessing-response is typed
+// Each case of prototype/deliverable3/interaction2/guessing-response is typed
 // into the browser terminal as a respond command, and a screenshot of the
 // result is attached to the report. The partition is the spec's: Global Item
 // Set 1 to 8, Final Answer Set 1 2, the responder holds 3 4 5 and another
@@ -50,7 +50,7 @@ const CASES = {
     oneRun(
       "T5",
       "several matches allow each of them, not Skip",
-      `${BASE} --guessed 3,4,7`,
+      `${BASE} --guessed 3,4`,
       ["Matching items: 3 4", "Allowed responses: Show 3, Show 4"],
       "Skip",
     ),
@@ -59,11 +59,11 @@ const CASES = {
       title: "either matching item is accepted",
       runs: [
         {
-          args: `${BASE} --guessed 3,4,7 --show 3`,
+          args: `${BASE} --guessed 3,4 --show 3`,
           expected: ["Response accepted: Show 3"],
         },
         {
-          args: `${BASE} --guessed 3,4,7 --show 4`,
+          args: `${BASE} --guessed 3,4 --show 4`,
           expected: ["Response accepted: Show 4"],
         },
       ],
@@ -71,57 +71,23 @@ const CASES = {
     oneRun(
       "T7",
       "the order of the guess does not matter",
-      `${BASE} --guessed 4,7,3`,
+      `${BASE} --guessed 4,3`,
       [/Matching items: (3 4|4 3)/],
     ),
-    oneRun("T8", "the smallest guess works", `${BASE} --guessed 5 --show 5`, [
-      "Response accepted: Show 5",
-    ]),
-    oneRun("T9", "the largest guess works", `${BASE} --guessed 1,2,3,4,5,6,7`, [
-      "Matching items: 3 4 5",
-    ]),
     oneRun(
       "T10",
       "the Final Answer Set and other players' items do not match",
-      `${BASE} --guessed 1,2,6`,
+      `${BASE} --guessed 1,6`,
       ["Matching items: (none)"],
     ),
     oneRun(
       "T11",
       "the responder's own set is what matches, at position 2",
-      `${BASE} --responder 2 --guessed 1,2,6`,
+      `${BASE} --responder 2 --guessed 1,6`,
       ["Responder: player 2", "Matching items: 6"],
     ),
   ],
   "invalid input": [
-    oneRun(
-      "I1",
-      "an empty guess",
-      `${BASE} --guessed []`,
-      ["Invalid guess: guess must not be empty"],
-      NO_ACCEPTED,
-    ),
-    oneRun(
-      "I2",
-      "a duplicate item in the guess",
-      `${BASE} --guessed 3,3`,
-      ["Invalid guess: duplicate item"],
-      NO_ACCEPTED,
-    ),
-    oneRun(
-      "I3",
-      "an item outside the Global Item Set",
-      `${BASE} --guessed 3,99`,
-      ["Invalid guess: item is not in the global set"],
-      NO_ACCEPTED,
-    ),
-    oneRun(
-      "I4",
-      "a guess as large as the Global Item Set",
-      `${BASE} --guessed 1,2,3,4,5,6,7,8`,
-      ["Invalid guess: guess must be smaller than the global set"],
-      NO_ACCEPTED,
-    ),
     oneRun(
       "I5",
       "Skip when one item matches",
@@ -163,7 +129,7 @@ const CASES = {
     oneRun(
       "P1",
       "a responder without a Player Set",
-      `${BASE} --responder 3 --guessed 1`,
+      `${BASE} --responder 3 --guessed 1,7`,
       ["Precondition failed: the responder has no Player Set"],
       NO_ACCEPTED,
     ),

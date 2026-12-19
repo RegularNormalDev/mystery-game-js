@@ -2,7 +2,6 @@
 // one response, so the guessing-response rules can be tried by hand and from
 // Playwright.
 import {
-  InvalidGuess,
   InvalidResponse,
   ResponseType,
   ScenarioStatus,
@@ -105,7 +104,6 @@ function respondInPartition(options, response, context) {
  * @param {object} partition
  * @param {number[]} guessed
  * @param {CommandContext} context
- * @throws {InvalidGuess} When the guess breaks the item rules.
  */
 function showAllowed(
   partition,
@@ -168,10 +166,6 @@ function describeResponse({ type, item }) {
  * @throws {unknown} Anything that is not an engine rejection.
  */
 function reportRejection(error, terminal) {
-  if (error instanceof InvalidGuess) {
-    terminal.print(text("respond.invalidGuess", { reason: error.reason }));
-    return;
-  }
   if (error instanceof InvalidResponse) {
     terminal.print(text("respond.invalidResponse", { reason: error.reason }));
     return;

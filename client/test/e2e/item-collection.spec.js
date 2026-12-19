@@ -1,5 +1,5 @@
 // Evidence that the engine's item-collection cases hold from the client side.
-// Each case of prototype/deliverable3/interaction1/item-collection is typed
+// Each case of prototype/deliverable3/interaction2/item-collection is typed
 // into the browser terminal as a partition command, and a screenshot of the
 // result is attached to the report. G is the Global Item Set 1 to 5.
 //
@@ -55,6 +55,12 @@ const CASES = {
       "a new kind of subset follows the same rules",
       part(`bonus:2/${FA}:1`),
       ["Subset bonus: 2", "Remaining Item Set: 3 4 5"],
+    ),
+    oneRun(
+      "T12",
+      "the smallest Global Item Set holds one item per set",
+      `--global 3 --subsets ${FA}:1/player-set@1:2/player-set@2:3`,
+      ["Subset player-set@2: 3", "Remaining Item Set: (none)"],
     ),
     oneRun(
       "T9",
@@ -176,9 +182,12 @@ const CASES = {
     ),
   ],
   "precondition failures": [
-    oneRun("P1", "a Global Item Set of 1 item", `--items 1 --subsets ${FA}:1`, [
-      "Precondition failed: the global set must have at least 2 items",
-    ]),
+    oneRun(
+      "P1",
+      "a Global Item Set of 2 items",
+      `--items 1,2 --subsets ${FA}:1`,
+      ["Precondition failed: the global set must have at least 3 items"],
+    ),
     oneRun(
       "P2",
       "a Global Item Set with a duplicate item",
