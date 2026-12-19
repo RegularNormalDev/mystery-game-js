@@ -1,5 +1,5 @@
 // Evidence that the engine's item-collection cases hold from the client side.
-// Each case of prototype/deliverable3/interaction2/item-collection is typed
+// Each case of prototype/deliverable3/interaction3/item-collection is typed
 // into the browser terminal as a partition command, and a screenshot of the
 // result is attached to the report. G is the Global Item Set 1 to 5.
 //

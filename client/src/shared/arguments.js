@@ -10,7 +10,6 @@ import { text } from "./texts.js";
  * @property {string} answer Client answer name, for scenario and scale.
  * @property {string} flow Which flow to run.
  * @property {number | number[]} player-set Size of each Player Set.
- * @property {number | number[]} guess Size of the guess.
  * @property {string} response Client response name, for the guessing flow.
  * @property {number | undefined} seed Makes the run repeatable.
  * @property {boolean} debug Writes JSON debug lines to stderr.
@@ -34,8 +33,7 @@ const DEFAULT_SIZES = {
   global: 10,
   "final-answer-set": 3,
   players: 4,
-  "player-set": 2,
-  guess: 3,
+  "player-set": 1,
 };
 const SIZE_OPTIONS = Object.keys(DEFAULT_SIZES);
 const DEFAULT_NAMES = {

@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction2/guess
+// Spec: prototype/deliverable3/interaction3/guess
 // Checks a player's guess, asks the others to respond and says who may know
 // what. It never reads the items of the Final Answer Set or of a Player Set,
 // so an outcome cannot reveal them.
@@ -90,7 +90,7 @@ export function acceptGuess(partition, guess) {
  * @param {Partition} partition
  * @param {Action} guessAction
  * @param {Item[]} guess
- * @param {number[]} positions Every player, eliminated ones included.
+ * @param {number[]} positions Every player in sub turn order, eliminated ones included.
  * @returns {Action[]}
  * @throws {InvalidGuess} Before anyone is asked.
  */

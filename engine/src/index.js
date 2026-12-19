@@ -14,9 +14,11 @@ export {
   playFinalAnswerTurn,
   startFinalAnswerMatch,
 } from "./shared/turn-flow.js";
-export { validateFinalAnswerConfig } from "./config/config.js";
+export { validateFinalAnswerConfig } from "./isolated-config/isolated-config.js";
 
-// Guessing response flow: decide one response, then play it in turns.
+// Guessing response flow: make a guess, respond to it in turns and see what
+// the client may know of the outcome.
+export { GuessAction, Hidden, guessOutcomeSeenBy } from "./guess/guess.js";
 export {
   InvalidResponse,
   ResponseType,
@@ -24,16 +26,19 @@ export {
   allowedResponses,
   matchingItems,
 } from "./guessing-response/guessing-response.js";
+export { startMainAction } from "./shared/action.js";
 export {
+  currentResponder,
   isGuessingResponseRoundOver,
+  outcomeOfGuessingResponseRound,
   playGuessingResponseTurn,
   startGuessingResponseRound,
 } from "./shared/turn-flow.js";
 export {
-  dealPlayerSets,
+  dealSets,
   randomOpponentResponse,
-  validateGuessingResponseConfig,
-} from "./config/config.js";
+  validateSetSizes,
+} from "./isolated-config/isolated-config.js";
 
 // Shared by both flows: sets of items, random picks, turns and scenarios.
 export {
@@ -49,6 +54,7 @@ export {
   ScenarioStatus,
   buildGlobalItemSet,
   runFinalAnswerScale,
+  runGuessScale,
   runGuessingResponseScale,
   runScenario,
-} from "./config/config.js";
+} from "./isolated-config/isolated-config.js";

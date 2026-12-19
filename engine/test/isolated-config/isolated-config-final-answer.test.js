@@ -1,5 +1,5 @@
 // Final answer flow, cases T, I and R1 to R2:
-// prototype/deliverable3/interaction2/config
+// prototype/deliverable3/interaction3/isolated-config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -9,7 +9,7 @@ import {
   runFinalAnswerScale,
   runScenario,
   validateFinalAnswerConfig,
-} from "../../src/config/config.js";
+} from "../../src/isolated-config/isolated-config.js";
 import { SubsetKind } from "../../src/shared/item-collection.js";
 import { FinalAnswerPlayerStatus } from "../../src/shared/turn-flow.js";
 import {
@@ -51,9 +51,8 @@ const noOutcome = {
   partition: null,
   clientStatus: null,
   winnerPosition: null,
-  guess: null,
-  shownBy: null,
-  shownItem: null,
+  outcome: null,
+  seenBy: null,
 };
 
 function assertInvalid(result, reason) {
@@ -63,6 +62,12 @@ function assertInvalid(result, reason) {
 const average = { globalSize: 10, finalAnswerSetSize: 3, playerCount: 4 };
 
 describe("game results", () => {
+  test("T5 the Player Set size of the other flows is ignored", () => {
+    const result = scenario({ playerSetSize: 2 });
+    assert.deepEqual(result, scenario({}));
+    assert.equal(result.partition.subsets.length, 1);
+  });
+
   test("T1 a correct client answer wins the match", () => {
     const { partition, ...outcome } = scenario(average);
     assert.deepEqual(partition.subsets[0].items, [1, 2, 3]);
@@ -71,9 +76,8 @@ describe("game results", () => {
       reason: null,
       clientStatus: Winner,
       winnerPosition: 1,
-      guess: null,
-      shownBy: null,
-      shownItem: null,
+      outcome: null,
+      seenBy: null,
     });
   });
 

@@ -1,138 +1,168 @@
-// Guessing response round, cases G, I and P: prototype/deliverable3/interaction2/turn-flow, section 5
+// Guessing response round, cases G, I and P: prototype/deliverable3/interaction3/turn-flow, section 5
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { GuessAction, InvalidGuess } from "../../src/guess/guess.js";
 import { InvalidResponse } from "../../src/guessing-response/guessing-response.js";
+import { startMainAction } from "../../src/shared/action.js";
 import {
-  FinalAnswerPlayerStatus,
-  currentPlayer,
+  currentResponder,
   isGuessingResponseRoundOver,
-  playGuessingResponseTurn,
+  outcomeOfGuessingResponseRound,
   playFinalAnswerTurn,
-  startGuessingResponseRound,
+  playGuessingResponseTurn,
   startFinalAnswerMatch,
+  startGuessingResponseRound,
 } from "../../src/shared/turn-flow.js";
-import { show, skip, withPlayerSets } from "../support/player-sets.js";
+import { partitionOf, tenItems } from "../support/partitions.js";
+import { show, skip } from "../support/player-sets.js";
 
-const P = withPlayerSets([3], [4, 5], [6]);
+const P = partitionOf(tenItems, [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]);
+
+function start(guess, guesser = 1, playerCount = 4, partition = P) {
+  const action = startMainAction(GuessAction, guesser, false);
+  return startGuessingResponseRound(partition, action, guess, playerCount);
+}
 
 function play(guess, ...responses) {
-  const round = startGuessingResponseRound(3, guess);
+  const round = start(guess);
   for (const response of responses) {
     playGuessingResponseTurn(round, P, response);
   }
   return round;
 }
 
-function assertShown(round, position, item) {
+const asked = (round) => round.required.map((action) => action.actorPosition);
+
+function assertOutcome(round, shownBy, shownItem, skippedBy) {
   assert.equal(isGuessingResponseRoundOver(round), true);
-  assert.equal(round.shownBy, position);
-  assert.equal(round.shownItem, item);
+  const outcome = outcomeOfGuessingResponseRound(round);
+  assert.equal(outcome.shownBy, shownBy);
+  assert.equal(outcome.shownItem, shownItem);
+  assert.deepEqual(outcome.skippedBy, skippedBy);
 }
 
-function assertWaitingFor(round, position) {
-  assert.equal(isGuessingResponseRoundOver(round), false);
-  assert.equal(currentPlayer(round.turns).position, position);
-  assert.equal(round.shownBy, null);
-  assert.equal(round.shownItem, null);
-}
-
-describe("results", () => {
-  test("G1 a new round asks position 1", () => {
-    assertWaitingFor(play([3, 7]), 1);
+describe("who is asked", () => {
+  test("G1 the player after the guesser is asked first", () => {
+    const round = start([5, 1]);
+    assert.deepEqual(asked(round), [2, 3, 4]);
+    assert.equal(currentResponder(round), 2);
+    assert.equal(isGuessingResponseRoundOver(round), false);
   });
 
+  test("G9 the order goes around once", () => {
+    assert.deepEqual(asked(start([7, 1], 2)), [3, 4, 1]);
+  });
+
+  test("G10 after the last position comes the first", () => {
+    assert.deepEqual(asked(start([5, 1], 4)), [1, 2, 3]);
+  });
+
+  test("G11 in the smallest game one player is asked", () => {
+    const smallest = partitionOf([1, 2, 3], [1], [2], [3]);
+    assert.deepEqual(asked(start([3], 1, 2, smallest)), [2]);
+  });
+
+  test("G8 eliminated players are asked and the match is unchanged", () => {
+    const match = startFinalAnswerMatch(4);
+    playFinalAnswerTurn(match, P, [3, 4]);
+    playFinalAnswerTurn(match, P, [3, 4]);
+    const before = structuredClone(match);
+    assert.deepEqual(asked(start([5, 1], 3)), [4, 1, 2]);
+    assert.deepEqual(match, before);
+  });
+});
+
+describe("how it goes", () => {
   test("G2 the first shown item ends the round", () => {
-    assertShown(play([3, 4], show(3)), 1, 3);
+    assertOutcome(play([5, 7], show(5)), 2, 5, []);
   });
 
   test("G3 a skip passes the turn", () => {
-    assertWaitingFor(play([4, 7], skip), 2);
+    const round = play([7, 1], skip);
+    assert.equal(isGuessingResponseRoundOver(round), false);
+    assert.equal(currentResponder(round), 3);
   });
 
   test("G4 a later player can show", () => {
-    assertShown(play([4, 5], skip, show(5)), 2, 5);
+    assertOutcome(play([7, 8], skip, show(8)), 3, 8, [2]);
   });
 
   test("G5 the last player can show", () => {
-    assertShown(play([6, 7], skip, skip, show(6)), 3, 6);
+    assertOutcome(play([9, 1], skip, skip, show(9)), 4, 9, [2, 3]);
   });
 
   test("G6 the round ends after the last player skips", () => {
-    assertShown(play([7, 8], skip, skip, skip), null, null);
-  });
-
-  test("G7 a round has no winner and no elimination", () => {
-    const { turns } = play([6, 7], skip, skip, show(6));
-    assert.ok(
-      turns.players.every(
-        (player) => player.status === FinalAnswerPlayerStatus.Active,
-      ),
-    );
-  });
-
-  test("G8 a round and a match do not affect each other", () => {
-    const match = playFinalAnswerTurn(startFinalAnswerMatch(3), P, [3, 4]);
-    const before = structuredClone(match);
-    const round = play([7], skip);
-    assert.equal(match.players[0].status, FinalAnswerPlayerStatus.Eliminated);
-    assert.deepEqual(match, before);
-    assertWaitingFor(round, 2);
-    assertWaitingFor(play([7]), 1);
+    assertOutcome(play([1, 3], skip, skip, skip), null, null, [2, 3, 4]);
   });
 
   test("the round keeps its own copy of the guess", () => {
-    const guess = [3];
-    const round = startGuessingResponseRound(3, guess);
+    const guess = [5, 1];
+    const round = start(guess);
     guess.push(4);
-    assert.deepEqual(round.guess, [3]);
+    assert.deepEqual(round.guess, [5, 1]);
   });
 });
 
 describe("invalid input", () => {
   const rejected = [
-    ["I2 a refused skip", [3, 7], skip, InvalidResponse],
-    ["I3 a refused show", [4, 7], show(4), InvalidResponse],
+    ["I2 a refused skip", [5, 1], skip],
+    ["I3 a refused show", [7, 1], show(7)],
   ];
 
-  for (const [name, guess, response, ErrorType] of rejected) {
+  for (const [name, guess, response] of rejected) {
     test(name, () => {
-      const round = startGuessingResponseRound(3, guess);
+      const round = start(guess);
       assert.throws(
         () => playGuessingResponseTurn(round, P, response),
-        ErrorType,
+        InvalidResponse,
       );
-      assertWaitingFor(round, 1);
+      assert.equal(currentResponder(round), 2);
+      assert.deepEqual(round.responses, []);
     });
   }
+
+  test("I5 a bad guess starts no round", () => {
+    assert.throws(() => start([5, 99]), InvalidGuess);
+  });
 });
 
 const roundOver = { message: /round is already over/ };
 
 describe("precondition failures", () => {
   test("P3 a round needs at least 2 players", () => {
-    assert.throws(() => startGuessingResponseRound(1, [3, 4]), {
+    assert.throws(() => start([3, 4], 1, 1), {
       message: /at least 2 players/,
     });
   });
 
   test("P4 no turn after an item was shown", () => {
-    const round = play([3], show(3));
+    const round = play([5, 7], show(5));
     assert.throws(() => playGuessingResponseTurn(round, P, skip), roundOver);
   });
 
   test("P5 no turn after everyone skipped", () => {
-    const round = play([7], skip, skip, skip);
+    const round = play([1, 3], skip, skip, skip);
     assert.throws(() => playGuessingResponseTurn(round, P, skip), roundOver);
   });
 
   test("P6 a player without a Player Set cannot respond", () => {
-    const round = startGuessingResponseRound(4, [7, 8]);
+    const round = start([1, 3], 1, 5);
     for (let turn = 0; turn < 3; turn += 1) {
       playGuessingResponseTurn(round, P, skip);
     }
     assert.throws(() => playGuessingResponseTurn(round, P, skip), {
-      message: /no Player Set.*position 4/,
+      message: /no Player Set.*position 5/,
     });
+  });
+
+  test("P7 an unfinished round has no outcome", () => {
+    assert.throws(() => outcomeOfGuessingResponseRound(start([5, 1])), {
+      message: /size\(responses\) is equal to size\(responders\)/,
+    });
+  });
+
+  test("P8 the guesser must be in the round", () => {
+    assert.throws(() => start([5, 1], 5), { message: /expected 1 to 4/ });
   });
 });

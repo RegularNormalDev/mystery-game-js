@@ -41,10 +41,10 @@ test.describe("typed shell", () => {
   test("a guessing response round ends with what was shown", async ({
     page,
   }) => {
-    await typeLine(page, "play-guessing-response --seed 7");
+    await typeLine(page, "play-guessing-response --seed 4");
     await expectTranscript(page, "Your response");
-    await typeLine(page, "1");
-    await expectTranscript(page, "Shown: 1 by player 1");
+    await typeLine(page, "3");
+    await expectTranscript(page, "Shown: 3 by player 2");
   });
 
   test("a played match ends with one winner", async ({ page }) => {
@@ -86,10 +86,10 @@ test.describe("menu", () => {
     const transcript = page.locator("#transcript");
     await pressKeys(page, "ArrowDown", "Enter", "ArrowDown", "Enter");
     await expect(transcript).toContainText("Play guessing response: settings");
-    await pressKeys(page, "ArrowDown", "ArrowDown", "ArrowRight");
-    await expect(transcript).toContainText("> Player Set  < 3 >");
+    await pressKeys(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight");
+    await expect(transcript).toContainText("> Player Set  < 2 >");
     await pressKeys(page, "Escape");
-    await expect(transcript).toContainText("Player Set 3");
+    await expect(transcript).toContainText("Player Set 2");
   });
 
   test("an invalid size shows the engine's reason", async ({ page }) => {

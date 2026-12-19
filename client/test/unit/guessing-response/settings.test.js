@@ -10,7 +10,7 @@ describe("GUESSING_RESPONSE_SCREEN", () => {
   test("offers the settings of the guessing response flow", () => {
     assert.deepEqual(
       GUESSING_RESPONSE_SCREEN.fields.map(({ name }) => name),
-      ["global", "players", "player-set", "guess", "seed"],
+      ["global", "players", "final-answer-set", "player-set", "seed"],
     );
   });
 
@@ -32,7 +32,7 @@ describe("GUESSING_RESPONSE_SCREEN", () => {
     assert.ok(terminal.lines.some((line) => line.startsWith("Shown: ")));
     assert.ok(
       terminal.lines.includes(
-        "Repeat: mystery play-guessing-response --global 10 --players 4 --player-set 2 --guess 3 --seed 7",
+        "Repeat: mystery play-guessing-response --global 10 --players 4 --final-answer-set 3 --player-set 1 --seed 7",
       ),
     );
   });

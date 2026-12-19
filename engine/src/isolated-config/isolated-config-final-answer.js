@@ -1,16 +1,16 @@
-// Spec: prototype/deliverable3/interaction2/config, final answer flow
+// Spec: prototype/deliverable3/interaction3/isolated-config, final answer flow
 // Builds and runs one match. It holds no game rules of its own.
 import {
   buildGlobalItemSet,
+  drawFinalAnswerSet,
   firstBrokenRule,
   invalidResult,
   scenarioResult,
   validateCommonSettings,
-} from "./config-common.js";
+} from "./isolated-config-common.js";
 import { InvalidFinalAnswer } from "../final-answer/final-answer.js";
 import {
   SubsetKind,
-  createSubset,
   findSubset,
   partitionItemSet,
 } from "../shared/item-collection.js";
@@ -27,8 +27,8 @@ import { isInvalid } from "../shared/verdict.js";
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
 /** @typedef {import("../shared/turn-flow.js").TurnOrder} TurnOrder */
-/** @typedef {import("./config-common.js").ScenarioResult} ScenarioResult */
-/** @typedef {import("./config-common.js").ConfigCheck} ConfigCheck */
+/** @typedef {import("./isolated-config-common.js").ScenarioResult} ScenarioResult */
+/** @typedef {import("./isolated-config-common.js").ConfigCheck} ConfigCheck */
 /** @typedef {(finalAnswerSet: Item[]) => Item[]} ClientAnswer */
 /**
  * @typedef {object} FinalAnswerConfig
@@ -39,12 +39,8 @@ import { isInvalid } from "../shared/verdict.js";
  * @property {ClientAnswer} clientAnswerFor The answer of position 1.
  */
 
-/** @type {import("./config-common.js").ConfigRule[]} */
+/** @type {import("./isolated-config-common.js").ConfigRule[]} */
 const finalAnswerRules = [
-  [
-    (config) => config.finalAnswerSetSize < 1,
-    "final answer set must not be empty",
-  ],
   [
     (config) => config.finalAnswerSetSize >= config.globalSize,
     "subset must be smaller than the global set",
@@ -85,9 +81,9 @@ export function runFinalAnswerScenario(config, randomInteger) {
     return invalidResult(check.reason);
   }
   const globalItemSet = buildGlobalItemSet(config.globalSize);
+  const partition = dealFinalAnswerSet(globalItemSet, config, randomInteger);
   const draw = () =>
     pickRandomItems(globalItemSet, config.finalAnswerSetSize, randomInteger);
-  const partition = partitionWithFinalAnswerSet(globalItemSet, draw());
   const match = startFinalAnswerMatch(config.playerCount);
   const reason = playClientFinalAnswerTurn(match, partition, config);
   if (reason !== null) {
@@ -98,17 +94,18 @@ export function runFinalAnswerScenario(config, randomInteger) {
 }
 
 /**
- * Never Invalid: the config was validated and the items were drawn from the set.
+ * Never Invalid: the config was validated.
  *
  * @param {Item[]} globalItemSet
- * @param {Item[]} drawnItems
- * @returns {Partition}
+ * @param {FinalAnswerConfig} config
+ * @param {RandomInteger} randomInteger
+ * @returns {Partition} It holds the Final Answer Set only.
  */
-function partitionWithFinalAnswerSet(globalItemSet, drawnItems) {
-  const finalAnswerSet = createSubset(
+function dealFinalAnswerSet(globalItemSet, config, randomInteger) {
+  const finalAnswerSet = drawFinalAnswerSet(
     globalItemSet,
-    SubsetKind.FinalAnswerSet,
-    drawnItems,
+    config.finalAnswerSetSize,
+    randomInteger,
   );
   return partitionItemSet(globalItemSet, [finalAnswerSet]);
 }

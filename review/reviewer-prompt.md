@@ -30,7 +30,7 @@ Judge three things:
    - `checks` and `reports`: exit codes and counts of formatting, lint, duplication, unit and end-to-end tests, with the evidence of each module.
 2. `review/decisions.md`: what the human already decided.
 3. `CLAUDE.md`, `engine/CLAUDE.md` and `client/CLAUDE.md`: the rules the code must follow.
-4. `prototype/vocabulary.md` and the module files in `prototype/deliverable3/interaction2/`.
+4. `prototype/vocabulary.md` and the module files in `prototype/deliverable3/interaction3/`.
 5. The code in `engine/src/` and `client/src/`, and the tests.
 
 ## How to work

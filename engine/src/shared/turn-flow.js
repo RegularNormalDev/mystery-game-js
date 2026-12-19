@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction2/turn-flow
+// Spec: prototype/deliverable3/interaction3/turn-flow
 import {
   FinalAnswerOutcome,
   outcomeOfFinalAnswer,
@@ -8,7 +8,12 @@ import {
   ResponseType,
   acceptResponse,
 } from "../guessing-response/guessing-response.js";
+import { outcomeOfGuess, requiredResponses } from "../guess/guess.js";
 
+/** @typedef {import("./action.js").Action} Action */
+/** @typedef {import("../guess/guess.js").PlayerResponse} PlayerResponse */
+/** @typedef {import("../guess/guess.js").GuessOutcome} GuessOutcome */
+/** @typedef {import("../guess/guess.js").InvalidGuess} InvalidGuess */
 /** @typedef {import("./item-collection.js").Item} Item */
 /** @typedef {import("./item-collection.js").Partition} Partition */
 /** @typedef {import("../final-answer/final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
@@ -16,10 +21,10 @@ import {
 /** @typedef {import("../guessing-response/guessing-response.js").InvalidResponse} InvalidResponse */
 /**
  * @typedef {object} GuessingResponseRound
- * @property {TurnOrder} turns Whose turn it is to respond.
+ * @property {Action} guessAction
  * @property {Item[]} guess
- * @property {number | null} shownBy Position that showed an item.
- * @property {Item | null} shownItem
+ * @property {Action[]} required The responses the guess asks for, in order.
+ * @property {PlayerResponse[]} responses One for each player who has responded.
  */
 /** @typedef {"Active" | "Eliminated" | "Winner"} Status */
 /** @typedef {{ position: number, status: Status }} Player */
@@ -156,37 +161,64 @@ export function playFinalAnswerTurn(match, partition, finalAnswer) {
 }
 
 /**
- * Starts a round to respond to a given guess, apart from any final-answer
- * match. No player owns the guess.
+ * The sub turn of one guess: the others respond, one at a time, from the player
+ * after the guesser and going around once. It is apart from any match.
  *
  * @example
- * startGuessingResponseRound(3, [4, 7]).turns.currentPosition; // 1
+ * startGuessingResponseRound(partition, guessAction, [4, 7], 3);
  *
+ * @param {Partition} partition
+ * @param {Action} guessAction
+ * @param {Item[]} guess
  * @param {number} playerCount At least 2.
- * @param {Item[]} guess Already accepted by guess; a round does not check it.
  * @returns {GuessingResponseRound}
- * @throws {Error} With fewer than 2 players.
+ * @throws {Error} With fewer than 2 players or a guesser outside them.
+ * @throws {InvalidGuess} Then there is no round, and nobody is asked.
  */
-export function startGuessingResponseRound(playerCount, guess) {
-  return {
-    turns: startTurnOrder(playerCount),
-    guess: [...guess],
-    shownBy: null,
-    shownItem: null,
-  };
+export function startGuessingResponseRound(
+  partition,
+  guessAction,
+  guess,
+  playerCount,
+) {
+  const positions = positionsAfter(guessAction.actorPosition, playerCount);
+  const required = requiredResponses(partition, guessAction, guess, positions);
+  return { guessAction, guess: [...guess], required, responses: [] };
 }
 
 /**
- * A round ends at the first shown item, or after the last player.
+ * A round ends at the first shown item, or after the last required response.
  *
  * @example
- * isGuessingResponseRoundOver(startGuessingResponseRound(3, [4])); // false
+ * isGuessingResponseRoundOver(round); // false before anyone responds
  *
  * @param {GuessingResponseRound} round
  * @returns {boolean}
  */
 export function isGuessingResponseRoundOver(round) {
-  return round.shownBy !== null || round.turns.currentPosition === null;
+  const last = round.responses.at(-1);
+  if (last === undefined) {
+    return false;
+  }
+  return (
+    last.response.type === ResponseType.Show ||
+    round.responses.length === round.required.length
+  );
+}
+
+/**
+ * The position of the player who is asked now.
+ *
+ * @example
+ * currentResponder(round); // 2 when position 1 has just guessed
+ *
+ * @param {GuessingResponseRound} round
+ * @returns {number}
+ * @throws {Error} When the round is over.
+ */
+export function currentResponder(round) {
+  assertGuessingResponseRoundNotOver(round);
+  return round.required[round.responses.length].actorPosition;
 }
 
 /**
@@ -203,18 +235,58 @@ export function isGuessingResponseRoundOver(round) {
  * @throws {InvalidResponse} Before anything changes.
  */
 export function playGuessingResponseTurn(round, partition, response) {
-  assertGuessingResponseRoundNotOver(round);
-
-  const { position } = currentPlayer(round.turns);
+  const position = currentResponder(round);
   const accepted = acceptResponse(partition, position, round.guess, response);
-  if (accepted.type === ResponseType.Show) {
-    round.shownBy = position;
-    round.shownItem = accepted.item;
-  } else {
-    // playFinalAnswerTurn is never called, so everyone stays Active and is asked once.
-    advanceTurn(round.turns);
-  }
+  round.responses.push({ position, response: accepted });
   return round;
+}
+
+/**
+ * What the guess gets back. The round only collects; guess decides.
+ *
+ * @example
+ * outcomeOfGuessingResponseRound(round).shownBy;
+ *
+ * @param {GuessingResponseRound} round
+ * @returns {GuessOutcome}
+ * @throws {Error} When the round is not over.
+ */
+export function outcomeOfGuessingResponseRound(round) {
+  const { guessAction, guess, required, responses } = round;
+  return outcomeOfGuess(guessAction, guess, required, responses);
+}
+
+/**
+ * Every position, starting after this one and going around once. It ends with
+ * this one: guess leaves the guesser out of who must respond.
+ *
+ * @param {number} position From 1 to the player count.
+ * @param {number} playerCount At least 2.
+ * @returns {number[]}
+ */
+function positionsAfter(position, playerCount) {
+  assertPositionInRound(position, playerCount);
+  return Array.from(
+    { length: playerCount },
+    (_, index) => ((position + index) % playerCount) + 1,
+  );
+}
+
+/**
+ * @param {number} position
+ * @param {number} playerCount
+ */
+function assertPositionInRound(position, playerCount) {
+  if (playerCount < 2) {
+    throw new Error(
+      `at least 2 players are needed: expected a count of 2 or more, got ${playerCount}`,
+    );
+  }
+  if (position < 1 || position > playerCount) {
+    throw new Error(
+      `the position must be in the round: expected 1 to ${playerCount}, got ${position}`,
+    );
+  }
 }
 
 /** @param {GuessingResponseRound} round */
@@ -222,7 +294,7 @@ function assertGuessingResponseRoundNotOver(round) {
   if (!isGuessingResponseRoundOver(round)) {
     return;
   }
-  const received = JSON.stringify(round);
+  const received = JSON.stringify(round.responses);
   throw new Error(
     `the guessing response round is already over: expected a round with a player to ask, got ${received}`,
   );

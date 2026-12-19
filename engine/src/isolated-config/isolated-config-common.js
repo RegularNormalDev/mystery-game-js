@@ -1,9 +1,14 @@
-// Spec: prototype/deliverable3/interaction2/config
-// What both flows of config share.
+// Spec: prototype/deliverable3/interaction3/isolated-config
+// What the flows of isolated-config share.
+import { SubsetKind, createSubset } from "../shared/item-collection.js";
+import { pickRandomItems } from "../shared/randomness.js";
 import { VALID, invalid } from "../shared/verdict.js";
 
 /** @typedef {import("../shared/item-collection.js").Item} Item */
+/** @typedef {import("../shared/item-collection.js").ItemSubset} ItemSubset */
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
+/** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
+/** @typedef {import("../guess/guess.js").GuessOutcome} GuessOutcome */
 /** @typedef {import("../shared/turn-flow.js").Status} PlayerState */
 /** @typedef {{ status: "Valid" } | import("../shared/verdict.js").Invalid} ConfigCheck */
 /** @typedef {[(config: object) => boolean, string]} ConfigRule */
@@ -16,9 +21,9 @@ import { VALID, invalid } from "../shared/verdict.js";
  * @property {Partition | null} partition
  * @property {PlayerState | null} clientStatus Final answer flow.
  * @property {number | null} winnerPosition Final answer flow.
- * @property {Item[] | null} guess Guessing response flow.
- * @property {number | null} shownBy Null when everyone skipped.
- * @property {Item | null} shownItem Null when everyone skipped.
+ * @property {GuessOutcome | null} outcome The full outcome, only for the report.
+ * @property {GuessOutcome[] | null} seenBy What each player sees of it, from
+ *   position 1 to N.
  */
 
 export const ScenarioStatus = Object.freeze({
@@ -30,6 +35,10 @@ export const ScenarioStatus = Object.freeze({
 const commonRules = [
   [(config) => config.globalSize < 3, "global set must have at least 3 items"],
   [(config) => config.playerCount < 2, "at least 2 players are needed"],
+  [
+    (config) => config.finalAnswerSetSize < 1,
+    "final answer set must not be empty",
+  ],
 ];
 
 /**
@@ -52,7 +61,7 @@ export function buildGlobalItemSet(globalSize) {
 }
 
 /**
- * The rules of both flows, checked before those of one flow.
+ * The rules of every flow, checked before those of one flow.
  *
  * @example
  * validateCommonSettings({ globalSize: 2, playerCount: 2 }).status; // "Invalid"
@@ -81,7 +90,7 @@ export function firstBrokenRule(config, rules) {
 
 /**
  * @example
- * scenarioResult({ status: "Invalid", reason: "unknown flow" }).guess; // null
+ * scenarioResult({ status: "Invalid", reason: "unknown flow" }).outcome; // null
  *
  * @param {Partial<ScenarioResult>} values
  * @returns {ScenarioResult}
@@ -93,9 +102,8 @@ export function scenarioResult(values) {
     partition: null,
     clientStatus: null,
     winnerPosition: null,
-    guess: null,
-    shownBy: null,
-    shownItem: null,
+    outcome: null,
+    seenBy: null,
     ...values,
   };
 }
@@ -109,4 +117,28 @@ export function scenarioResult(values) {
  */
 export function invalidResult(reason) {
   return scenarioResult({ status: ScenarioStatus.Invalid, reason });
+}
+
+/**
+ * Draws the items to be guessed, which every flow needs.
+ *
+ * @example
+ * drawFinalAnswerSet([1, 2, 3], 1, (low) => low).items; // [1]
+ *
+ * @param {Item[]} globalItemSet
+ * @param {number} finalAnswerSetSize Smaller than the global set.
+ * @param {RandomInteger} randomInteger
+ * @returns {ItemSubset}
+ */
+export function drawFinalAnswerSet(
+  globalItemSet,
+  finalAnswerSetSize,
+  randomInteger,
+) {
+  const items = pickRandomItems(
+    globalItemSet,
+    finalAnswerSetSize,
+    randomInteger,
+  );
+  return createSubset(globalItemSet, SubsetKind.FinalAnswerSet, items);
 }

@@ -1,4 +1,4 @@
-// The turn order both flows share: prototype/deliverable3/interaction2/turn-flow
+// The turn order both flows share: prototype/deliverable3/interaction3/turn-flow
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

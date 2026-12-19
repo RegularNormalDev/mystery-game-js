@@ -13,7 +13,7 @@ One module per prototype module, with the same name. Read `prototype/vocabulary.
 | `final-answer`      | `final-answer/final-answer.js`           | `final-answer/final-answer.test.js`           | Delivery 1, interaction 1 |
 | `randomness`        | `shared/randomness.js`                   | `shared/randomness.test.js`                   | Delivery 1, interaction 2 |
 | `turn-flow`         | `shared/turn-flow.js`                    | `shared/turn-flow*.test.js`                   | Delivery 1, interaction 3 |
-| `config`            | `config/config*.js`                      | `config/config*.test.js`                      | Delivery 1, interaction 4 |
+| `isolated-config`   | `isolated-config/isolated-config*.js`    | `isolated-config/isolated-config*.test.js`    | Delivery 1, interaction 4 |
 | `item-collection`   | `shared/item-collection.js`              | `shared/item-collection.test.js`              | Delivery 2, interaction 1 |
 | `guessing-response` | `guessing-response/guessing-response.js` | `guessing-response/guessing-response.test.js` | Delivery 2, interaction 2 |
 | `action`            | `shared/action.js`                       | `shared/action.test.js`                       | Delivery 3, interaction 1 |
@@ -29,7 +29,7 @@ One module per prototype module, with the same name. Read `prototype/vocabulary.
 | `guessing-response/` | Only the guessing response flow                                           |
 | `guess/`             | Only the guess                                                            |
 | `shared/`            | What both flows use. `turn-flow` lives here and imports the rules of both |
-| `config/`            | Scenarios: choosing a flow and running it                                 |
+| `isolated-config/`   | Scenarios: choosing one flow and running it                               |
 
 A module with more than one flow has one test file per flow, named `<module>-<flow>.test.js`. Test helpers live in `test/support/`.
 

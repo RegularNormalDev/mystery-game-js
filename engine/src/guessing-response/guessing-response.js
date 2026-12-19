@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction2/guessing-response
+// Spec: prototype/deliverable3/interaction3/guessing-response
 // How a player may respond to a guess. Who responds, and when, is decided
 // elsewhere.
 import { ActionOrigin } from "../shared/action.js";

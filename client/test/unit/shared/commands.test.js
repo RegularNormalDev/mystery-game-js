@@ -20,8 +20,7 @@ async function run(command, options, replies = [], randomInteger = lowest) {
     global: 10,
     "final-answer-set": 3,
     players: 4,
-    "player-set": 2,
-    guess: 3,
+    "player-set": 1,
     flow: "final-answer",
     answer: "correct",
     response: "valid",
@@ -72,16 +71,34 @@ describe("scale", () => {
   });
 });
 
+// Player 2, the client, holds 3 and player 3 holds 4; the guess of player 1
+// is item 1 for the lowest values, and these make it 3 or 4.
+const oneItem = { "final-answer-set": 1, players: 2 };
+const threePlayers = { "final-answer-set": 1, players: 3 };
+
+// Returns the listed values in order, then the low end.
+function scripted(...script) {
+  return (low) => script.shift() ?? low;
+}
+
+const guessingThree = () => scripted(0, 0, 0, 2);
+const guessingFour = () => scripted(0, 0, 0, 0, 3);
+
 describe("guessing scenario", () => {
   const guessing = (options) =>
-    run("scenario", { flow: "guessing-response", ...options });
+    run(
+      "scenario",
+      { flow: "guessing-response", ...oneItem, ...options },
+      [],
+      guessingThree(),
+    );
 
   test("shows the sets, the guess and who showed", async () => {
     const { lines } = await guessing({});
-    assert.ok(lines.includes("Player 1 set: 1 2"));
-    assert.ok(lines.includes("Remaining Item Set: 9 10"));
-    assert.ok(lines.includes("Guess: 1 2 3"));
-    assert.ok(lines.includes("Shown: 1 by player 1"));
+    assert.ok(lines.includes("Final Answer Set: 1"));
+    assert.ok(lines.includes("Player 2 set: 3"));
+    assert.ok(lines.includes("Guess: 3"));
+    assert.ok(lines.includes("Shown: 3 by player 2"));
   });
 
   test("a skip with a match shows the engine's reason", async () => {
@@ -98,11 +115,11 @@ describe("guessing scenario", () => {
     const { lines } = await run("scale", {
       flow: "guessing-response",
       global: [6],
+      "final-answer-set": [2],
       players: [2],
       "player-set": [1, 4],
-      guess: [2],
     });
-    assert.match(lines[1], /^6\s+2\s+1\s+2\s+Completed\s+1\s+1$/);
+    assert.match(lines[1], /^6\s+2\s+2\s+1\s+Completed\s+-\s+-$/);
     assert.match(lines[2], /Invalid.*not enough items to deal/);
   });
 
@@ -169,67 +186,59 @@ describe("play-final-answer", () => {
   });
 });
 
-// Returns the listed values in order, then the low end. "high" is the high end.
-function scripted(...script) {
-  return (low, high) => {
-    const next = script.shift() ?? low;
-    return next === "high" ? high : next;
-  };
-}
-
 describe("play-guessing-response", () => {
   const play = (options, replies, randomInteger) =>
     run("play-guessing-response", options, replies, randomInteger);
-  // Sets 1 and 2; the guess is 2 for [0, 0, 1], and 20 for [0, 0, "high"].
-  const twoSingles = { players: 2, "player-set": 1, guess: 1 };
+  const playOne = (replies) => play(oneItem, replies, guessingThree());
 
   test("a refused response is explained and asked again", async () => {
-    const { lines, prompts } = await play({}, ["skip", "1"]);
-    assert.ok(lines.includes("You are player 1 of 4. Your Player Set: 1 2"));
-    assert.ok(lines.includes("Guess: 1 2 3"));
+    const { lines, prompts } = await playOne(["skip", "3"]);
+    assert.ok(lines.includes("You are player 2 of 2. Your Player Set: 3"));
+    assert.ok(lines.includes("Guess: 3"));
     assert.ok(
       lines.includes(
         "Invalid response: a matching item must be shown. Try again.",
       ),
     );
-    assert.ok(lines.includes("Player 1 shows 1"));
-    assert.ok(lines.includes("Shown: 1 by player 1"));
+    assert.ok(lines.includes("Player 2 shows 3"));
+    assert.ok(lines.includes("Shown: 3 by player 2"));
     assert.equal(prompts.length, 2);
   });
 
   test("anything but an item or skip is asked again", async () => {
-    const { lines } = await play({}, ["one two", "2"]);
+    const { lines } = await playOne(["one two", "3"]);
     assert.ok(lines.includes("Enter one item number, or skip."));
-    assert.ok(lines.includes("Player 1 shows 2"));
+    assert.ok(lines.includes("Player 2 shows 3"));
   });
 
-  test("after a skip an opponent can show", async () => {
-    const random = scripted(0, 0, 1);
-    const { lines } = await play(twoSingles, ["skip"], random);
-    assert.ok(lines.includes("Player 1 skips"));
-    assert.ok(lines.includes("Player 2 shows 2"));
-    assert.ok(lines.includes("Shown: 2 by player 2"));
+  test("what another player shows stays hidden from the client", async () => {
+    const { lines } = await play(threePlayers, ["skip"], guessingFour());
+    assert.ok(lines.includes("Player 2 skips"));
+    assert.ok(lines.includes("Player 3 shows an item"));
+    assert.ok(lines.includes("Shown: a hidden item by player 3"));
   });
 
   test("the sets are revealed only when the round ends", async () => {
-    const random = scripted(0, 0, "high");
-    const options = { ...twoSingles, global: 20 };
-    const { lines } = await play(options, ["skip"], random);
-    const revealed = lines.indexOf("Player 2 set: 2");
+    const { lines } = await play(threePlayers, ["skip"], guessingFour());
+    const revealed = lines.indexOf("Player 3 set: 4");
     assert.ok(revealed > lines.indexOf("Player 2 skips"));
+  });
+
+  test("nothing is shown when everyone skips", async () => {
+    const { lines } = await play(oneItem, ["skip"]);
     assert.ok(lines.includes("Shown: nothing, every player skipped"));
   });
 
   test("invalid settings stop before the round", async () => {
-    const { lines, prompts } = await play({ "player-set": 6 });
+    const { lines, prompts } = await play({ "player-set": 6 }, []);
     assert.ok(
-      lines.includes("Cannot play: not enough items to deal every player set"),
+      lines.includes("Cannot play: not enough items to deal every set"),
     );
     assert.equal(prompts.length, 0);
   });
 
   test("the end of input stops the game", async () => {
-    const { lines } = await play({}, []);
+    const { lines } = await playOne([]);
     assert.ok(lines.includes("No response: the round stopped."));
   });
 });

@@ -1,4 +1,4 @@
-// Final answer match, cases F, I and P: prototype/deliverable3/interaction2/turn-flow
+// Final answer match, cases F, I and P: prototype/deliverable3/interaction3/turn-flow
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 

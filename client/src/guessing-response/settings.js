@@ -14,8 +14,12 @@ export const GUESSING_RESPONSE_SCREEN = {
   fields: [
     GLOBAL_FIELD,
     PLAYERS_FIELD,
+    {
+      name: "final-answer-set",
+      label: text("vocabulary.finalAnswerSet"),
+      min: 0,
+    },
     { name: "player-set", label: text("vocabulary.playerSet"), min: 0 },
-    { name: "guess", label: text("vocabulary.guess"), min: 0 },
     SEED_FIELD,
   ],
   play: playGuessingResponse,

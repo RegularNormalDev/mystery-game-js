@@ -48,8 +48,8 @@ function scenarioConfig(options) {
     flow: Flow.GuessingResponse,
     globalSize: options.global,
     playerCount: options.players,
+    finalAnswerSetSize: options["final-answer-set"],
     playerSetSize: options["player-set"],
-    guessSize: options.guess,
     clientResponseFor: clientResponseFor(options.response),
   };
 }
@@ -65,15 +65,15 @@ function scenarioConfig(options) {
 export function guessingResponseScale(options, context) {
   const sizes = combinations({
     globalSize: options.global,
+    finalAnswerSetSize: options["final-answer-set"],
     playerCount: options.players,
     playerSetSize: options["player-set"],
-    guessSize: options.guess,
   });
   const results = runGuessingResponseScale(
     options.global,
+    options["final-answer-set"],
     options.players,
     options["player-set"],
-    options.guess,
     clientResponseFor(options.response),
     context.randomInteger,
   );

@@ -6,9 +6,9 @@ import { text } from "../shared/texts.js";
 /**
  * @typedef {object} GuessingResponseSizes
  * @property {number} globalSize
+ * @property {number} finalAnswerSetSize
  * @property {number} playerCount
  * @property {number} playerSetSize
- * @property {number} guessSize
  */
 /**
  * What the engine's runScenario returns for the guessing response flow.
@@ -16,17 +16,15 @@ import { text } from "../shared/texts.js";
  * @typedef {object} GuessingResponseResult
  * @property {"Completed" | "Invalid"} status
  * @property {string | null} reason
- * @property {{ subsets: { ownerPosition: number, items: number[] }[], remainingItemSet: number[] } | null} partition
- * @property {number[] | null} guess
- * @property {number | null} shownBy
- * @property {number | null} shownItem
+ * @property {{ subsets: { ownerPosition: number | null, items: number[] }[], remainingItemSet: number[] } | null} partition
+ * @property {{ guess: number[], shownBy: number | null, shownItem: number | null } | null} outcome
  */
 
 const GUESSING_RESPONSE_COLUMNS = [
   [text("columns.global"), 8],
+  [text("columns.finalAnswerSet"), 18],
   [text("columns.players"), 9],
   [text("columns.playerSet"), 12],
-  [text("columns.guess"), 7],
   [text("columns.status"), 11],
   [text("columns.shownBy"), 10],
   [text("columns.item"), 6],
@@ -34,23 +32,28 @@ const GUESSING_RESPONSE_COLUMNS = [
 ];
 
 /**
- * What each player holds and what was not dealt.
+ * What is to be guessed, what each player holds and what was not dealt.
  *
  * @example
- * formatPlayerSets(partition); // ["Player 1 set: 3 7", ..., "Remaining Item Set: 2"]
+ * formatSets(partition); // ["Final Answer Set: 5", "Player 1 set: 3 7", ..., "Remaining Item Set: 2"]
  *
- * @param {GuessingResponseResult["partition"]} partition
+ * @param {GuessingResponseResult["partition"]} partition Its first subset is the
+ *   Final Answer Set.
  * @returns {string[]}
  */
-export function formatPlayerSets(partition) {
-  const playerSets = partition.subsets.map(({ ownerPosition, items }) =>
+export function formatSets(partition) {
+  const [finalAnswerSet, ...playerSets] = partition.subsets;
+  const finalAnswer = text("finalAnswer.answerSet", {
+    items: formatItems(finalAnswerSet.items),
+  });
+  const held = playerSets.map(({ ownerPosition, items }) =>
     text("guessingResponse.playerSet", {
       position: ownerPosition,
       items: formatItems(items),
     }),
   );
   const remaining = formatItems(partition.remainingItemSet);
-  return [...playerSets, text("play.remaining", { items: remaining })];
+  return [finalAnswer, ...held, text("play.remaining", { items: remaining })];
 }
 
 /**
@@ -82,9 +85,9 @@ export function formatShown(shownBy, shownItem) {
  */
 export function formatGuessingResponseResult(result) {
   return formatResult(result, () => [
-    ...formatPlayerSets(result.partition),
-    text("result.guess", { items: formatItems(result.guess) }),
-    formatShown(result.shownBy, result.shownItem),
+    ...formatSets(result.partition),
+    text("result.guess", { items: formatItems(result.outcome.guess) }),
+    formatShown(result.outcome.shownBy, result.outcome.shownItem),
   ]);
 }
 
@@ -103,12 +106,12 @@ export function formatGuessingResponseReport(sizes, results) {
     const size = sizes[index];
     return [
       String(size.globalSize),
+      String(size.finalAnswerSetSize),
       String(size.playerCount),
       String(size.playerSetSize),
-      String(size.guessSize),
       result.status,
-      String(result.shownBy ?? "-"),
-      String(result.shownItem ?? "-"),
+      String(result.outcome?.shownBy ?? "-"),
+      String(result.outcome?.shownItem ?? "-"),
       result.reason ?? "",
     ];
   });

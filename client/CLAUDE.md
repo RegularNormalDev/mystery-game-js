@@ -55,11 +55,11 @@ node bin/mystery.js shell       # typed commands: mystery>
 node bin/mystery.js menu        # the menu, also when stdin is a pipe
 node bin/mystery.js help
 node bin/mystery.js play-final-answer --global 10 --final-answer-set 3 --players 4 --seed 7
-node bin/mystery.js play-guessing-response --players 4 --player-set 2 --guess 3 --seed 7
+node bin/mystery.js play-guessing-response --players 4 --player-set 1 --final-answer-set 3 --seed 7
 node bin/mystery.js scenario --global 5 --final-answer-set 2 --players 3 --answer wrong --seed 7
 node bin/mystery.js scenario --flow guessing-response --response skip --seed 7
 node bin/mystery.js scale --global 2,5,10 --final-answer-set 1,3 --players 1,2,4 --seed 7
-node bin/mystery.js scale --flow guessing-response --global 6,10 --player-set 1,4 --guess 2 --seed 7
+node bin/mystery.js scale --flow guessing-response --global 6,10 --player-set 1,4 --final-answer-set 2 --seed 7
 node bin/mystery.js judge --global 9 --correct 1,3,9 --final-answer 9,1,3
 node bin/mystery.js partition --global 5 --subsets final-answer-set:1/player-set@1:2,3 --find player-set@1
 node bin/mystery.js respond --global 8 --correct 1,2 --held 3,4,5 --others 6 --guessed 1,4 --show 4
@@ -67,11 +67,12 @@ npm run web                     # browser terminal on http://localhost:4173
 ```
 
 - Words follow `prototype/vocabulary.md`.
+- In the guessing response flow player 1 guesses at random and the client is player 2. The guess has `--final-answer-set` items. In `play-guessing-response` an item another player shows stays hidden.
 - `--flow final-answer|guessing-response` chooses the flow of `scenario` and `scale`.
 - `--response` (guessing response `scenario`, `scale`): `valid`, `skip`, `outside`. These only build inputs; the engine judges them.
 - `--answer` (scenario, scale): `correct`, `wrong`, `short`, `empty`, `duplicate`. These only build inputs; the engine judges them.
 - `judge` builds a Global Item Set (`--global`, default 10) whose Final Answer Set is `--correct`, then prints the engine's verdict and outcome for `--final-answer`, its reason for an invalid answer (`Invalid answer: …`), or why it cannot judge (`Cannot judge: …`, `Precondition failed: …`, exit code 1). Write the empty list as `[]`.
-- `respond` is `judge` for the guessing response: player 1 holds `--held`, the optional `--others` is player 2's Player Set and `--correct` the Final Answer Set. It prints the matching items and the allowed responses for `--guessed`, and with `--show N` or `--skip` whether the engine accepts that response. The engine does not check the guess here (`guess` does, and the client does not use it yet). Refusals print `Invalid response: …`; sets the engine rejects print `Cannot respond: …` (exit code 1).
+- `respond` is `judge` for the guessing response: player 1 holds `--held`, the optional `--others` is player 2's Player Set and `--correct` the Final Answer Set. It prints the matching items and the allowed responses for `--guessed`, and with `--show N` or `--skip` whether the engine accepts that response. The engine does not check the guess here (`guess` does, and `respond` does not use it). Refusals print `Invalid response: …`; sets the engine rejects print `Cannot respond: …` (exit code 1).
 - `partition` is `judge` for item collection: `--subsets` lists subsets written `kind[@owner]:items` and joined by `/` (kinds `final-answer-set`, `player-set`, `remaining`, or any other name; `none` for no subset). Each is made with `createSubset`, then partitioned. It prints the subsets and the Remaining Item Set, and with `--find kind[@owner]` the subset `findSubset` returns. `--raw` hands the subsets to `partitionItemSet` unchecked, as a record built by hand. Refusals print `Invalid subset: …` or `Invalid partition: …`; a Global Item Set that breaks its precondition prints `Precondition failed: …` (exit code 1).
 - `respond --responder N` says which player answers (default 1; player 1 holds `--held`, player 2 `--others`). A position that holds no Player Set breaks the engine's precondition: `Precondition failed: …`, exit code 1.
 - `partition --items 1,1,2` gives the engine the Global Item Set as written, instead of one built from `--global`, so a set the client would never build (a duplicate, one item) reaches the engine's own check.
@@ -147,11 +148,11 @@ Keep the version pinned. Upgrade it on purpose, in its own commit.
 | M10 | `scale --global 3,5 --final-answer-set 1,4 --players 1,3 --seed 7`                                                                                               | 8 rows; the invalid ones keep their reason                                                 |
 | M11 | `play-final-answer --seed 7`, then `1 1 2`, then `4 5 6`                                                                                                         | `Invalid final answer: duplicate item. Try again.`, then exactly one `Winner:` line        |
 | M12 | `play-final-answer --seed 21`, any 3 numbers; read `Final Answer Set`; run it again with it                                                                      | `Player 1 answers …: Winner` and `Winner: player 1`                                        |
-| M13 | `play-guessing-response --seed 7`, then `skip`, then `1`                                                                                                         | `Invalid response: a matching item must be shown. Try again.`, then `Shown: 1 by player 1` |
-| M14 | `scenario --flow guessing-response --response skip --seed 7`                                                                                                     | `Reason: a matching item must be shown`                                                    |
+| M13 | `play-guessing-response --seed 4`, then `skip`, then `3`                                                                                                         | `Invalid response: a matching item must be shown. Try again.`, then `Shown: 3 by player 2` |
+| M14 | `scenario --flow guessing-response --response skip --seed 4`                                                                                                     | `Reason: a matching item must be shown`                                                    |
 | M15 | `jump`                                                                                                                                                           | `Error: unknown command "jump": type help for the commands`, and the prompt returns        |
 | M16 | Menu (open `http://localhost:4173`): wait for `What do you want to try?`, click the terminal, `browser_press_key` `Enter` twice, `browser_type` `4 5 6`, `Enter` | `Your final answer`, one `Winner:` line, and `Repeat: mystery play-final-answer`           |
-| M17 | Menu: `ArrowDown`, `Enter`, `ArrowDown`, `Enter` (Settings of guessing response), `ArrowDown` twice, `ArrowRight`                                                | `> Player Set  < 3 >`; `Escape` shows `Player Set 3` in the summary                        |
+| M17 | Menu: `ArrowDown`, `Enter`, `ArrowDown`, `Enter` (Settings of guessing response), `ArrowDown` three times, `ArrowRight`                                          | `> Player Set  < 2 >`; `Escape` shows `Player Set 2` in the summary                        |
 | M18 | Menu: `Enter`, `ArrowDown`, `Enter`, `ArrowDown` twice, `browser_type` `1`, `Escape`, `Enter`                                                                    | `Cannot play: at least 2 players are needed`                                               |
 | M19 | `judge --global 9 --correct 1,3,9 --final-answer 9,1,3`                                                                                                          | `Verdict: Correct` and `Outcome: Won`                                                      |
 | M20 | `judge --global 9 --correct 1,3,9 --final-answer []`                                                                                                             | `Invalid answer: empty answer`, and no `Verdict` or `Outcome` line                         |

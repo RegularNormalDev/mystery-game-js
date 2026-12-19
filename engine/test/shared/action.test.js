@@ -1,4 +1,4 @@
-// Cases T and P: prototype/deliverable3/interaction2/action
+// Cases T and P: prototype/deliverable3/interaction3/action
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -19,7 +19,8 @@ const Reply = { origin: ActionOrigin.Chained, requires: null };
 const Ask = { origin: ActionOrigin.Main, requires: Reply };
 const Declare = { origin: ActionOrigin.Main, requires: null };
 
-const positions = [1, 2, 3];
+// The order after position 2, going around once.
+const positions = [3, 1, 2];
 const replyBy = (actorPosition) => ({ kind: Reply, actorPosition });
 
 /** Counts the draws, so a case can see the engine takes the same step. */
@@ -40,11 +41,11 @@ describe("who acts", () => {
 
   test("T2 every other player is required, in order", () => {
     const required = requiredActions(startMainAction(Ask, 2, false), positions);
-    assert.deepEqual(required, [replyBy(1), replyBy(3)]);
+    assert.deepEqual(required, [replyBy(3), replyBy(1)]);
   });
 
   test("T3 in the smallest match one player is required", () => {
-    const required = requiredActions(startMainAction(Ask, 1, false), [1, 2]);
+    const required = requiredActions(startMainAction(Ask, 1, false), [2, 1]);
     assert.deepEqual(required, [replyBy(2)]);
   });
 
