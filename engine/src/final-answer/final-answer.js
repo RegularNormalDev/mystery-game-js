@@ -1,4 +1,5 @@
-// Spec: prototype/deliverable2/interaction5/final-answer
+// Spec: prototype/deliverable3/interaction1/final-answer
+import { ActionOrigin } from "../shared/action.js";
 import {
   SubsetKind,
   findSubset,
@@ -9,6 +10,12 @@ import {
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /** @typedef {"Correct" | "Incorrect"} Correctness */
 /** @typedef {"Won" | "Lost" | "Undecided"} Outcome */
+
+/** Giving a Final Answer: a main action that requires nothing next. */
+export const FinalAnswerAction = Object.freeze({
+  origin: ActionOrigin.Main,
+  requires: null,
+});
 
 /** What a final answer, or being the last one left, means for a player. */
 export const FinalAnswerOutcome = Object.freeze({

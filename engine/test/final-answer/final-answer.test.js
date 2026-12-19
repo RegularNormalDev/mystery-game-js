@@ -1,4 +1,4 @@
-// Cases T, W, I and P: prototype/deliverable2/interaction5/final-answer
+// Cases T, W, I and P: prototype/deliverable3/interaction1/final-answer
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -9,11 +9,18 @@ import {
   evaluateFinalAnswer,
   outcomeOfFinalAnswer,
   outcomeForRemainingPlayers,
+  FinalAnswerAction,
 } from "../../src/final-answer/final-answer.js";
 import {
   SubsetKind,
   partitionItemSet,
 } from "../../src/shared/item-collection.js";
+import {
+  ActionChoice,
+  activeOrPassive,
+  requiredActions,
+  startMainAction,
+} from "../../src/shared/action.js";
 
 const { Correct, Incorrect } = FinalAnswerCorrectness;
 const { Won, Lost, Undecided } = FinalAnswerOutcome;
@@ -126,6 +133,38 @@ describe("precondition failures", () => {
     assertPreconditionFails(
       () => outcomeForRemainingPlayers(0),
       /at least 1.*got 0/,
+    );
+  });
+});
+
+describe("as an action", () => {
+  const action = () => startMainAction(FinalAnswerAction, 1, false);
+  const smallest = partitionItemSet(
+    [1, 2],
+    [{ kind: SubsetKind.FinalAnswerSet, items: [1], ownerPosition: null }],
+  );
+
+  test("A1 a player still in the match starts a Final Answer", () => {
+    assert.deepEqual(action(), { kind: FinalAnswerAction, actorPosition: 1 });
+  });
+
+  test("A2 a Final Answer requires nothing next", () => {
+    assert.deepEqual(requiredActions(action(), [1, 2, 3]), []);
+  });
+
+  test("A3 in the smallest game both moves are allowed", () => {
+    assert.equal(evaluateFinalAnswer(smallest, [1]), Correct);
+    assert.equal(evaluateFinalAnswer(smallest, [2]), Incorrect);
+  });
+
+  test("A4 a Final Answer is active even in the smallest game", () => {
+    assert.equal(activeOrPassive([[1], [2]]), ActionChoice.Active);
+  });
+
+  test("P4 an eliminated player gives no Final Answer", () => {
+    assert.throws(
+      () => startMainAction(FinalAnswerAction, 1, true),
+      /eliminated/,
     );
   });
 });

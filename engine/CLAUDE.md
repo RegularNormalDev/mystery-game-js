@@ -16,6 +16,7 @@ One module per prototype module, with the same name. Read `prototype/vocabulary.
 | `config`            | `config/config*.js`                      | `config/config*.test.js`                      | Delivery 1, interaction 4 |
 | `item-collection`   | `shared/item-collection.js`              | `shared/item-collection.test.js`              | Delivery 2, interaction 1 |
 | `guessing-response` | `guessing-response/guessing-response.js` | `guessing-response/guessing-response.test.js` | Delivery 2, interaction 2 |
+| `action`            | `shared/action.js`                       | `shared/action.test.js`                       | Delivery 3, interaction 1 |
 
 ## Folders
 

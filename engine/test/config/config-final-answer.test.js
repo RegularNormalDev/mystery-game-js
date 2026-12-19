@@ -1,5 +1,5 @@
 // Final answer flow, cases T, I and R1 to R2:
-// prototype/deliverable2/interaction5/config
+// prototype/deliverable3/interaction1/config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 

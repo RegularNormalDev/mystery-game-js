@@ -2,7 +2,7 @@
 
 JavaScript implementation of the [Engine Game Prototype](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding), which describes the game as language-agnostic pseudocode.
 
-The game lives in `engine/` and is built one prototype interaction at a time. It covers deliveries 1 and 2: `final-answer`, `randomness`, `turn-flow`, `config`, `item-collection` and `guessing-response`.
+The game lives in `engine/` and is built one prototype interaction at a time. It covers deliveries 1 and 2 and interaction 1 of delivery 3: `final-answer`, `randomness`, `turn-flow`, `config`, `item-collection`, `guessing-response` and `action`.
 
 There are two flows:
 
@@ -53,7 +53,7 @@ Claude Code can also test the client through the Playwright MCP server defined i
 
 ## The `prototype/` folder
 
-`prototype/` is a git submodule that points to the `delivery2` branch of the prototype repository. Its pseudocode is the source of truth: change rules there first, then implement them here.
+`prototype/` is a git submodule that points to the `delivery3` branch of the prototype repository. Its pseudocode is the source of truth: change rules there first, then implement them here.
 
 ## Clone
 

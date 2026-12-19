@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction5/config, final answer flow
+// Spec: prototype/deliverable3/interaction1/config, final answer flow
 // Builds and runs one match. It holds no game rules of its own.
 import {
   buildGlobalItemSet,

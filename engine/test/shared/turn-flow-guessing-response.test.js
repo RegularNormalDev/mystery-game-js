@@ -1,4 +1,4 @@
-// Guessing response round, cases G, I and P: prototype/deliverable2/interaction5/turn-flow, section 5
+// Guessing response round, cases G, I and P: prototype/deliverable3/interaction1/turn-flow, section 5
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 

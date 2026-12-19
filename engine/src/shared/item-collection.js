@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction5/item-collection
+// Spec: prototype/deliverable3/interaction1/item-collection
 // The sets of items of a game. It receives items; drawing them is randomness.
 import { VALID, invalid, isInvalid } from "./verdict.js";
 

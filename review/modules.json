@@ -1,8 +1,14 @@
 {
   "modules": [
     {
+      "name": "action",
+      "spec": "prototype/deliverable3/interaction1/action/action-pseudocode.md",
+      "engineTests": ["engine/test/shared/action.test.js"],
+      "clientEvidence": []
+    },
+    {
       "name": "item-collection",
-      "spec": "prototype/deliverable2/interaction5/item-collection/item-collection-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction1/item-collection/item-collection-pseudocode.md",
       "engineTests": ["engine/test/shared/item-collection.test.js"],
       "clientEvidence": ["client/test/e2e/item-collection.spec.js"],
       "clientUnreachable": {
@@ -11,7 +17,7 @@
     },
     {
       "name": "final-answer",
-      "spec": "prototype/deliverable2/interaction5/final-answer/final-answer-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction1/final-answer/final-answer-pseudocode.md",
       "engineTests": ["engine/test/final-answer/final-answer.test.js"],
       "clientEvidence": ["client/test/e2e/final-answer.spec.js"],
       "clientUnreachable": {
@@ -24,7 +30,7 @@
     },
     {
       "name": "guessing-response",
-      "spec": "prototype/deliverable2/interaction5/guessing-response/guessing-response-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction1/guessing-response/guessing-response-pseudocode.md",
       "engineTests": [
         "engine/test/guessing-response/guessing-response.test.js"
       ],
@@ -35,13 +41,13 @@
     },
     {
       "name": "randomness",
-      "spec": "prototype/deliverable2/interaction5/randomness/randomness-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction1/randomness/randomness-pseudocode.md",
       "engineTests": ["engine/test/shared/randomness.test.js"],
       "clientEvidence": []
     },
     {
       "name": "turn-flow",
-      "spec": "prototype/deliverable2/interaction5/turn-flow/turn-flow-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction1/turn-flow/turn-flow-pseudocode.md",
       "engineTests": [
         "engine/test/shared/turn-flow.test.js",
         "engine/test/shared/turn-flow-final-answer.test.js",
@@ -51,7 +57,7 @@
     },
     {
       "name": "config",
-      "spec": "prototype/deliverable2/interaction5/config/config-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction1/config/config-pseudocode.md",
       "engineTests": [
         "engine/test/config/config.test.js",
         "engine/test/config/config-final-answer.test.js",
@@ -66,7 +72,7 @@
       "folders": ["engine/src", "client/src", "client/web"],
       "extensions": [".js", ".json", ".html"]
     },
-    "prototype": "prototype/deliverable2/interaction5"
+    "prototype": "prototype/deliverable3/interaction1"
   },
   "drift": {
     "index": "engine/src/index.js",

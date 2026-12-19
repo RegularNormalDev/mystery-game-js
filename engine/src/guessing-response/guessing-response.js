@@ -1,6 +1,7 @@
-// Spec: prototype/deliverable2/interaction5/guessing-response
+// Spec: prototype/deliverable3/interaction1/guessing-response
 // How a player may respond to a guess. Who responds, and when, is decided
 // elsewhere.
+import { ActionOrigin } from "../shared/action.js";
 import {
   SubsetKind,
   findSubset,
@@ -15,6 +16,12 @@ import { isInvalid } from "../shared/verdict.js";
  * @property {"Show" | "Skip"} type
  * @property {Item} [item] Only for Show, so only one item can ever be shown.
  */
+
+/** Responding to a guess: a chained action that requires nothing next. */
+export const GuessingResponseAction = Object.freeze({
+  origin: ActionOrigin.Chained,
+  requires: null,
+});
 
 export const ResponseType = Object.freeze({ Show: "Show", Skip: "Skip" });
 

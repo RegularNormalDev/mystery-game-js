@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable2/interaction5/config
+// Spec: prototype/deliverable3/interaction1/config
 // What both flows of config share.
 import { VALID, invalid } from "../shared/verdict.js";
 
