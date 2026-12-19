@@ -73,7 +73,7 @@ describe("respond", () => {
     );
     assert.match(
       lines.at(-1),
-      /^Precondition failed: global set must have at least 3/,
+      /^Precondition failed: global item set must have at least 3/,
     );
     assert.equal(exitCode, 1);
   });

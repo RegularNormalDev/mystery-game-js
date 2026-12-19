@@ -1,13 +1,11 @@
-// Spec: prototype/deliverable3/interaction3/isolated-config, final answer flow
+// Spec: prototype/deliverable3/interaction4/config/isolated-config, final answer flow
 // Builds and runs one match. It holds no game rules of its own.
+import { invalidResult, scenarioResult } from "./isolated-config-common.js";
 import {
   buildGlobalItemSet,
   drawFinalAnswerSet,
-  firstBrokenRule,
-  invalidResult,
-  scenarioResult,
-  validateCommonSettings,
-} from "./isolated-config-common.js";
+  validateCommonSizes,
+} from "./item-distribution.js";
 import { InvalidFinalAnswer } from "../final-answer/final-answer.js";
 import {
   SubsetKind,
@@ -16,19 +14,19 @@ import {
 } from "../shared/item-collection.js";
 import { pickRandomItems } from "../shared/randomness.js";
 import {
-  FinalAnswerPlayerStatus,
-  isFinalAnswerMatchOver,
+  PlayerStatus,
+  isMatchOver,
   playFinalAnswerTurn,
-  startFinalAnswerMatch,
-} from "../shared/turn-flow.js";
-import { isInvalid } from "../shared/verdict.js";
+  startMatch,
+} from "../turn/turn-flow.js";
+import { firstBrokenRule, isInvalid } from "../shared/verdict.js";
 
 /** @typedef {import("../shared/item-collection.js").Item} Item */
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
-/** @typedef {import("../shared/turn-flow.js").TurnOrder} TurnOrder */
+/** @typedef {import("../turn/turn-flow.js").Match} Match */
 /** @typedef {import("./isolated-config-common.js").ScenarioResult} ScenarioResult */
-/** @typedef {import("./isolated-config-common.js").ConfigCheck} ConfigCheck */
+/** @typedef {import("../shared/verdict.js").Check} ConfigCheck */
 /** @typedef {(finalAnswerSet: Item[]) => Item[]} ClientAnswer */
 /**
  * @typedef {object} FinalAnswerConfig
@@ -39,11 +37,11 @@ import { isInvalid } from "../shared/verdict.js";
  * @property {ClientAnswer} clientAnswerFor The answer of position 1.
  */
 
-/** @type {import("./isolated-config-common.js").ConfigRule[]} */
+/** @type {import("../shared/verdict.js").Rule[]} */
 const finalAnswerRules = [
   [
     (config) => config.finalAnswerSetSize >= config.globalSize,
-    "subset must be smaller than the global set",
+    "subset must be smaller than the global item set",
   ],
 ];
 
@@ -58,7 +56,7 @@ const finalAnswerRules = [
  * @returns {ConfigCheck}
  */
 export function validateFinalAnswerConfig(config) {
-  const common = validateCommonSettings(config);
+  const common = validateCommonSizes(config);
   if (isInvalid(common)) {
     return common;
   }
@@ -84,7 +82,7 @@ export function runFinalAnswerScenario(config, randomInteger) {
   const partition = dealFinalAnswerSet(globalItemSet, config, randomInteger);
   const draw = () =>
     pickRandomItems(globalItemSet, config.finalAnswerSetSize, randomInteger);
-  const match = startFinalAnswerMatch(config.playerCount);
+  const match = startMatch(config.playerCount);
   const reason = playClientFinalAnswerTurn(match, partition, config);
   if (reason !== null) {
     return invalidResult(reason);
@@ -113,7 +111,7 @@ function dealFinalAnswerSet(globalItemSet, config, randomInteger) {
 /**
  * Position 1 is the client, and the only player whose answer can be invalid.
  *
- * @param {TurnOrder} match Changed in place.
+ * @param {Match} match Changed in place.
  * @param {Partition} partition
  * @param {FinalAnswerConfig} config
  * @returns {string | null} Why the answer cannot be judged, if it cannot.
@@ -132,24 +130,24 @@ function playClientFinalAnswerTurn(match, partition, config) {
 }
 
 /**
- * @param {TurnOrder} match Changed in place.
+ * @param {Match} match Changed in place.
  * @param {Partition} partition
  * @param {() => Item[]} drawAnswer
  */
 function playOpponentFinalAnswerTurns(match, partition, drawAnswer) {
-  while (!isFinalAnswerMatchOver(match)) {
+  while (!isMatchOver(match)) {
     playFinalAnswerTurn(match, partition, drawAnswer());
   }
 }
 
 /**
- * @param {TurnOrder} match
+ * @param {Match} match
  * @param {Partition} partition
  * @returns {ScenarioResult}
  */
 function completedFinalAnswerMatch(match, partition) {
   const winner = match.players.find(
-    (player) => player.status === FinalAnswerPlayerStatus.Winner,
+    (player) => player.status === PlayerStatus.Winner,
   );
   return scenarioResult({
     partition,

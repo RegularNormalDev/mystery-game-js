@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable3/interaction3/guess
+// Cases T, I and P: prototype/deliverable3/interaction4/guess
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -194,12 +194,12 @@ describe("invalid input", () => {
   const rejected = [
     ["I1 an empty guess", P, [], "guess must not be empty"],
     ["I2 a duplicate item", P, [3, 3], "duplicate item"],
-    ["I3 an unknown item", P, [3, 99], "item is not in the global set"],
+    ["I3 an unknown item", P, [3, 99], "item is not in the global item set"],
     [
       "I4 the whole set",
       P,
       tenItems,
-      "guess must be smaller than the global set",
+      "guess must be smaller than the global item set",
     ],
     ["I5 too few items", P, [3], sizeDiffers],
     ["I6 too many items", P, [3, 4, 7], sizeDiffers],
@@ -221,7 +221,7 @@ describe("invalid input", () => {
   test("I8 a bad guess asks nobody", () => {
     assert.throws(
       () => requiredResponses(P, guessAction, [3, 99], positions),
-      invalidGuess("item is not in the global set"),
+      invalidGuess("item is not in the global item set"),
     );
   });
 });

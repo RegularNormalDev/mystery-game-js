@@ -34,7 +34,7 @@ test.describe("typed shell", () => {
     await typeLine(page, "scenario --global 5 --final-answer-set 5");
     await expectTranscript(
       page,
-      "Reason: subset must be smaller than the global set",
+      "Reason: subset must be smaller than the global item set",
     );
   });
 

@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction3/final-answer
+// Spec: prototype/deliverable3/interaction4/final-answer
 import { ActionOrigin } from "../shared/action.js";
 import {
   SubsetKind,
@@ -149,7 +149,7 @@ function answerFault(finalAnswer, globalItemSet, expectedSize) {
     return "duplicate item";
   }
   if (!finalAnswer.every((item) => globalItemSet.includes(item))) {
-    return "item is not in the global set";
+    return "item is not in the global item set";
   }
   // Strict size, so extra items never give a player an advantage (D1).
   if (finalAnswer.length !== expectedSize) {

@@ -24,7 +24,7 @@ const ITEMS = /^(\[\]|-?\d+(,-?\d+)*)?$/;
 const KIND_BY_NAME = {
   "final-answer-set": SubsetKind.FinalAnswerSet,
   "player-set": SubsetKind.PlayerSet,
-  remaining: SubsetKind.Remaining,
+  remaining: SubsetKind.RemainingItemSet,
 };
 const NAME_BY_KIND = Object.fromEntries(
   Object.entries(KIND_BY_NAME).map(([name, kind]) => [kind, name]),

@@ -1,15 +1,15 @@
 // Guess flow, cases C, CI, R5 and R6:
-// prototype/deliverable3/interaction3/isolated-config
+// prototype/deliverable3/interaction4/config/isolated-config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { Hidden } from "../../src/guess/guess.js";
 import {
   Flow,
-  ScenarioStatus,
   runGuessScale,
   runScenario,
-} from "../../src/isolated-config/isolated-config.js";
+} from "../../src/config/isolated-config.js";
+import { ScenarioStatus } from "../../src/config/scenario-status.js";
 import { invalidSizes, sizes, smallest } from "../support/guess-scenarios.js";
 import { skip } from "../support/player-sets.js";
 import {
@@ -104,7 +104,7 @@ describe("invalid input", () => {
   const badGuesses = [
     ["CI2 an empty guess", [], "guess must not be empty"],
     ["CI3 a duplicate item", [5, 5], "duplicate item"],
-    ["CI4 an unknown item", [5, 99], "item is not in the global set"],
+    ["CI4 an unknown item", [5, 99], "item is not in the global item set"],
     ["CI5 too few items", [5], "size differs from the Final Answer Set"],
   ];
 
@@ -131,10 +131,10 @@ function scale() {
 describe("scale runs", () => {
   test("R5 every combination has a row and everyone skips", () => {
     const rows = scale();
-    const tooFew = "global set must have at least 3 items";
+    const tooFew = "global item set must have at least 3 items";
     assert.deepEqual(
       rows.map((row) => row.reason),
-      [null, "not enough items to deal every set", tooFew, tooFew],
+      [null, "not enough items for every set", tooFew, tooFew],
     );
     assert.equal(rows[0].outcome.shownBy, null);
   });

@@ -1,5 +1,5 @@
 // Evidence that the engine's final-answer cases hold from the client side.
-// Each case of prototype/deliverable3/interaction3/final-answer is typed into
+// Each case of prototype/deliverable3/interaction4/final-answer is typed into
 // the browser terminal as a judge command, and a screenshot of the result is
 // attached to the report. The Global Item Set is 1 to 9, as in the spec.
 //
@@ -142,14 +142,14 @@ const CASES = {
       "an item outside the Global Item Set",
       "1,3,9",
       "1,3,99",
-      "item is not in the global set",
+      "item is not in the global item set",
     ),
     invalidCase(
       "I9",
       "the item check comes before the size check",
       "1,3,9",
       "99",
-      "item is not in the global set",
+      "item is not in the global item set",
     ),
   ],
 };

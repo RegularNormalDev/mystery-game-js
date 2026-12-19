@@ -2,16 +2,16 @@
 // The engine decides every outcome; this file only asks and reports.
 import {
   InvalidFinalAnswer,
-  FinalAnswerPlayerStatus,
+  PlayerStatus,
   SubsetKind,
   buildGlobalItemSet,
   createSubset,
   currentPlayer,
-  isFinalAnswerMatchOver,
+  isMatchOver,
   partitionItemSet,
   pickRandomItems,
   playFinalAnswerTurn,
-  startFinalAnswerMatch,
+  startMatch,
   validateFinalAnswerConfig,
 } from "mystery-game-engine";
 
@@ -25,7 +25,7 @@ import { text } from "../shared/texts.js";
  * @typedef {object} PlayState
  * @property {ReturnType<typeof partitionItemSet>} partition
  * @property {number[]} finalAnswerSet
- * @property {ReturnType<typeof startFinalAnswerMatch>} match
+ * @property {ReturnType<typeof startMatch>} match
  * @property {Set<number>} answeredPositions Players who gave a judged answer.
  */
 
@@ -89,7 +89,7 @@ function drawFinalAnswerMatch(sizes, { terminal, randomInteger, debugLog }) {
   return {
     partition: partitionWithFinalAnswerSet(globalItemSet, finalAnswerSet),
     finalAnswerSet,
-    match: startFinalAnswerMatch(sizes.playerCount),
+    match: startMatch(sizes.playerCount),
     answeredPositions: new Set(),
   };
 }
@@ -113,7 +113,7 @@ function announceMatch(terminal, sizes, globalItemSet) {
 
 /**
  * @param {number[]} globalItemSet
- * @param {number[]} finalAnswerSet Drawn from the global set.
+ * @param {number[]} finalAnswerSet Drawn from the Global Item Set.
  * @returns {ReturnType<typeof partitionItemSet>}
  */
 function partitionWithFinalAnswerSet(globalItemSet, finalAnswerSet) {
@@ -186,7 +186,7 @@ function tryFinalAnswerTurn(state, answer, terminal) {
  */
 function playOpponentFinalAnswerTurns(state, { terminal, randomInteger }) {
   const { partition, finalAnswerSet, match } = state;
-  while (!isFinalAnswerMatchOver(match)) {
+  while (!isMatchOver(match)) {
     const position = currentPlayer(match).position;
     const answer = pickRandomItems(
       partition.globalItemSet,
@@ -223,7 +223,7 @@ function reportTurn(state, position, answer, terminal) {
 function reportEnd(state, { terminal, debugLog }) {
   const { match, finalAnswerSet, answeredPositions } = state;
   const winner = match.players.find(
-    (player) => player.status === FinalAnswerPlayerStatus.Winner,
+    (player) => player.status === PlayerStatus.Winner,
   );
   if (!answeredPositions.has(winner.position)) {
     terminal.print(

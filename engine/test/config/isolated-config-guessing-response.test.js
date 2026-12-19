@@ -1,18 +1,15 @@
 // Guessing response flow, cases G, GI, R3 and R4:
-// prototype/deliverable3/interaction3/isolated-config
+// prototype/deliverable3/interaction4/config/isolated-config
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { Hidden } from "../../src/guess/guess.js";
 import {
   Flow,
-  ScenarioStatus,
-  dealPlayerSets,
-  randomOpponentResponse,
   runGuessingResponseScale,
   runScenario,
-  validateSetSizes,
-} from "../../src/isolated-config/isolated-config.js";
+} from "../../src/config/isolated-config.js";
+import { ScenarioStatus } from "../../src/config/scenario-status.js";
 import {
   aimedAt,
   aimedAtSmallest,
@@ -48,7 +45,7 @@ function scenario(overrides, source = new LowestRandomSource()) {
 const aimed = (guess, overrides) => scenario(overrides, aimedAt(guess));
 
 describe("results", () => {
-  test("G1 every set is dealt and position 1 guesses", () => {
+  test("G1 every set gets its items and position 1 guesses", () => {
     const result = scenario({}, new SeededRandomSource());
     const { status, partition, outcome } = result;
     assert.equal(status, Completed);
@@ -171,42 +168,6 @@ describe("invalid input", () => {
   });
 });
 
-describe("setting up a round by hand", () => {
-  test("validateSetSizes names the first broken rule", () => {
-    assert.deepEqual(validateSetSizes(sizes), { status: "Valid" });
-    assert.equal(
-      validateSetSizes({ ...sizes, playerSetSize: 5 }).reason,
-      "not enough items to deal every set",
-    );
-  });
-
-  test("dealPlayerSets gives each position its own items", () => {
-    const { randomInteger } = new LowestRandomSource();
-    const all = [1, 2, 3, 4, 5];
-    const playerSets = dealPlayerSets(all, [2, 3, 4, 5], 2, 2, randomInteger);
-    assert.deepEqual(
-      playerSets.map(({ ownerPosition, items }) => [ownerPosition, items]),
-      [
-        [1, [2, 3]],
-        [2, [4, 5]],
-      ],
-    );
-  });
-
-  test("randomOpponentResponse picks one of the allowed responses", () => {
-    const { partition } = scenario({});
-    const { randomInteger } = new LowestRandomSource();
-    assert.deepEqual(
-      randomOpponentResponse(partition, 2, [5, 7], randomInteger),
-      show(5),
-    );
-    assert.deepEqual(
-      randomOpponentResponse(partition, 2, [1, 9], randomInteger),
-      skip,
-    );
-  });
-});
-
 function scale() {
   const { randomInteger } = new SeededRandomSource();
   return runGuessingResponseScale(
@@ -224,7 +185,7 @@ describe("scale runs", () => {
     const empty = "final answer set must not be empty";
     assert.deepEqual(
       scale().map((row) => row.reason),
-      [null, "not enough items to deal every set", empty, empty],
+      [null, "not enough items for every set", empty, empty],
     );
   });
 

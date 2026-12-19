@@ -52,7 +52,7 @@ describe("runShell", () => {
     await runShell(terminal, ignoreDebug);
     assert.ok(
       terminal.lines.includes(
-        "Reason: subset must be smaller than the global set",
+        "Reason: subset must be smaller than the global item set",
       ),
     );
     assert.equal(terminal.prompts.filter((p) => p === "mystery> ").length, 3);

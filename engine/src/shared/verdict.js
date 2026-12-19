@@ -3,6 +3,9 @@
 
 /** @typedef {{ status: "Invalid", reason: string }} Invalid */
 
+/** @typedef {{ status: "Valid" } | Invalid} Check */
+/** @typedef {[(subject: object) => boolean, string]} Rule */
+
 export const VALID = Object.freeze({ status: "Valid" });
 
 /**
@@ -25,4 +28,19 @@ export function invalid(reason) {
  */
 export function isInvalid(result) {
   return result.status === "Invalid";
+}
+
+/**
+ * It never fixes what it checks.
+ *
+ * @example
+ * firstBrokenRule({ guessSize: 0 }, rules).reason;
+ *
+ * @param {object} subject
+ * @param {Rule[]} rules A test for "broken", and its reason.
+ * @returns {Check} With the first broken rule as the reason.
+ */
+export function firstBrokenRule(subject, rules) {
+  const broken = rules.find(([isBroken]) => isBroken(subject));
+  return broken ? invalid(broken[1]) : VALID;
 }

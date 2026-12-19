@@ -7,13 +7,13 @@ import {
   InvalidResponse,
   ResponseType,
   currentResponder,
-  dealSets,
+  distributeItems,
   guessOutcomeSeenBy,
   isGuessingResponseRoundOver,
   outcomeOfGuessingResponseRound,
   pickRandomItems,
   playGuessingResponseTurn,
-  randomOpponentResponse,
+  randomResponse,
   startGuessingResponseRound,
   startMainAction,
   validateSetSizes,
@@ -32,7 +32,7 @@ const GUESSER_POSITION = 1;
 const CLIENT_POSITION = 2;
 /**
  * @typedef {object} PlayState
- * @property {ReturnType<typeof dealSets>} partition
+ * @property {ReturnType<typeof distributeItems>} partition
  * @property {ReturnType<typeof startGuessingResponseRound>} round
  */
 /**
@@ -86,7 +86,7 @@ function setUpRound(options, context) {
 }
 
 /**
- * Deals the sets and then draws the guess, in the order a scenario does, so a
+ * Distributes the items and then draws the guess, in the order a scenario does, so a
  * seed gives the same round in both.
  *
  * @param {RoundSizes} sizes Valid ones.
@@ -94,7 +94,7 @@ function setUpRound(options, context) {
  * @returns {PlayState}
  */
 function drawRound(sizes, { terminal, randomInteger, debugLog }) {
-  const partition = dealSets(sizes, randomInteger);
+  const partition = distributeItems(sizes, randomInteger);
   const guess = pickRandomItems(
     partition.globalItemSet,
     sizes.finalAnswerSetSize,
@@ -145,12 +145,7 @@ async function playResponseTurns(state, { terminal, randomInteger }) {
   while (!isGuessingResponseRoundOver(round)) {
     const position = currentResponder(round);
     if (position !== CLIENT_POSITION) {
-      const response = randomOpponentResponse(
-        partition,
-        position,
-        round.guess,
-        randomInteger,
-      );
+      const response = randomResponse(round, partition, randomInteger);
       playAndReport(state, position, response, terminal);
     } else if (!(await playClientResponseTurn(state, terminal))) {
       return false;

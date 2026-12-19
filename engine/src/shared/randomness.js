@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction3/randomness
+// Spec: prototype/deliverable3/interaction4/randomness
 import { hasDuplicate } from "./item-collection.js";
 import { invalid } from "./verdict.js";
 
@@ -7,7 +7,7 @@ import { invalid } from "./verdict.js";
 
 /**
  * Picks distinct items with equal chance, so a round can draw its Final Answer Set
- * from the global set, or from what is left of it while dealing. The set is not
+ * from the Global Item Set, or from what is left of it while the items are distributed. The set is not
  * modified and the order is random.
  *
  * @example
@@ -32,8 +32,8 @@ export function pickRandomItems(itemSet, count, randomInteger) {
 }
 
 /**
- * Its own minimum, one item to pick and one to leave: while dealing, fewer
- * items than a global set holds can be left.
+ * Its own minimum, one item to pick and one to leave: while the sets are distributed, fewer
+ * items than a Global Item Set holds can be left.
  *
  * @param {Item[]} itemSet
  * @throws {Error} With fewer than 2 items or a duplicate.

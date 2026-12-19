@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction3/item-collection
+// Spec: prototype/deliverable3/interaction4/item-collection
 // The sets of items of a game. It receives items; drawing them is randomness.
 import { VALID, invalid, isInvalid } from "./verdict.js";
 
@@ -20,7 +20,7 @@ import { VALID, invalid, isInvalid } from "./verdict.js";
 export const SubsetKind = Object.freeze({
   FinalAnswerSet: "FinalAnswerSet",
   PlayerSet: "PlayerSet",
-  Remaining: "Remaining",
+  RemainingItemSet: "RemainingItemSet",
 });
 
 /**
@@ -52,7 +52,7 @@ function assertGlobalItemSet(globalItemSet) {
 }
 
 /**
- * Makes one subset of the global set.
+ * Makes one subset of the Global Item Set.
  *
  * @example
  * createSubset([1, 2, 3], SubsetKind.PlayerSet, [2], 1).items; // [2]
@@ -62,13 +62,13 @@ function assertGlobalItemSet(globalItemSet) {
  * @param {Item[]} items
  * @param {number | null} [ownerPosition]
  * @returns {ItemSubset | Invalid}
- * @throws {Error} When the global set breaks its precondition.
+ * @throws {Error} When the Global Item Set breaks its precondition.
  */
 export function createSubset(globalItemSet, kind, items, ownerPosition = null) {
   assertGlobalItemSet(globalItemSet);
 
-  if (kind === SubsetKind.Remaining) {
-    return invalid("the remaining set is computed, not created");
+  if (kind === SubsetKind.RemainingItemSet) {
+    return invalid("the remaining item set is computed, not created");
   }
   const itemCheck = validateItems(globalItemSet, items);
   if (isInvalid(itemCheck)) {
@@ -82,7 +82,7 @@ export function createSubset(globalItemSet, kind, items, ownerPosition = null) {
 }
 
 /**
- * Splits the global set into subsets that share no item, plus what remains.
+ * Splits the Global Item Set into subsets that share no item, plus what remains.
  *
  * @example
  * const set = createSubset([1, 2, 3], SubsetKind.FinalAnswerSet, [2]);
@@ -91,7 +91,7 @@ export function createSubset(globalItemSet, kind, items, ownerPosition = null) {
  * @param {Item[]} globalItemSet
  * @param {ItemSubset[]} subsets At least one.
  * @returns {Partition | Invalid}
- * @throws {Error} When the global set breaks its precondition.
+ * @throws {Error} When the Global Item Set breaks its precondition.
  */
 export function partitionItemSet(globalItemSet, subsets) {
   assertGlobalItemSet(globalItemSet);
@@ -164,10 +164,10 @@ export function validateItems(globalItemSet, items, name = "subset") {
     return invalid("duplicate item");
   }
   if (!items.every((item) => globalItemSet.includes(item))) {
-    return invalid("item is not in the global set");
+    return invalid("item is not in the global item set");
   }
   if (items.length === globalItemSet.length) {
-    return invalid(`${name} must be smaller than the global set`);
+    return invalid(`${name} must be smaller than the global item set`);
   }
   return VALID;
 }
@@ -230,6 +230,6 @@ function computeRemainingItemSet(globalItemSet, subsets) {
 function rejectGlobalItemSet(reason, globalItemSet) {
   const received = JSON.stringify(globalItemSet);
   throw new Error(
-    `the global set ${reason}: expected three or more distinct items, got ${received}`,
+    `the global item set ${reason}: expected three or more distinct items, got ${received}`,
   );
 }

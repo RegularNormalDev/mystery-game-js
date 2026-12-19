@@ -35,10 +35,10 @@ test.describe("scenario: game results", () => {
 
 test.describe("scenario: invalid input", () => {
   const invalidConfigs = [
-    [["--global", "0"], "global set must have at least 3 items"],
+    [["--global", "0"], "global item set must have at least 3 items"],
     [
       ["--global", "2", "--final-answer-set", "1"],
-      "global set must have at least 3 items",
+      "global item set must have at least 3 items",
     ],
     [
       ["--global", "5", "--final-answer-set", "0"],
@@ -46,11 +46,11 @@ test.describe("scenario: invalid input", () => {
     ],
     [
       ["--global", "5", "--final-answer-set", "5"],
-      "subset must be smaller than the global set",
+      "subset must be smaller than the global item set",
     ],
     [
       ["--global", "5", "--final-answer-set", "6"],
-      "subset must be smaller than the global set",
+      "subset must be smaller than the global item set",
     ],
     [["--players", "1"], "at least 2 players are needed"],
     [["--players", "0"], "at least 2 players are needed"],

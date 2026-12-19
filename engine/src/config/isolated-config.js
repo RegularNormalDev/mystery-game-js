@@ -1,4 +1,4 @@
-// Spec: prototype/deliverable3/interaction3/isolated-config
+// Spec: prototype/deliverable3/interaction4/config/isolated-config
 // Runs one flow per scenario, at different scales.
 import { invalidResult } from "./isolated-config-common.js";
 import { runFinalAnswerScenario } from "./isolated-config-final-answer.js";
@@ -7,17 +7,7 @@ import {
   runGuessingResponseScenario,
 } from "./isolated-config-guess.js";
 
-export {
-  ScenarioStatus,
-  buildGlobalItemSet,
-} from "./isolated-config-common.js";
 export { validateFinalAnswerConfig } from "./isolated-config-final-answer.js";
-export {
-  dealPlayerSets,
-  dealSets,
-  randomOpponentResponse,
-  validateSetSizes,
-} from "./isolated-config-guess.js";
 
 /** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
 /** @typedef {import("./isolated-config-common.js").ScenarioResult} ScenarioResult */

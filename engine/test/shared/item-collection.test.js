@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable3/interaction3/item-collection
+// Cases T, I and P: prototype/deliverable3/interaction4/item-collection
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -9,7 +9,7 @@ import {
   partitionItemSet,
 } from "../../src/shared/item-collection.js";
 
-const { FinalAnswerSet, PlayerSet, Remaining } = SubsetKind;
+const { FinalAnswerSet, PlayerSet, RemainingItemSet } = SubsetKind;
 const G = [1, 2, 3, 4, 5];
 const FA = (items) => ({
   kind: FinalAnswerSet,
@@ -42,7 +42,7 @@ describe("results", () => {
     assert.deepEqual(createSubset(G, PlayerSet, [2, 5], 1), PL(1, [2, 5]));
   });
 
-  test("T4 the remaining set is what is left over", () => {
+  test("T4 the Remaining Item Set is what is left over", () => {
     const subsets = [FA([1]), PL(1, [2]), PL(2, [3])];
     const partition = partitionItemSet(G, subsets);
     assert.deepEqual(partition.remainingItemSet, [4, 5]);
@@ -50,12 +50,12 @@ describe("results", () => {
     assert.equal(sizes.reduce((a, b) => a + b, 0) + 2, G.length);
   });
 
-  test("T5 the remaining set may be empty", () => {
+  test("T5 the Remaining Item Set may be empty", () => {
     const subsets = [FA([1]), PL(1, [2, 3]), PL(2, [4, 5])];
     assert.deepEqual(partitionItemSet(G, subsets).remainingItemSet, []);
   });
 
-  test("T12 the smallest global set holds one item per set", () => {
+  test("T12 the smallest Global Item Set holds one item per set", () => {
     const subsets = [FA([1]), PL(1, [2]), PL(2, [3])];
     const partition = partitionItemSet([1, 2, 3], subsets);
     assert.deepEqual(partition.subsets, subsets);
@@ -110,11 +110,15 @@ describe("invalid input", () => {
   const badSubsets = [
     ["I1 empty", [FinalAnswerSet, []], "subset must not be empty"],
     ["I2 duplicate", [FinalAnswerSet, [1, 1]], "duplicate item"],
-    ["I3 unknown item", [FinalAnswerSet, [6]], "item is not in the global set"],
+    [
+      "I3 unknown item",
+      [FinalAnswerSet, [6]],
+      "item is not in the global item set",
+    ],
     [
       "I4 whole set",
       [FinalAnswerSet, G],
-      "subset must be smaller than the global set",
+      "subset must be smaller than the global item set",
     ],
     ["I5 player without owner", [PlayerSet, [1]], noOwner],
     ["I6 owner position 0", [PlayerSet, [1], 0], noOwner],
@@ -124,9 +128,9 @@ describe("invalid input", () => {
       "only a player set has an owner",
     ],
     [
-      "I8 remaining set",
-      [Remaining, [1]],
-      "the remaining set is computed, not created",
+      "I8 remaining item set",
+      [RemainingItemSet, [1]],
+      "the remaining item set is computed, not created",
     ],
   ];
 
@@ -150,7 +154,11 @@ describe("invalid input", () => {
       [PL(1, [1]), PL(1, [2])],
       "only one subset per player",
     ],
-    ["I14 a hand-built record", [FA([9])], "item is not in the global set"],
+    [
+      "I14 a hand-built record",
+      [FA([9])],
+      "item is not in the global item set",
+    ],
   ];
 
   for (const [name, subsets, reason] of badPartitions) {

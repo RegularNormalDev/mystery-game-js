@@ -1,5 +1,5 @@
 // Evidence that the engine's guessing-response cases hold from the client side.
-// Each case of prototype/deliverable3/interaction3/guessing-response is typed
+// Each case of prototype/deliverable3/interaction4/guessing-response is typed
 // into the browser terminal as a respond command, and a screenshot of the
 // result is attached to the report. The partition is the spec's: Global Item
 // Set 1 to 8, Final Answer Set 1 2, the responder holds 3 4 5 and another
@@ -152,7 +152,7 @@ test.describe("guessing-response: scenario", () => {
   });
 
   const invalidScenarios = [
-    [["--player-set", "3"], "not enough items to deal every set"],
+    [["--player-set", "3"], "not enough items for every set"],
     [["--final-answer-set", "0"], "final answer set must not be empty"],
     [["--response", "outside"], "the response must be Skip"],
   ];

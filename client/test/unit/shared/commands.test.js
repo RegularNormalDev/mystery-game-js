@@ -45,7 +45,7 @@ describe("scenario", () => {
       "final-answer-set": 5,
     });
     assert.ok(
-      lines.includes("Reason: subset must be smaller than the global set"),
+      lines.includes("Reason: subset must be smaller than the global item set"),
     );
   });
 
@@ -65,7 +65,7 @@ describe("scale", () => {
     assert.equal(lines.filter((line) => /^5\s/.test(line)).length, 2);
     assert.ok(
       lines.some((line) =>
-        line.endsWith("subset must be smaller than the global set"),
+        line.endsWith("subset must be smaller than the global item set"),
       ),
     );
   });
@@ -120,7 +120,7 @@ describe("guessing scenario", () => {
       "player-set": [1, 4],
     });
     assert.match(lines[1], /^6\s+2\s+2\s+1\s+Completed\s+-\s+-$/);
-    assert.match(lines[2], /Invalid.*not enough items to deal/);
+    assert.match(lines[2], /Invalid.*not enough items for every set/);
   });
 
   test("an unknown response or flow is a usage error", async () => {
@@ -231,9 +231,7 @@ describe("play-guessing-response", () => {
 
   test("invalid settings stop before the round", async () => {
     const { lines, prompts } = await play({ "player-set": 6 }, []);
-    assert.ok(
-      lines.includes("Cannot play: not enough items to deal every set"),
-    );
+    assert.ok(lines.includes("Cannot play: not enough items for every set"));
     assert.equal(prompts.length, 0);
   });
 

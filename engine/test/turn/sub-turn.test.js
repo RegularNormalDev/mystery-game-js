@@ -1,4 +1,4 @@
-// Guessing response round, cases G, I and P: prototype/deliverable3/interaction3/turn-flow, section 5
+// Guessing response round, cases G, I and P: prototype/deliverable3/interaction4/turn/sub-turn
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -9,11 +9,11 @@ import {
   currentResponder,
   isGuessingResponseRoundOver,
   outcomeOfGuessingResponseRound,
-  playFinalAnswerTurn,
   playGuessingResponseTurn,
-  startFinalAnswerMatch,
+  positionsAfter,
+  randomResponse,
   startGuessingResponseRound,
-} from "../../src/shared/turn-flow.js";
+} from "../../src/turn/sub-turn.js";
 import { partitionOf, tenItems } from "../support/partitions.js";
 import { show, skip } from "../support/player-sets.js";
 
@@ -63,13 +63,8 @@ describe("who is asked", () => {
     assert.deepEqual(asked(start([3], 1, 2, smallest)), [2]);
   });
 
-  test("G8 eliminated players are asked and the match is unchanged", () => {
-    const match = startFinalAnswerMatch(4);
-    playFinalAnswerTurn(match, P, [3, 4]);
-    playFinalAnswerTurn(match, P, [3, 4]);
-    const before = structuredClone(match);
-    assert.deepEqual(asked(start([5, 1], 3)), [4, 1, 2]);
-    assert.deepEqual(match, before);
+  test("every position follows, ending with this one", () => {
+    assert.deepEqual(positionsAfter(2, 3), [3, 1, 2]);
   });
 });
 
@@ -101,6 +96,27 @@ describe("how it goes", () => {
     const round = start(guess);
     guess.push(4);
     assert.deepEqual(round.guess, [5, 1]);
+  });
+});
+
+describe("a random response", () => {
+  test("G12 it picks among the allowed responses", () => {
+    const round = start([5, 6]);
+    assert.deepEqual(
+      randomResponse(round, P, (low) => low),
+      show(5),
+    );
+    assert.deepEqual(
+      randomResponse(round, P, (low, high) => high),
+      show(6),
+    );
+    assert.deepEqual(round.responses, []);
+  });
+
+  test("G13 with one allowed response it gives that one", () => {
+    const lowest = (low) => low;
+    assert.deepEqual(randomResponse(start([5, 1]), P, lowest), show(5));
+    assert.deepEqual(randomResponse(start([7, 1]), P, lowest), skip);
   });
 });
 

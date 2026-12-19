@@ -1,4 +1,4 @@
-// Cases T, W, I and P: prototype/deliverable3/interaction3/final-answer
+// Cases T, W, I and P: prototype/deliverable3/interaction4/final-answer
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -61,7 +61,7 @@ describe("game results", () => {
     ["T2 order is ignored", [1, 3, 9], [9, 1, 3], Correct],
     ["T3 one missing item is incorrect", [1, 3, 9], [1, 3, 8], Incorrect],
     ["T4 a single item is correct", [1], [1], Correct],
-    ["T5 a single wrong item is incorrect", [1], [2], Incorrect],
+    ["T5 a single incorrect item is incorrect", [1], [2], Incorrect],
   ];
 
   for (const [name, items, finalAnswer, correctness] of correctnessCases) {
@@ -89,11 +89,11 @@ describe("game results", () => {
 });
 
 describe("invalid input", () => {
-  const wrongSize = "size differs from the Final Answer Set";
-  const unknownItem = "item is not in the global set";
+  const sizeDiffers = "size differs from the Final Answer Set";
+  const unknownItem = "item is not in the global item set";
   const invalidCases = [
-    ["I1 fewer items", [1, 3, 9], [1, 3], wrongSize],
-    ["I2 more items", [1, 3, 9], [1, 3, 9, 5], wrongSize],
+    ["I1 fewer items", [1, 3, 9], [1, 3], sizeDiffers],
+    ["I2 more items", [1, 3, 9], [1, 3, 9, 5], sizeDiffers],
     ["I3 an empty answer", [1, 3, 9], [], "empty answer"],
     ["I4 a duplicate, same size", [1, 3, 9], [1, 1, 3], "duplicate item"],
     ["I5 a duplicate, more items", [1, 3, 9], [1, 1, 3, 9], "duplicate item"],
