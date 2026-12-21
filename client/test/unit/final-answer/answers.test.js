@@ -13,8 +13,8 @@ describe("clientAnswerFor", () => {
     assert.deepEqual(clientAnswerFor("correct")(finalAnswerSet), [4, 1, 7]);
   });
 
-  test("wrong keeps the size and swaps one item for one not in it", () => {
-    const answer = clientAnswerFor("wrong")(finalAnswerSet);
+  test("incorrect keeps the size and swaps one item for one not in it", () => {
+    const answer = clientAnswerFor("incorrect")(finalAnswerSet);
     assert.deepEqual(answer, [2, 1, 7]);
   });
 

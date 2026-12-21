@@ -2,12 +2,15 @@
 import { Flow, runFinalAnswerScale, runScenario } from "mystery-game-engine";
 
 import { clientAnswerFor } from "./answers.js";
-import { combinations } from "../shared/combinations.js";
-import { formatScaleReport, formatScenarioResult } from "./output.js";
+import { combinations } from "../shared/command-line/combinations.js";
+import {
+  formatScaleReport,
+  formatScenarioResult,
+} from "./final-answer-output.js";
 import { text } from "../shared/texts.js";
 
-/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
-/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/command-line/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../commands.js").CommandContext} CommandContext */
 
 /**
  * @example

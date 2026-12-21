@@ -1,5 +1,5 @@
 // Evidence that the engine's item-collection cases hold from the client side.
-// Each case of prototype/deliverable2/interaction5/item-collection is typed
+// Each case of prototype/deliverable3/interaction4/item-collection is typed
 // into the browser terminal as a partition command, and a screenshot of the
 // result is attached to the report. G is the Global Item Set 1 to 5.
 //
@@ -43,7 +43,7 @@ const CASES = {
     ),
     oneRun(
       "T5",
-      "the remaining set is empty when all items are dealt",
+      "the Remaining Item Set is empty when all items are distributed",
       part(`${FA}:1/player-set@1:2,3/player-set@2:4,5`),
       ["Remaining Item Set: (none)"],
     ),
@@ -55,6 +55,12 @@ const CASES = {
       "a new kind of subset follows the same rules",
       part(`bonus:2/${FA}:1`),
       ["Subset bonus: 2", "Remaining Item Set: 3 4 5"],
+    ),
+    oneRun(
+      "T12",
+      "the smallest Global Item Set holds one item per set",
+      `--global 3 --subsets ${FA}:1/player-set@1:2/player-set@2:3`,
+      ["Subset player-set@2: 3", "Remaining Item Set: (none)"],
     ),
     oneRun(
       "T9",
@@ -94,14 +100,14 @@ const CASES = {
       "I3",
       "an item outside the Global Item Set",
       part(`${FA}:6`),
-      ["Invalid subset: item is not in the global set"],
+      ["Invalid subset: item is not in the global item set"],
       NO_PARTITION,
     ),
     oneRun(
       "I4",
       "a subset as large as the Global Item Set",
       part(`${FA}:1,2,3,4,5`),
-      ["Invalid subset: subset must be smaller than the global set"],
+      ["Invalid subset: subset must be smaller than the global item set"],
       NO_PARTITION,
     ),
     oneRun(
@@ -127,9 +133,9 @@ const CASES = {
     ),
     oneRun(
       "I8",
-      "a remaining set created by hand",
+      "a Remaining Item Set created by hand",
       part("remaining:1"),
-      ["Invalid subset: the remaining set is computed, not created"],
+      ["Invalid subset: the remaining item set is computed, not created"],
       NO_PARTITION,
     ),
     oneRun(
@@ -171,19 +177,22 @@ const CASES = {
       "I14",
       "a subset built by hand with an outside item",
       part(`${FA}:9`, "--raw"),
-      ["Invalid partition: item is not in the global set"],
+      ["Invalid partition: item is not in the global item set"],
       NO_PARTITION,
     ),
   ],
   "precondition failures": [
-    oneRun("P1", "a Global Item Set of 1 item", `--items 1 --subsets ${FA}:1`, [
-      "Precondition failed: the global set must have at least 2 items",
-    ]),
+    oneRun(
+      "P1",
+      "a Global Item Set of 2 items",
+      `--items 1,2 --subsets ${FA}:1`,
+      ["Precondition failed: the global item set must have at least 3 items"],
+    ),
     oneRun(
       "P2",
       "a Global Item Set with a duplicate item",
       `--items 1,1,2 --subsets ${FA}:1`,
-      ["Precondition failed: the global set must not contain duplicates"],
+      ["Precondition failed: the global item set must not contain duplicates"],
     ),
   ],
 };

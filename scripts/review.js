@@ -81,11 +81,15 @@ function ensureEvidence(flags) {
 /**
  * @param {string} text
  * @param {string} reason
+ * @param {{ reviewer: string, model: string, fingerprint: string }} [meta]
  * @returns {never} Saves the output for inspection and stops.
  * @throws {Error} Always.
  */
-function rejectOutput(text, reason) {
-  writeFileSync(INVALID_REPORT, text);
+function rejectOutput(text, reason, meta) {
+  const header = meta
+    ? `<!-- review rejected: reviewer=${meta.reviewer} model=${meta.model} fingerprint=${meta.fingerprint} reason=${reason.replace(/-->/g, "")} -->\n\n`
+    : "";
+  writeFileSync(INVALID_REPORT, header + text);
   throw new Error(
     `${reason}. The reviewer's output is in results/review-invalid.md`,
   );
@@ -98,10 +102,11 @@ function rejectOutput(text, reason) {
  * @param {{ name?: string, command: string }} config
  * @param {string} prompt
  * @param {string} fingerprint The code's fingerprint before the run.
+ * @param {{ reviewer: string, model: string, fingerprint: string }} meta
  * @returns {string} The report, after the preamble is dropped.
  * @throws {Error} When the reviewer fails or changed the real files.
  */
-function askReviewer(config, prompt, fingerprint) {
+function askReviewer(config, prompt, fingerprint, meta) {
   const snapshot = createSnapshot(ROOT, [EVIDENCE]);
   try {
     const { exitCode, output } = runReviewer(config, prompt, snapshot.dir);
@@ -109,10 +114,11 @@ function askReviewer(config, prompt, fingerprint) {
       rejectOutput(
         output,
         "the reviewer changed the repository's files, so its report cannot be trusted",
+        meta,
       );
     }
     if (exitCode !== 0) {
-      rejectOutput(output, `the reviewer exited with code ${exitCode}`);
+      rejectOutput(output, `the reviewer exited with code ${exitCode}`, meta);
     }
     if (snapshotChanged(snapshot)) {
       process.stdout.write(
@@ -144,19 +150,28 @@ function main(flags) {
     );
   }
   const reviewer = config.name ?? config.command;
+  const model = config.model ?? "default (not set)";
+  const meta = { reviewer, model, fingerprint };
   const prompt = buildPrompt(readText("review/reviewer-prompt.md"), {
     fingerprint,
     evidencePath: EVIDENCE,
   });
   process.stdout.write(
-    `asking the reviewer (${reviewer}) in a copy of the repository, a new process...\n`,
+    `asking the reviewer (${reviewer}, model: ${model}) in a copy of the repository, a new process...\n`,
   );
-  const report = askReviewer(config, prompt, fingerprint);
+  const report = askReviewer(config, prompt, fingerprint, meta);
   const { valid, problems } = validateReport(report);
   if (!valid) {
-    rejectOutput(report, `the report is not valid (${problems.join("; ")})`);
+    rejectOutput(
+      report,
+      `the report is not valid (${problems.join("; ")})`,
+      meta,
+    );
   }
-  writeFileSync(REPORT, stampReport(report, { fingerprint, reviewer }));
+  writeFileSync(
+    REPORT,
+    stampReport(report, { fingerprint, reviewer, model: config.model }),
+  );
   process.stdout.write(
     `${describeStatus(reportStatus(readText("results/review.md"), fingerprint))}\n`,
   );

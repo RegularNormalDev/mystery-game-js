@@ -12,7 +12,8 @@ export const REQUIRED_SECTIONS = [
 ];
 
 const VERDICTS = ["changes needed", "undecided", "approve"];
-const STAMP = /<!-- review: fingerprint=([0-9a-f]+) reviewer=(\S+) -->/;
+const STAMP =
+  /<!-- review: fingerprint=([0-9a-f]+) reviewer=(\S+)(?: model=(\S+))? -->/;
 const LIST_ITEM = /^(?:- |\d+\. )(.*)$/;
 
 /**
@@ -59,13 +60,14 @@ function verdictOf(lines) {
  * parseReport(text).verdict; // "undecided"
  *
  * @param {string} text A report.
- * @returns {{ fingerprint: string | null, reviewer: string | null, verdict: string, openQuestions: number }}
+ * @returns {{ fingerprint: string | null, reviewer: string | null, model: string | null, verdict: string, openQuestions: number }}
  */
 export function parseReport(text) {
   const stamp = text.match(STAMP);
   return {
     fingerprint: stamp?.[1] ?? null,
     reviewer: stamp?.[2] ?? null,
+    model: stamp?.[3] ?? null,
     verdict: verdictOf(sectionLines(text, "## Verdict")),
     openQuestions: countQuestions(
       sectionLines(text, "## Questions for the human") ?? [],
@@ -99,12 +101,13 @@ export function validateReport(text) {
 
 /**
  * @param {string} text A report.
- * @param {{ fingerprint: string, reviewer: string }} stamp
+ * @param {{ fingerprint: string, reviewer: string, model?: string }} stamp
  * @returns {string} The report with a first line that ties it to the code.
  */
-export function stampReport(text, { fingerprint, reviewer }) {
+export function stampReport(text, { fingerprint, reviewer, model }) {
   const name = reviewer.replace(/\s+/g, "-");
-  return `<!-- review: fingerprint=${fingerprint} reviewer=${name} -->\n\n${text}`;
+  const modelPart = model ? ` model=${model.replace(/\s+/g, "-")}` : "";
+  return `<!-- review: fingerprint=${fingerprint} reviewer=${name}${modelPart} -->\n\n${text}`;
 }
 
 /**
@@ -113,7 +116,7 @@ export function stampReport(text, { fingerprint, reviewer }) {
  *
  * @param {string | null} text The saved report, or null when there is none.
  * @param {string} currentFingerprint The fingerprint of the code now.
- * @returns {{ state: "missing" | "stale" | "invalid" | "fresh", ready: boolean, problems: string[], verdict?: string, openQuestions?: number, reviewer?: string | null }}
+ * @returns {{ state: "missing" | "stale" | "invalid" | "fresh", ready: boolean, problems: string[], verdict?: string, openQuestions?: number, reviewer?: string | null, model?: string | null }}
  *   `ready` is true only for a fresh report that approves with no open question.
  */
 export function reportStatus(text, currentFingerprint) {
@@ -125,7 +128,7 @@ export function reportStatus(text, currentFingerprint) {
     return { state: "stale", ready: false, problems: [] };
   }
   const { valid, problems } = validateReport(text);
-  const { verdict, openQuestions, reviewer } = parsed;
+  const { verdict, openQuestions, reviewer, model } = parsed;
   return {
     state: valid ? "fresh" : "invalid",
     ready: valid && verdict === "approve" && openQuestions === 0,
@@ -133,7 +136,21 @@ export function reportStatus(text, currentFingerprint) {
     verdict,
     openQuestions,
     reviewer,
+    model,
   };
+}
+
+/**
+ * @param {string | undefined} reviewer
+ * @param {string | undefined} model
+ * @returns {string} " by reviewer (model)", or "" when no reviewer is known.
+ */
+function reviewerLabel(reviewer, model) {
+  if (!reviewer) {
+    return "";
+  }
+  const modelPart = model ? ` (${model})` : "";
+  return ` by ${reviewer}${modelPart}`;
 }
 
 /**
@@ -149,6 +166,8 @@ export function describeStatus({
   problems,
   verdict,
   openQuestions,
+  reviewer,
+  model,
 }) {
   const lines = {
     missing: "review: missing. Run npm run review.",
@@ -159,7 +178,8 @@ export function describeStatus({
     return lines[state];
   }
   const questions = `${openQuestions} open question${openQuestions === 1 ? "" : "s"}`;
-  return `review: fresh, verdict ${verdict}, ${questions}${ready ? ". Ready." : ". Not ready."}`;
+  const who = reviewerLabel(reviewer, model);
+  return `review: fresh${who}, verdict ${verdict}, ${questions}${ready ? ". Ready." : ". Not ready."}`;
 }
 
 /**

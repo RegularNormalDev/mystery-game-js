@@ -8,27 +8,38 @@ The core of the mystery game, in plain JavaScript (no TypeScript, since the code
 
 One module per prototype module, with the same name. Read `prototype/vocabulary.md` before naming anything. Each file appears only when its interaction introduces it.
 
-| Module              | Source (in `src/`)                       | Tests (in `test/`)                            | Introduced in             |
-| ------------------- | ---------------------------------------- | --------------------------------------------- | ------------------------- |
-| `final-answer`      | `final-answer/final-answer.js`           | `final-answer/final-answer.test.js`           | Delivery 1, interaction 1 |
-| `randomness`        | `shared/randomness.js`                   | `shared/randomness.test.js`                   | Delivery 1, interaction 2 |
-| `turn-flow`         | `shared/turn-flow.js`                    | `shared/turn-flow*.test.js`                   | Delivery 1, interaction 3 |
-| `config`            | `config/config*.js`                      | `config/config*.test.js`                      | Delivery 1, interaction 4 |
-| `item-collection`   | `shared/item-collection.js`              | `shared/item-collection.test.js`              | Delivery 2, interaction 1 |
-| `guessing-response` | `guessing-response/guessing-response.js` | `guessing-response/guessing-response.test.js` | Delivery 2, interaction 2 |
+| Module                      | Source (in `src/`)                              | Tests (in `test/`)                                   | Introduced in             |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------------------- | ------------------------- |
+| `final-answer`              | `action/final-answer/final-answer.js`           | `action/final-answer/final-answer.test.js`           | Delivery 1, interaction 1 |
+| `randomness`                | `shared/randomness.js`                          | `shared/randomness.test.js`                          | Delivery 1, interaction 2 |
+| `turn: turn-flow`           | `turn/turn-flow.js`                             | `turn/turn-flow.test.js`                             | Delivery 1, interaction 3 |
+| `turn: sub-turn`            | `turn/sub-turn.js`                              | `turn/sub-turn.test.js`                              | Delivery 3, interaction 4 |
+| `config: isolated-config`   | `config/isolated-config/*.js`                   | `config/isolated-config/*.test.js`                   | Delivery 1, interaction 4 |
+| `config: connected-config`  | `config/connected-config.js`                    | `config/connected-config.test.js`                    | Delivery 3, interaction 4 |
+| `config: item-distribution` | `config/item-distribution.js`                   | `config/item-distribution.test.js`                   | Delivery 3, interaction 4 |
+| `item-collection`           | `shared/item-collection.js`                     | `shared/item-collection.test.js`                     | Delivery 2, interaction 1 |
+| `guessing-response`         | `action/guessing-response/guessing-response.js` | `action/guessing-response/guessing-response.test.js` | Delivery 2, interaction 2 |
+| `action`                    | `action/action.js`                              | `action/action.test.js`                              | Delivery 3, interaction 1 |
+| `guess`                     | `action/guess/guess.js`                         | `action/guess/guess.test.js`                         | Delivery 3, interaction 2 |
 
 ## Folders
 
 `src/` and `test/` use the same folders. `src/index.js`, the public entry, stays at the top.
 
-| Folder               | What goes in it                                                           |
-| -------------------- | ------------------------------------------------------------------------- |
-| `final-answer/`      | Only the final answer flow                                                |
-| `guessing-response/` | Only the guessing response flow                                           |
-| `shared/`            | What both flows use. `turn-flow` lives here and imports the rules of both |
-| `config/`            | Scenarios: choosing a flow and running it                                 |
+| Folder                      | What goes in it                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `action/`                   | `action`: what every action shares. One folder per kind of action inside it                    |
+| `action/final-answer/`      | Only the Final Answer                                                                          |
+| `action/guess/`             | Only the guess                                                                                 |
+| `action/guessing-response/` | Only the guessing response                                                                     |
+| `turn/`                     | The rules of turns: `turn-flow` (main turns of a match) and `sub-turn` (responses to a guess)  |
+| `config/`                   | `item-distribution`, and the two configs, which are only for testing and do not use each other |
+| `config/isolated-config/`   | Only the isolated config                                                                       |
+| `shared/`                   | What several modules use                                                                       |
 
-A module with more than one flow has one test file per flow, named `<module>-<flow>.test.js`. Test helpers live in `test/support/`.
+A folder under `action/` imports `action.js`, `shared/` and other action folders, never `turn/` or `config/`.
+
+Test helpers live in `test/support/`.
 
 Code that several modules need lives in a small file named after its domain concept, such as `src/shared/verdict.js`.
 
@@ -37,13 +48,14 @@ Code that several modules need lives in a small file named after its domain conc
 The engine is a Node library named `mystery-game-engine`. Its only entry is `src/index.js`, set in the `exports` field of `package.json`, so clients cannot import internal files.
 
 - Clients (such as `client/`) import from `"mystery-game-engine"` only.
-- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`verdict`, `advanceTurn`, `outcomeForRemainingPlayers`) stay internal.
+- `src/index.js` re-exports what a client needs. Helpers used only inside the engine (`advanceTurn`, `outcomeForRemainingPlayers`) stay internal. `isInvalid` from `verdict` is public, so a client can tell that the engine rejected an input without borrowing the status words of scenarios.
+- `randomOpponentAction` (from `connected-config`) and `randomResponse` are exported so a client can drive the turn functions itself against random opponents.
 - Adding or removing an export is a deliberate API change: update `test/index.test.js` in the same commit.
 
 ## From pseudocode to JavaScript
 
 - Keep the pseudocode's names, in camelCase for functions and PascalCase for records and errors.
-- `InvalidFinalAnswer`, `InvalidGuess` and `InvalidResponse` are `Error` subclasses with a `reason` property.
+- `InvalidFinalAnswer`, `InvalidGuess`, `InvalidResponse` and `InvalidMainAction` are `Error` subclasses with a `reason` property.
 - An `assert` precondition throws an `Error`.
 - Randomness is injected as `randomInteger(low, high)`, with both ends inclusive.
 

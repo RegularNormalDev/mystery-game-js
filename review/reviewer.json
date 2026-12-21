@@ -4,9 +4,11 @@
   "args": [
     "--sandbox",
     "--settings",
-    "{\"permissions\":{\"allow\":[\"command(ls)\",\"command(cat)\",\"command(grep)\",\"command(find)\",\"command(head)\",\"command(tail)\",\"command(wc)\",\"command(sort)\",\"command(uniq)\",\"command(cut)\",\"command(diff)\",\"command(tr)\",\"command(nl)\",\"command(jq)\",\"command(pwd)\",\"command(stat)\",\"command(basename)\",\"command(dirname)\"]}}",
+    "{\"permissions\":{\"allow\":[\"command(ls)\",\"command(cat)\",\"command(grep)\",\"command(find)\",\"command(head)\",\"command(tail)\",\"command(wc)\",\"command(sort)\",\"command(uniq)\",\"command(cut)\",\"command(diff)\",\"command(tr)\",\"command(nl)\",\"command(jq)\",\"command(pwd)\",\"command(stat)\",\"command(basename)\",\"command(dirname)\",\"command(sed)\",\"command(awk)\",\"command(echo)\",\"command(printf)\",\"command(cd)\",\"command(comm)\",\"command(realpath)\"]}}",
     "--print"
   ],
+  "model": "gemini-4-neon-high",
   "promptVia": "argument",
-  "setup": "Install the Antigravity CLI (agy) and sign in with agy login. args allow only read-only shell commands, because print mode cannot ask for permission. Add --model or --effort if you want a particular model."
+  "setup": "Install the Antigravity CLI (agy) and sign in with agy login. args allow only these shell commands, all meant for reading, because print mode cannot ask for permission. Change the model setting to use another model; add --effort for reasoning effort.",
+  "attempts": 2
 }

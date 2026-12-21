@@ -3,19 +3,20 @@
 // Playwright. Subsets are written as kind[@owner]:items, joined by "/", such
 // as final-answer-set:1/player-set@1:2,3.
 import {
-  ScenarioStatus,
   SubsetKind,
   buildGlobalItemSet,
   createSubset,
   findSubset,
+  isInvalid,
   partitionItemSet,
 } from "mystery-game-engine";
 
-import { formatItems } from "../shared/output.js";
+import { formatItems } from "../shared/formatting.js";
+import { ownValue } from "../shared/own-value.js";
 import { text } from "../shared/texts.js";
 
-/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
-/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/command-line/arguments.js").CommandOptions} CommandOptions */
 /** @typedef {{ kind: string, items: number[], ownerPosition: number | null }} SubsetRecord */
 
 const NO_SUBSETS_WORDS = ["none", "[]"];
@@ -24,7 +25,7 @@ const ITEMS = /^(\[\]|-?\d+(,-?\d+)*)?$/;
 const KIND_BY_NAME = {
   "final-answer-set": SubsetKind.FinalAnswerSet,
   "player-set": SubsetKind.PlayerSet,
-  remaining: SubsetKind.Remaining,
+  remaining: SubsetKind.RemainingItemSet,
 };
 const NAME_BY_KIND = Object.fromEntries(
   Object.entries(KIND_BY_NAME).map(([name, kind]) => [kind, name]),
@@ -75,7 +76,7 @@ function partitionInEngine(
   const globalItemSet = items ?? buildGlobalItemSet(global);
   printGlobal(globalItemSet, terminal);
   const subsets = raw ? records : createSubsets(globalItemSet, records);
-  if (subsets.status === ScenarioStatus.Invalid) {
+  if (isInvalid(subsets)) {
     terminal.print(text("partition.invalidSubset", { reason: subsets.reason }));
     return;
   }
@@ -89,7 +90,7 @@ function partitionInEngine(
 /**
  * @param {object} partition
  * @param {string} find kind[@owner] to look up, or "" for none.
- * @param {import("../shared/commands.js").Terminal} terminal
+ * @param {import("../commands.js").Terminal} terminal
  */
 function printOutcome(partition, find, terminal) {
   terminal.print(
@@ -102,7 +103,7 @@ function printOutcome(partition, find, terminal) {
 
 /**
  * @param {number[]} globalItemSet
- * @param {import("../shared/commands.js").Terminal} terminal
+ * @param {import("../commands.js").Terminal} terminal
  */
 function printGlobal(globalItemSet, terminal) {
   terminal.print(
@@ -113,7 +114,7 @@ function printGlobal(globalItemSet, terminal) {
 /**
  * @param {number[]} globalItemSet
  * @param {SubsetRecord[]} subsets
- * @param {import("../shared/commands.js").Terminal} terminal
+ * @param {import("../commands.js").Terminal} terminal
  * @returns {object | null} The partition, or null after printing why not.
  */
 function partitionAndShow(globalItemSet, subsets, terminal) {
@@ -121,7 +122,7 @@ function partitionAndShow(globalItemSet, subsets, terminal) {
     terminal.print(describeSubset("partition.subset", subset)),
   );
   const partition = partitionItemSet(globalItemSet, subsets);
-  if (partition.status !== ScenarioStatus.Invalid) {
+  if (!isInvalid(partition)) {
     return partition;
   }
   terminal.print(
@@ -140,7 +141,7 @@ function createSubsets(globalItemSet, records) {
   const made = records.map(({ kind, items, ownerPosition }) =>
     createSubset(globalItemSet, kind, items, ownerPosition),
   );
-  return made.find(({ status }) => status === ScenarioStatus.Invalid) ?? made;
+  return made.find(isInvalid) ?? made;
 }
 
 /**
@@ -162,7 +163,7 @@ function describeFound(partition, { kind, ownerPosition }) {
  */
 function describeSubset(key, { kind, items, ownerPosition }) {
   const owner = ownerPosition === null ? "" : `@${ownerPosition}`;
-  const label = `${NAME_BY_KIND[kind] ?? kind}${owner}`;
+  const label = `${ownValue(NAME_BY_KIND, kind) ?? kind}${owner}`;
   return text(key, { label, items: formatItems(items) });
 }
 
@@ -185,7 +186,7 @@ function parseSubsets(value) {
       throw new Error(text("errors.badSubsets", { value: written }));
     }
     return {
-      kind: KIND_BY_NAME[name] ?? name,
+      kind: ownValue(KIND_BY_NAME, name) ?? name,
       items: parseItems(items),
       ownerPosition: owner === undefined ? null : Number(owner),
     };

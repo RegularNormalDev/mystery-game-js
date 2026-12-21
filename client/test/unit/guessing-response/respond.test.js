@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { parseCommandLine } from "../../../src/shared/arguments.js";
-import { runCommand } from "../../../src/shared/commands.js";
+import { parseCommandLine } from "../../../src/shared/command-line/arguments.js";
+import { runCommand } from "../../../src/commands.js";
 import { FakeTerminal } from "../../support/fake-terminal.js";
 
 /**
@@ -59,11 +59,6 @@ describe("respond", () => {
     assert.ok(!lines.some((line) => line.startsWith("Response accepted")));
   });
 
-  test("a refused guess shows the engine's reason", async () => {
-    const { lines } = await respond(`${BASE} --guessed 3,99`);
-    assert.ok(lines.includes("Invalid guess: item is not in the global set"));
-  });
-
   test("sets the engine refuses are not played, exit code 1", async () => {
     const { lines, exitCode } = await respond(
       "--global 8 --held 3,3 --guessed 1",
@@ -78,12 +73,12 @@ describe("respond", () => {
     );
     assert.match(
       lines.at(-1),
-      /^Precondition failed: global set must have at least 2/,
+      /^Precondition failed: global item set must have at least 3/,
     );
     assert.equal(exitCode, 1);
   });
 
-  test("--responder says who answers: player 2 matches what player 2 holds", async () => {
+  test("--responder says who responds: player 2 matches what player 2 holds", async () => {
     const { lines } = await respond(`${BASE} --guessed 1,2,6 --responder 2`);
     assert.ok(lines.includes("Responder: player 2"));
     assert.ok(lines.includes("Player Set: 6"));

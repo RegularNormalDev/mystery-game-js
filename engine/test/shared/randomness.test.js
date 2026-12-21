@@ -1,4 +1,4 @@
-// Cases T, I and P: prototype/deliverable2/interaction5/randomness
+// Cases T, I and P: prototype/deliverable3/interaction4/randomness
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
@@ -43,6 +43,10 @@ describe("results", () => {
     assert.deepEqual(pickRandomItems([1, 3, 9], 2, randomInteger), [1, 3]);
   });
 
+  test("T5 the 2 items left while the items are distributed can be picked from", () => {
+    assertDistinctItemsFrom(pickFromSet([1, 3], 1), [1, 3], 1);
+  });
+
   test("T4 every item is picked roughly one third of the time", () => {
     const { randomInteger } = new SeededRandomSource();
     const picks = new Map([
@@ -57,7 +61,7 @@ describe("results", () => {
     assert.ok([...picks.values()].every((times) => times >= 800));
   });
 
-  test("the global set is not modified", () => {
+  test("the Global Item Set is not modified", () => {
     const globalItemSet = [1, 3, 9];
     pickFromSet(globalItemSet, 2);
     assert.deepEqual(globalItemSet, [1, 3, 9]);

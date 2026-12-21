@@ -72,6 +72,10 @@ function startSession(socket, request) {
   const forward = (chunk) => socket.send(chunk.toString());
   cli.stdout.on("data", forward);
   cli.stderr.on("data", forward);
+  // Keys can arrive while the CLI is ending; an unhandled EPIPE stops the server.
+  cli.stdin.on("error", (error) =>
+    logEvent("session.input.error", { pid: cli.pid, message: error.message }),
+  );
   socket.on("message", (message) => cli.stdin.write(message.toString()));
   socket.on("close", () => cli.kill());
   cli.on("exit", (code) => {

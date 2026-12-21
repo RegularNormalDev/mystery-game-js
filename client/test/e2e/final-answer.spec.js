@@ -1,5 +1,5 @@
 // Evidence that the engine's final-answer cases hold from the client side.
-// Each case of prototype/deliverable2/interaction5/final-answer is typed into
+// Each case of prototype/deliverable3/interaction4/final-answer is typed into
 // the browser terminal as a judge command, and a screenshot of the result is
 // attached to the report. The Global Item Set is 1 to 9, as in the spec.
 //
@@ -11,9 +11,12 @@
 //
 // Not reachable from a client: P1 (a partition with no Final Answer Set),
 // because judge always builds one; I7 (an empty answer to outcomeOfFinalAnswer),
-// because judge checks the verdict first and stops there; and W3, W4 and P3
+// because judge checks the verdict first and stops there; W3, W4 and P3
 // (the outcome for the remaining players), because the engine does not export
-// that function. The engine tests cover them.
+// that function; and A1 to A4 and P4 (the action choice and the start of a
+// main action), because the client has no command for startMainAction and the
+// engine does not export requiredActions or activeOrPassive. The engine tests
+// cover them.
 import { expect, test } from "@playwright/test";
 
 import { countLines, runCli } from "./run-cli.js";
@@ -86,7 +89,7 @@ const CASES = {
     },
     {
       id: "T5",
-      title: "a single wrong item is Incorrect",
+      title: "a single incorrect item is Incorrect",
       correct: "1",
       finalAnswer: "2",
       expected: ["Verdict: Incorrect"],
@@ -100,7 +103,7 @@ const CASES = {
     },
     {
       id: "W2",
-      title: "the outcome of a wrong answer is Lost",
+      title: "the outcome of an incorrect answer is Lost",
       correct: "1,3,9",
       finalAnswer: "1,3,8",
       expected: ["Outcome: Lost"],
@@ -142,14 +145,14 @@ const CASES = {
       "an item outside the Global Item Set",
       "1,3,9",
       "1,3,99",
-      "item is not in the global set",
+      "item is not in the global item set",
     ),
     invalidCase(
       "I9",
       "the item check comes before the size check",
       "1,3,9",
       "99",
-      "item is not in the global set",
+      "item is not in the global item set",
     ),
   ],
 };

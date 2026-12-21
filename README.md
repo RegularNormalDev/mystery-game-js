@@ -2,12 +2,14 @@
 
 JavaScript implementation of the [Engine Game Prototype](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding), which describes the game as language-agnostic pseudocode.
 
-The game lives in `engine/` and is built one prototype interaction at a time. It covers deliveries 1 and 2: `final-answer`, `randomness`, `turn-flow`, `config`, `item-collection` and `guessing-response`.
+The game lives in `engine/` and is built one prototype interaction at a time. It covers deliveries 1 and 2 and all of delivery 3: `final-answer`, `randomness`, `turn` (`turn-flow`, `sub-turn`), `config` (`isolated-config`, `connected-config`, `item-distribution`), `item-collection`, `guessing-response`, `action` and `guess`.
 
-There are two flows:
+There are three flows, and whole matches that join them:
 
-- **Final answer:** players try to guess the Final Answer Set, once each, until there is one winner.
+- **Final answer:** players each give one Final Answer until there is one winner.
+- **Guess:** a player guesses a set of items, and the others see what it shows.
 - **Guessing response:** players respond to a guess in turn, by showing a matching item or skipping.
+- **Match:** main turns of guesses and Final Answers, with responses, until there is one winner.
 
 ## Tests
 
@@ -26,7 +28,7 @@ Every commit runs prettier and ESLint on the staged files, jscpd for duplicated 
 
 ## Continuous integration
 
-GitHub Actions runs the same checks on every pull request and on pushes to `develop` and `main`: formatting, lint, duplication, unit tests with line coverage, and the Playwright end-to-end tests. One comment on the pull request shows the result of each check and suite, any failed tests, and the **final-answer evidence**: every final-answer case of the prototype that a client can reach, run through the client's `judge` command in the browser terminal. The screenshots are in the `playwright-html-report` artifact of the run.
+GitHub Actions runs the same checks on every pull request and on pushes to `develop` and `main`: formatting, lint, duplication, unit tests with line coverage, and the Playwright end-to-end tests. One comment on the pull request shows the result of each check and suite, any failed tests, and the **evidence** of `item-collection`, `final-answer` and `guessing-response`: every case of those modules that a client can reach, run through the client's `partition`, `judge` and `respond` commands in the browser terminal. The screenshots are in the `playwright-html-report` artifact of the run.
 
 ## Client
 
@@ -35,7 +37,7 @@ A command line client in `client/` uses the engine as a Node library (`mystery-g
 ```sh
 cd client
 npm install
-npm start                        # interactive shell
+npm start                        # the arrow-key menu on a terminal, else the interactive shell
 node bin/mystery.js play-final-answer --seed 7
 node bin/mystery.js play-guessing-response --seed 7
 npm run web                      # the same CLI in a browser terminal, http://localhost:4173
@@ -53,7 +55,7 @@ Claude Code can also test the client through the Playwright MCP server defined i
 
 ## The `prototype/` folder
 
-`prototype/` is a git submodule that points to the `delivery2` branch of the prototype repository. Its pseudocode is the source of truth: change rules there first, then implement them here.
+`prototype/` is a git submodule that points to the `delivery3` branch of the prototype repository. Its pseudocode is the source of truth: change rules there first, then implement them here.
 
 ## Clone
 

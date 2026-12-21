@@ -1,5 +1,6 @@
 // Ready-made client answers for scenarios. They build test inputs only: whether
-// an answer is correct, wrong or invalid is decided by the engine.
+// an answer is correct, incorrect or invalid is decided by the engine.
+import { ownValue } from "../shared/own-value.js";
 import { text } from "../shared/texts.js";
 
 /** @typedef {number} Item */
@@ -8,7 +9,7 @@ import { text } from "../shared/texts.js";
 /** @type {Record<string, ClientAnswer>} */
 const answerBuilders = {
   correct: (finalAnswerSet) => [...finalAnswerSet],
-  wrong: (finalAnswerSet) => [
+  incorrect: (finalAnswerSet) => [
     smallestMissingItem(finalAnswerSet),
     ...finalAnswerSet.slice(1),
   ],
@@ -35,7 +36,7 @@ export const ANSWER_NAMES = Object.keys(answerBuilders);
  * @throws {Error} For an unknown name.
  */
 export function clientAnswerFor(answerName) {
-  const builder = answerBuilders[answerName];
+  const builder = ownValue(answerBuilders, answerName);
   if (!builder) {
     throw new Error(
       text("errors.unknownAnswer", {
@@ -48,8 +49,8 @@ export function clientAnswerFor(answerName) {
 }
 
 /**
- * The global set is 1 to N and the Final Answer Set is smaller than it, so the
- * smallest whole number missing from the Final Answer Set is in the global set.
+ * The Global Item Set is 1 to N and the Final Answer Set is smaller than it, so the
+ * smallest whole number missing from the Final Answer Set is in the Global Item Set.
  *
  * @param {Item[]} finalAnswerSet
  * @returns {Item}

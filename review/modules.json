@@ -1,8 +1,20 @@
 {
   "modules": [
     {
+      "name": "action",
+      "spec": "prototype/deliverable3/interaction4/action/action-pseudocode.md",
+      "engineTests": ["engine/test/action/action.test.js"],
+      "clientEvidence": []
+    },
+    {
+      "name": "guess",
+      "spec": "prototype/deliverable3/interaction4/guess/guess-pseudocode.md",
+      "engineTests": ["engine/test/action/guess/guess.test.js"],
+      "clientEvidence": []
+    },
+    {
       "name": "item-collection",
-      "spec": "prototype/deliverable2/interaction5/item-collection/item-collection-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction4/item-collection/item-collection-pseudocode.md",
       "engineTests": ["engine/test/shared/item-collection.test.js"],
       "clientEvidence": ["client/test/e2e/item-collection.spec.js"],
       "clientUnreachable": {
@@ -11,52 +23,81 @@
     },
     {
       "name": "final-answer",
-      "spec": "prototype/deliverable2/interaction5/final-answer/final-answer-pseudocode.md",
-      "engineTests": ["engine/test/final-answer/final-answer.test.js"],
+      "spec": "prototype/deliverable3/interaction4/final-answer/final-answer-pseudocode.md",
+      "engineTests": ["engine/test/action/final-answer/final-answer.test.js"],
       "clientEvidence": ["client/test/e2e/final-answer.spec.js"],
       "clientUnreachable": {
         "P1": "the client always builds a Global Item Set that holds the Final Answer Set",
         "I7": "judge checks the verdict first and stops on an empty answer, so outcomeOfFinalAnswer is never called with it; the engine test covers it",
         "W3": "outcomeForRemainingPlayers is not part of the engine's public API",
         "W4": "outcomeForRemainingPlayers is not part of the engine's public API",
-        "P3": "outcomeForRemainingPlayers is not part of the engine's public API"
+        "P3": "outcomeForRemainingPlayers is not part of the engine's public API",
+        "A1": "the client has no command that calls startMainAction; the engine test covers it",
+        "A2": "requiredActions is not part of the engine's public API",
+        "A3": "the client judges one answer per call; this case checks all three answers of the smallest game together, so the engine test covers it",
+        "A4": "activeOrPassive is not part of the engine's public API",
+        "P4": "the client has no command that calls startMainAction, and the case only checks an assert"
       }
     },
     {
       "name": "guessing-response",
-      "spec": "prototype/deliverable2/interaction5/guessing-response/guessing-response-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction4/guessing-response/guessing-response-pseudocode.md",
       "engineTests": [
-        "engine/test/guessing-response/guessing-response.test.js"
+        "engine/test/action/guessing-response/guessing-response.test.js"
       ],
       "clientEvidence": ["client/test/e2e/guessing-response.spec.js"],
       "clientUnreachable": {
-        "T12": "no output can show a value after the call; the engine tests cover it"
+        "T12": "no output can show a value after the call; the engine tests cover it",
+        "A1": "activeOrPassive is not part of the engine's public API",
+        "A2": "activeOrPassive is not part of the engine's public API",
+        "A3": "activeOrPassive is not part of the engine's public API",
+        "A4": "automaticMove is not part of the engine's public API",
+        "A5": "automaticMove is not part of the engine's public API",
+        "A6": "automaticMove is not part of the engine's public API",
+        "A7": "automaticMove is not part of the engine's public API",
+        "A8": "requiredActions is not part of the engine's public API",
+        "P2": "the client has no command that calls startMainAction, and the case only checks an assert"
       }
     },
     {
       "name": "randomness",
-      "spec": "prototype/deliverable2/interaction5/randomness/randomness-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction4/randomness/randomness-pseudocode.md",
       "engineTests": ["engine/test/shared/randomness.test.js"],
       "clientEvidence": []
     },
     {
       "name": "turn-flow",
-      "spec": "prototype/deliverable2/interaction5/turn-flow/turn-flow-pseudocode.md",
+      "spec": "prototype/deliverable3/interaction4/turn/turn-flow-pseudocode.md",
+      "engineTests": ["engine/test/turn/turn-flow.test.js"],
+      "clientEvidence": []
+    },
+    {
+      "name": "isolated-config",
+      "spec": "prototype/deliverable3/interaction4/config/isolated-config-pseudocode.md",
       "engineTests": [
-        "engine/test/shared/turn-flow.test.js",
-        "engine/test/shared/turn-flow-final-answer.test.js",
-        "engine/test/shared/turn-flow-guessing-response.test.js"
+        "engine/test/config/isolated-config/isolated-config.test.js",
+        "engine/test/config/isolated-config/isolated-config-final-answer.test.js",
+        "engine/test/config/isolated-config/isolated-config-guessing-response.test.js",
+        "engine/test/config/isolated-config/isolated-config-guess.test.js"
       ],
       "clientEvidence": []
     },
     {
-      "name": "config",
-      "spec": "prototype/deliverable2/interaction5/config/config-pseudocode.md",
-      "engineTests": [
-        "engine/test/config/config.test.js",
-        "engine/test/config/config-final-answer.test.js",
-        "engine/test/config/config-guessing-response.test.js"
-      ],
+      "name": "sub-turn",
+      "spec": "prototype/deliverable3/interaction4/turn/sub-turn-pseudocode.md",
+      "engineTests": ["engine/test/turn/sub-turn.test.js"],
+      "clientEvidence": []
+    },
+    {
+      "name": "connected-config",
+      "spec": "prototype/deliverable3/interaction4/config/connected-config-pseudocode.md",
+      "engineTests": ["engine/test/config/connected-config.test.js"],
+      "clientEvidence": []
+    },
+    {
+      "name": "item-distribution",
+      "spec": "prototype/deliverable3/interaction4/config/item-distribution-pseudocode.md",
+      "engineTests": ["engine/test/config/item-distribution.test.js"],
       "clientEvidence": []
     }
   ],
@@ -66,7 +107,7 @@
       "folders": ["engine/src", "client/src", "client/web"],
       "extensions": [".js", ".json", ".html"]
     },
-    "prototype": "prototype/deliverable2/interaction5"
+    "prototype": "prototype/deliverable3/interaction4"
   },
   "drift": {
     "index": "engine/src/index.js",

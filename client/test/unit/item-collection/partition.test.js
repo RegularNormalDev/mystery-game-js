@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { parseCommandLine } from "../../../src/shared/arguments.js";
-import { runCommand } from "../../../src/shared/commands.js";
+import { parseCommandLine } from "../../../src/shared/command-line/arguments.js";
+import { runCommand } from "../../../src/commands.js";
 import { FakeTerminal } from "../../support/fake-terminal.js";
 
 /**
@@ -68,7 +68,7 @@ describe("partition", () => {
     );
     assert.equal(
       lines.at(-1),
-      "Invalid partition: item is not in the global set",
+      "Invalid partition: item is not in the global item set",
     );
   });
 
@@ -78,7 +78,7 @@ describe("partition", () => {
     );
     assert.match(
       lines.at(-1),
-      /^Precondition failed: global set must have at least 2/,
+      /^Precondition failed: global item set must have at least 3/,
     );
     assert.equal(exitCode, 1);
   });
@@ -90,13 +90,13 @@ describe("partition", () => {
     assert.equal(duplicate.lines[0], "Global Item Set: 1 1 2");
     assert.match(
       duplicate.lines.at(-1),
-      /^Precondition failed: the global set must not contain duplicates/,
+      /^Precondition failed: the global item set must not contain duplicates/,
     );
     assert.equal(duplicate.exitCode, 1);
     const single = await partition("--items 1 --subsets final-answer-set:1");
     assert.match(
       single.lines.at(-1),
-      /^Precondition failed: the global set must have at least 2 items/,
+      /^Precondition failed: the global item set must have at least 3 items/,
     );
     const named = await partition("--items 4,5,6 --subsets final-answer-set:4");
     assert.equal(named.lines.at(-1), "Remaining Item Set: 5 6");

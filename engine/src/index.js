@@ -1,55 +1,79 @@
 // The engine's public API. Clients import "mystery-game-engine" and reach the
 // engine only through these names; everything else is internal.
-// Final answer flow: judge one answer, then play it in turns.
+// Final answer: judge one answer.
 export {
+  FinalAnswerAction,
   FinalAnswerOutcome,
   FinalAnswerCorrectness,
   InvalidFinalAnswer,
   evaluateFinalAnswer,
   outcomeOfFinalAnswer,
-} from "./final-answer/final-answer.js";
-export {
-  FinalAnswerPlayerStatus,
-  isFinalAnswerMatchOver,
-  playFinalAnswerTurn,
-  startFinalAnswerMatch,
-} from "./shared/turn-flow.js";
-export { validateFinalAnswerConfig } from "./config/config.js";
+} from "./action/final-answer/final-answer.js";
 
-// Guessing response flow: decide one response, then play it in turns.
+// Guess and guessing response: what may be asked, responded to and known.
 export {
+  GuessAction,
+  Hidden,
   InvalidGuess,
+  guessOutcomeSeenBy,
+} from "./action/guess/guess.js";
+export {
   InvalidResponse,
   ResponseType,
   acceptResponse,
   allowedResponses,
   matchingItems,
-} from "./guessing-response/guessing-response.js";
-export {
-  isGuessingResponseRoundOver,
-  playGuessingResponseTurn,
-  startGuessingResponseRound,
-} from "./shared/turn-flow.js";
-export {
-  dealPlayerSets,
-  randomOpponentResponse,
-  validateGuessingResponseConfig,
-} from "./config/config.js";
+} from "./action/guessing-response/guessing-response.js";
 
-// Shared by both flows: sets of items, random picks, turns and scenarios.
+// Turns: a whole match, and the sub turn of one guess.
+export {
+  InvalidMainAction,
+  PlayerStatus,
+  currentPlayer,
+  isMatchOver,
+  matchSeenBy,
+  playFinalAnswerTurn,
+  playMainAction,
+  respondToGuess,
+  startMatch,
+} from "./turn/turn-flow.js";
+export {
+  currentResponder,
+  isGuessingResponseRoundOver,
+  outcomeOfGuessingResponseRound,
+  playGuessingResponseTurn,
+  randomResponse,
+  startGuessingResponseRound,
+} from "./turn/sub-turn.js";
+
+// Sets of items and random picks.
+export { startMainAction } from "./action/action.js";
 export {
   SubsetKind,
   createSubset,
   findSubset,
   partitionItemSet,
 } from "./shared/item-collection.js";
+export { isInvalid } from "./shared/verdict.js";
 export { pickRandomItems } from "./shared/randomness.js";
-export { currentPlayer } from "./shared/turn-flow.js";
+export {
+  buildGlobalItemSet,
+  distributeItems,
+  validateSetSizes,
+} from "./config/item-distribution.js";
+
+// Scenarios, for testing: one flow on its own, or whole matches.
+export { ScenarioStatus } from "./config/scenario-status.js";
 export {
   Flow,
-  ScenarioStatus,
-  buildGlobalItemSet,
   runFinalAnswerScale,
+  runGuessScale,
   runGuessingResponseScale,
   runScenario,
-} from "./config/config.js";
+  validateFinalAnswerConfig,
+} from "./config/isolated-config/isolated-config.js";
+export {
+  randomOpponentAction,
+  runMatchScale,
+  runMatchScenario,
+} from "./config/connected-config.js";

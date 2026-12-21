@@ -19,6 +19,16 @@ describe("createRandomSource", () => {
     }
   });
 
+  test("a negative seed stays inside the range and repeats", () => {
+    const draws = (source) => [1, 2, 3, 4].map(() => source(1, 10));
+    const values = draws(createRandomSource(-5));
+    assert.ok(
+      values.every((value) => value >= 1 && value <= 10),
+      `got ${values}`,
+    );
+    assert.deepEqual(draws(createRandomSource(-5)), values);
+  });
+
   test("without a seed it still stays inside the range", () => {
     const randomInteger = createRandomSource(undefined);
     assert.equal(randomInteger(4, 4), 4);

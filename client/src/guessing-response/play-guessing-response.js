@@ -1,55 +1,61 @@
-// An interactive guessing response round: the client is player 1, opponents
-// respond at random. The engine sets the round up and judges every response.
+// An interactive guessing response round: player 1 guesses at random and the
+// client is player 2, asked first. The engine sets the round up, judges every
+// response and says what the client may see.
 import {
+  GuessAction,
+  Hidden,
   InvalidResponse,
   ResponseType,
-  buildGlobalItemSet,
-  currentPlayer,
-  dealPlayerSets,
+  currentResponder,
+  distributeItems,
+  guessOutcomeSeenBy,
   isGuessingResponseRoundOver,
-  partitionItemSet,
+  outcomeOfGuessingResponseRound,
   pickRandomItems,
   playGuessingResponseTurn,
-  randomOpponentResponse,
+  randomResponse,
   startGuessingResponseRound,
-  validateGuessingResponseConfig,
+  startMainAction,
 } from "mystery-game-engine";
 
-import { formatItems } from "../shared/output.js";
-import { formatPlayerSets, formatShown } from "./output.js";
+import { formatItems } from "../shared/formatting.js";
+import { readResponse } from "../shared/round/read-items.js";
+import {
+  announceOwnSet,
+  formatSets,
+  formatShown,
+  readRoundSizes,
+} from "../shared/round/guess-round.js";
 import { text } from "../shared/texts.js";
 
-/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
-/** @typedef {import("../shared/commands.js").Terminal} Terminal */
-/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../commands.js").CommandContext} CommandContext */
+/** @typedef {import("../commands.js").Terminal} Terminal */
+/** @typedef {import("../shared/command-line/arguments.js").CommandOptions} CommandOptions */
 /** @typedef {{ type: string, item?: number }} Response */
+
+const GUESSER_POSITION = 1;
+const CLIENT_POSITION = 2;
 /**
  * @typedef {object} PlayState
- * @property {ReturnType<typeof partitionItemSet>} partition
+ * @property {ReturnType<typeof distributeItems>} partition
  * @property {ReturnType<typeof startGuessingResponseRound>} round
- */
-/**
- * @typedef {object} RoundSizes
- * @property {number} globalSize
- * @property {number} playerCount
- * @property {number} playerSetSize
- * @property {number} guessSize
  */
 
 /**
  * @example
- * await playGuessingResponse({ global: 10, players: 4, "player-set": 2,
- *   guess: 3 }, context);
+ * await playGuessingResponse({ global: 10, players: 4, "final-answer-set": 3,
+ *   "player-set": 1 }, context);
  *
  * @param {CommandOptions} options
  * @param {CommandContext} context
  * @returns {Promise<void>}
  */
 export async function playGuessingResponse(options, context) {
-  const state = setUpRound(options, context);
-  if (state === null) {
+  const sizes = readRoundSizes(options, context.terminal);
+  if (sizes === null) {
     return;
   }
+  const state = drawRound(sizes, context);
   const finished = await playResponseTurns(state, context);
   if (!finished) {
     context.terminal.print(text("guessingResponse.noResponse"));
@@ -59,52 +65,44 @@ export async function playGuessingResponse(options, context) {
 }
 
 /**
- * @param {CommandOptions} options
- * @param {CommandContext} context
- * @returns {PlayState | null} Null when the engine rejects the sizes.
- */
-function setUpRound(options, context) {
-  const sizes = {
-    globalSize: options.global,
-    playerCount: options.players,
-    playerSetSize: options["player-set"],
-    guessSize: options.guess,
-  };
-  const check = validateGuessingResponseConfig(sizes);
-  if (check.status !== "Valid") {
-    context.terminal.print(text("play.cannotPlay", { reason: check.reason }));
-    return null;
-  }
-  return drawRound(sizes, context);
-}
-
-/**
- * Draws the Player Sets and then the guess, in the order a scenario does, so a
+ * Distributes the items and then draws the guess, in the order a scenario does, so a
  * seed gives the same round in both.
  *
- * @param {RoundSizes} sizes Valid ones.
+ * @param {import("../shared/round/guess-round.js").RoundSizes} sizes Valid ones.
  * @param {CommandContext} context
  * @returns {PlayState}
  */
 function drawRound(sizes, { terminal, randomInteger, debugLog }) {
-  const { playerCount, playerSetSize, guessSize } = sizes;
-  const items = buildGlobalItemSet(sizes.globalSize);
-  const partition = partitionItemSet(
-    items,
-    dealPlayerSets(items, playerCount, playerSetSize, randomInteger),
+  const partition = distributeItems(sizes, randomInteger);
+  const guess = pickRandomItems(
+    partition.globalItemSet,
+    sizes.finalAnswerSetSize,
+    randomInteger,
   );
-  const guess = pickRandomItems(items, guessSize, randomInteger);
-  debugLog("play.start", { sizes, guess, subsets: partition.subsets });
-  const own = formatItems(partition.subsets[0].items);
-  terminal.print(text("play.globalItemSet", { items: formatItems(items) }));
-  terminal.print(
-    text("guessingResponse.youArePlayer", { players: playerCount, own }),
-  );
-  terminal.print(text("result.guess", { items: formatItems(guess) }));
-  return {
+  const { subsets, remainingItemSet } = partition;
+  debugLog("play.start", { sizes, guess, subsets, remainingItemSet });
+  announceRound(partition, guess, terminal);
+  const guessAction = startMainAction(GuessAction, GUESSER_POSITION, false);
+  const round = startGuessingResponseRound(
     partition,
-    round: startGuessingResponseRound(playerCount, guess),
-  };
+    guessAction,
+    guess,
+    sizes.playerCount,
+  );
+  return { partition, round };
+}
+
+/**
+ * The client sees its own set and the guess.
+ *
+ * @param {PlayState["partition"]} partition
+ * @param {number[]} guess
+ * @param {Terminal} terminal
+ */
+function announceRound(partition, guess, terminal) {
+  const key = "guessingResponse.youArePlayer";
+  announceOwnSet(partition, CLIENT_POSITION, key, terminal);
+  terminal.print(text("result.guess", { items: formatItems(guess) }));
 }
 
 /**
@@ -115,14 +113,9 @@ function drawRound(sizes, { terminal, randomInteger, debugLog }) {
 async function playResponseTurns(state, { terminal, randomInteger }) {
   const { partition, round } = state;
   while (!isGuessingResponseRoundOver(round)) {
-    const { position } = currentPlayer(round.turns);
-    if (position !== 1) {
-      const response = randomOpponentResponse(
-        partition,
-        position,
-        round.guess,
-        randomInteger,
-      );
+    const position = currentResponder(round);
+    if (position !== CLIENT_POSITION) {
+      const response = randomResponse(round, partition, randomInteger);
       playAndReport(state, position, response, terminal);
     } else if (!(await playClientResponseTurn(state, terminal))) {
       return false;
@@ -157,21 +150,6 @@ async function playClientResponseTurn(state, terminal) {
 }
 
 /**
- * @param {string} line
- * @returns {Response | null} Null when it is neither an item nor "skip".
- */
-function readResponse(line) {
-  const word = line.trim().toLowerCase();
-  if (word === "skip") {
-    return { type: ResponseType.Skip };
-  }
-  if (!/^-?\d+$/.test(word)) {
-    return null;
-  }
-  return { type: ResponseType.Show, item: Number(word) };
-}
-
-/**
  * @param {PlayState} state
  * @param {Response} response The client's.
  * @param {Terminal} terminal
@@ -179,7 +157,7 @@ function readResponse(line) {
  */
 function tryResponse(state, response, terminal) {
   try {
-    playAndReport(state, 1, response, terminal);
+    playAndReport(state, CLIENT_POSITION, response, terminal);
   } catch (error) {
     if (!(error instanceof InvalidResponse)) {
       throw error;
@@ -198,27 +176,45 @@ function tryResponse(state, response, terminal) {
  */
 function playAndReport({ partition, round }, position, response, terminal) {
   playGuessingResponseTurn(round, partition, response);
-  const shows = response.type === ResponseType.Show;
   terminal.print(
-    text(
-      shows ? "guessingResponse.playerShows" : "guessingResponse.playerSkips",
-      {
-        position,
-        item: response.item,
-      },
-    ),
+    text(responseKey(round, response), { position, item: response.item }),
   );
 }
 
 /**
- * The other players' sets stay hidden until here.
+ * A shown item ends the round, so the engine can say what the client may know
+ * of it: the item itself, or Hidden.
+ *
+ * @param {PlayState["round"]} round
+ * @param {Response} response
+ * @returns {string} The key of the sentence that reports the response.
+ */
+function responseKey(round, { type }) {
+  if (type !== ResponseType.Show) {
+    return "play.playerSkips";
+  }
+  const outcome = outcomeOfGuessingResponseRound(round);
+  const { shownItem } = guessOutcomeSeenBy(outcome, CLIENT_POSITION);
+  return shownItem === Hidden
+    ? "guessingResponse.playerShowsHidden"
+    : "play.playerShows";
+}
+
+/**
+ * The other players' sets stay hidden until here. The shown item stays hidden
+ * unless the client may know it.
  *
  * @param {PlayState} state
  * @param {CommandContext} context
  */
 function reportEnd({ partition, round }, { terminal, debugLog }) {
-  const { shownBy, shownItem } = round;
-  terminal.print(formatPlayerSets(partition).join("\n"));
-  terminal.print(formatShown(shownBy, shownItem));
+  const outcome = outcomeOfGuessingResponseRound(round);
+  const { shownBy, shownItem } = guessOutcomeSeenBy(outcome, CLIENT_POSITION);
+  terminal.print(formatSets(partition).join("\n"));
+  terminal.print(
+    shownItem === Hidden
+      ? text("guessingResponse.shownHidden", { player: shownBy })
+      : formatShown(shownBy, shownItem),
+  );
   debugLog("play.end", { shownBy, shownItem });
 }
