@@ -13,7 +13,7 @@ const PARK_MILLER_MULTIPLIER = 48271;
  * const randomInteger = createRandomSource(42);
  * randomInteger(1, 6); // the same number on every run with seed 42
  *
- * @param {number | undefined} seed A positive whole number, or none.
+ * @param {number | undefined} seed A whole number, or none.
  * @returns {RandomInteger}
  */
 export function createRandomSource(seed) {
@@ -30,7 +30,9 @@ export function createRandomSource(seed) {
  * @returns {RandomInteger}
  */
 function createSeededSource(seed) {
-  let state = seed % PARK_MILLER_MODULUS || 1;
+  // The generator needs a positive state: % alone keeps the sign of the seed.
+  const remainder = seed % PARK_MILLER_MODULUS;
+  let state = (remainder + PARK_MILLER_MODULUS) % PARK_MILLER_MODULUS || 1;
   return (low, high) => {
     state = (state * PARK_MILLER_MULTIPLIER) % PARK_MILLER_MODULUS;
     return low + (state % (high - low + 1));

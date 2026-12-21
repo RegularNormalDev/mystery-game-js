@@ -1,9 +1,9 @@
 // Plays the moves of a match test without spelling out every response.
-import { GuessAction } from "../../src/guess/guess.js";
+import { GuessAction } from "../../src/action/guess/guess.js";
 import {
   allowedResponses,
   matchingItems,
-} from "../../src/guessing-response/guessing-response.js";
+} from "../../src/action/guessing-response/guessing-response.js";
 import { currentResponder } from "../../src/turn/sub-turn.js";
 import { playMainAction, respondToGuess } from "../../src/turn/turn-flow.js";
 

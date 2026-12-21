@@ -1,15 +1,18 @@
 // Runs the client: one command from the command line, or the interactive
 // shell when no command is given.
-import { parseCommandLine, splitLine } from "./shared/arguments.js";
-import { runCommand } from "./shared/commands.js";
+import {
+  parseCommandLine,
+  splitLine,
+} from "./shared/command-line/arguments.js";
+import { runCommand } from "./commands.js";
 import { createDebugLog } from "./shared/debug-log.js";
-import { runMenuSession } from "./menu.js";
-import { createKeyTerminal } from "./shared/key-terminal.js";
-import { createLineTerminal } from "./shared/line-terminal.js";
+import { runMenuSession } from "./home-menu.js";
+import { createKeyTerminal } from "./shared/terminal/key-terminal.js";
+import { createLineTerminal } from "./shared/terminal/line-terminal.js";
 import { createRandomSource } from "./shared/random-source.js";
 import { text } from "./shared/texts.js";
 
-/** @typedef {import("./shared/commands.js").Terminal} Terminal */
+/** @typedef {import("./commands.js").Terminal} Terminal */
 /** @typedef {(line: string) => void} WriteLine */
 
 const EXIT_WORDS = ["exit", "quit"];
@@ -124,7 +127,7 @@ async function runWords(words, terminal, writeDebugLine) {
  * process.exitCode = await runProgram(process.argv.slice(2), { input: process.stdin, output: process.stdout, writeError });
  *
  * @param {string[]} words The arguments after the program name.
- * @param {{ input: import("./shared/key-queue.js").KeyInput, output: import("node:stream").Writable, writeError: WriteLine }} streams
+ * @param {{ input: import("./shared/terminal/key-queue.js").KeyInput, output: import("node:stream").Writable, writeError: WriteLine }} streams
  * @returns {Promise<number>} The process exit code.
  */
 export async function runProgram(words, { input, output, writeError }) {
@@ -179,16 +182,16 @@ function readEntryWords(words) {
 }
 
 /**
- * @param {import("./shared/key-terminal.js").KeyTerminal} terminal
+ * @param {import("./shared/terminal/key-terminal.js").KeyTerminal} terminal
  * @param {WriteLine} writeError Also receives the JSON debug lines.
- * @returns {import("./menu.js").MenuSession}
+ * @returns {import("./home-menu.js").MenuSession}
  */
 function menuSession(terminal, writeError) {
   return {
-    makeContext: (seed) => ({
+    makeContext: (seed, _terminal, debug) => ({
       terminal,
       randomInteger: createRandomSource(seed),
-      debugLog: createDebugLog(false, writeError),
+      debugLog: createDebugLog(debug, writeError),
     }),
     runTypedShell: () => runShell(terminal, writeError, { fromMenu: true }),
   };

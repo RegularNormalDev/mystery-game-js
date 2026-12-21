@@ -6,13 +6,17 @@ import {
   FinalAnswerOutcome,
   outcomeOfFinalAnswer,
   outcomeForRemainingPlayers,
-} from "../final-answer/final-answer.js";
-import { GuessAction, Hidden, guessOutcomeSeenBy } from "../guess/guess.js";
+} from "../action/final-answer/final-answer.js";
+import {
+  GuessAction,
+  Hidden,
+  guessOutcomeSeenBy,
+} from "../action/guess/guess.js";
 import {
   MoveSubmitter,
   moveSubmitter,
   startMainAction,
-} from "../shared/action.js";
+} from "../action/action.js";
 import { SubsetKind, findSubset } from "../shared/item-collection.js";
 import {
   currentResponder,
@@ -24,16 +28,16 @@ import {
   startGuessingResponseRound,
 } from "./sub-turn.js";
 
-/** @typedef {import("../shared/action.js").Action} Action */
-/** @typedef {import("../shared/action.js").ActionKind} ActionKind */
+/** @typedef {import("../action/action.js").Action} Action */
+/** @typedef {import("../action/action.js").ActionKind} ActionKind */
 /** @typedef {import("../shared/item-collection.js").Item} Item */
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
-/** @typedef {import("../final-answer/final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
-/** @typedef {import("../guess/guess.js").GuessOutcome} GuessOutcome */
-/** @typedef {import("../guess/guess.js").InvalidGuess} InvalidGuess */
-/** @typedef {import("../guessing-response/guessing-response.js").Response} Response */
-/** @typedef {import("../guessing-response/guessing-response.js").InvalidResponse} InvalidResponse */
+/** @typedef {import("../action/final-answer/final-answer.js").InvalidFinalAnswer} InvalidFinalAnswer */
+/** @typedef {import("../action/guess/guess.js").GuessOutcome} GuessOutcome */
+/** @typedef {import("../action/guess/guess.js").InvalidGuess} InvalidGuess */
+/** @typedef {import("../action/guessing-response/guessing-response.js").Response} Response */
+/** @typedef {import("../action/guessing-response/guessing-response.js").InvalidResponse} InvalidResponse */
 /** @typedef {import("./sub-turn.js").GuessingResponseRound} GuessingResponseRound */
 /** @typedef {"Active" | "Eliminated" | "Winner"} Status */
 /** @typedef {{ position: number, status: Status }} Player */

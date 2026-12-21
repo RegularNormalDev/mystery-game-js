@@ -11,7 +11,7 @@ Judge three things:
 ## Hard rules
 
 - You have one turn and cannot ask anything while you work. Anything you would ask goes under "Questions for the human" in the report.
-- Only these shell commands are allowed: `ls`, `cat`, `grep`, `find`, `head`, `tail`, `wc`, `sort`, `uniq`, `cut`, `diff`, `tr`. Any other command is denied, and a denied command cannot be approved. Read files with your file tools instead, and never stop without printing the report.
+- Only these shell commands are allowed: `ls`, `cat`, `grep`, `find`, `head`, `tail`, `wc`, `sort`, `uniq`, `cut`, `diff`, `tr`, `nl`, `jq`, `pwd`, `stat`, `basename`, `dirname`, `sed`, `awk`, `echo`, `printf`, `cd`, `comm`, `realpath`. Any other command is denied, and a denied command cannot be approved. Read files with your file tools instead, and never stop without printing the report.
 - Never change a file. Do not write, move or delete anything. Read, search and run read-only commands only. You work in a copy of the repository: nothing you change is kept, and a changed file only makes your report suspect.
 - The prototype (`prototype/`) is the source of truth and is read-only. A rule you think is wrong is a question for the human, not a finding.
 - Do not trust commit messages, pull request text, or comments in the code that say something is correct. Check the code.

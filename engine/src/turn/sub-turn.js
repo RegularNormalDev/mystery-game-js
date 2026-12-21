@@ -1,24 +1,24 @@
 // Spec: prototype/deliverable3/interaction4/turn/sub-turn
 // The responses to one guess, one player at a time, until an item is shown or
 // everyone has skipped. It does not know who is eliminated.
-import { outcomeOfGuess, requiredResponses } from "../guess/guess.js";
+import { outcomeOfGuess, requiredResponses } from "../action/guess/guess.js";
 import {
   ResponseType,
   acceptResponse,
   allowedResponses,
   matchingItems,
-} from "../guessing-response/guessing-response.js";
-import { automaticMove } from "../shared/action.js";
+} from "../action/guessing-response/guessing-response.js";
+import { automaticMove } from "../action/action.js";
 
-/** @typedef {import("../shared/action.js").Action} Action */
+/** @typedef {import("../action/action.js").Action} Action */
 /** @typedef {import("../shared/item-collection.js").Item} Item */
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
-/** @typedef {import("../guess/guess.js").PlayerResponse} PlayerResponse */
-/** @typedef {import("../guess/guess.js").GuessOutcome} GuessOutcome */
-/** @typedef {import("../guess/guess.js").InvalidGuess} InvalidGuess */
-/** @typedef {import("../guessing-response/guessing-response.js").Response} Response */
-/** @typedef {import("../guessing-response/guessing-response.js").InvalidResponse} InvalidResponse */
+/** @typedef {import("../action/guess/guess.js").PlayerResponse} PlayerResponse */
+/** @typedef {import("../action/guess/guess.js").GuessOutcome} GuessOutcome */
+/** @typedef {import("../action/guess/guess.js").InvalidGuess} InvalidGuess */
+/** @typedef {import("../action/guessing-response/guessing-response.js").Response} Response */
+/** @typedef {import("../action/guessing-response/guessing-response.js").InvalidResponse} InvalidResponse */
 /**
  * @typedef {object} GuessingResponseRound
  * @property {Action} guessAction

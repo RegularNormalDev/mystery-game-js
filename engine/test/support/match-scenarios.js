@@ -1,7 +1,7 @@
 // A client and opponents for whole matches. Opponents guess 9 10 unless the
 // script says otherwise, so everyone skips.
-import { FinalAnswerAction } from "../../src/final-answer/final-answer.js";
-import { GuessAction } from "../../src/guess/guess.js";
+import { FinalAnswerAction } from "../../src/action/final-answer/final-answer.js";
+import { GuessAction } from "../../src/action/guess/guess.js";
 import { show, skip } from "./player-sets.js";
 
 export const clientGuess = (move) => ({ kind: GuessAction, move });

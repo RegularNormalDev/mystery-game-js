@@ -60,8 +60,8 @@ describe("distributing the items", () => {
 
   test("T5 no item is likelier to be in the Final Answer Set", () => {
     const counts = new Map();
-    const randomInteger = (low, high) =>
-      low + Math.floor(Math.random() * (high - low + 1));
+    // Seeded, so the run repeats; the picks are still uniform.
+    const { randomInteger } = new SeededRandomSource();
     for (let call = 0; call < 3000; call += 1) {
       for (const item of itemsOf(distributeItems(sizes, randomInteger))[0]) {
         counts.set(item, (counts.get(item) ?? 0) + 1);

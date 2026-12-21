@@ -5,12 +5,16 @@ import { describe, test } from "node:test";
 import {
   FinalAnswerAction,
   InvalidFinalAnswer,
-} from "../../src/final-answer/final-answer.js";
-import { GuessAction, Hidden, InvalidGuess } from "../../src/guess/guess.js";
+} from "../../src/action/final-answer/final-answer.js";
+import {
+  GuessAction,
+  Hidden,
+  InvalidGuess,
+} from "../../src/action/guess/guess.js";
 import {
   GuessingResponseAction,
   InvalidResponse,
-} from "../../src/guessing-response/guessing-response.js";
+} from "../../src/action/guessing-response/guessing-response.js";
 import { pickRandomItems } from "../../src/shared/randomness.js";
 import { currentResponder } from "../../src/turn/sub-turn.js";
 import {
@@ -162,6 +166,7 @@ describe("turns with a guess", () => {
   test("M7 the engine also responds after a player", () => {
     const match = respond(guess(withEliminated(3, 3), [7, 9]), skip);
     assert.equal(match.playedTurns[0].outcome.shownBy, 3);
+    assert.equal(match.playedTurns[0].outcome.shownItem, 7);
     assert.equal(current(match), 2);
   });
 
@@ -190,6 +195,7 @@ describe("turns with a guess", () => {
     const [turn] = match.playedTurns;
     assert.deepEqual(turn.outcome.skippedBy, [4, 1]);
     assert.equal(turn.outcome.shownBy, 2);
+    assert.equal(turn.outcome.shownItem, 5);
     assert.equal(current(match), 4);
   });
 });
@@ -204,6 +210,8 @@ describe("both main actions in one match", () => {
     const match = eliminatedAfterAGuess();
     assert.equal(match.players[1].status, Eliminated);
     assert.equal(current(match), 3);
+    assert.doesNotThrow(() => guessTurn(eliminatedAfterAGuess(), P, [9, 10]));
+    assert.doesNotThrow(() => answer(eliminatedAfterAGuess(), correct));
   });
 
   test("M11 eliminated players are skipped", () => {
@@ -355,7 +363,9 @@ describe("invalid input", () => {
     const chosen = { kind: GuessingResponseAction, move: [5, 7] };
     assert.throws(
       () => playMainAction(match, P, chosen, lowest),
-      InvalidMainAction,
+      (error) =>
+        error instanceof InvalidMainAction &&
+        error.reason === "a main action is a guess or a Final Answer",
     );
     assert.equal(current(match), 1);
   });

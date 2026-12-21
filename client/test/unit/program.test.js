@@ -58,7 +58,16 @@ describe("runProgram", () => {
   });
 
   test("back in the menu's command line returns to the menu", async () => {
-    const keys = [DOWN, DOWN, "\r", "help\r", "back\r", CTRL_C].join("");
+    const keys = [
+      DOWN,
+      DOWN,
+      DOWN,
+      DOWN,
+      "\r",
+      "help\r",
+      "back\r",
+      CTRL_C,
+    ].join("");
     const { code, out } = await run(["menu"], keys);
     assert.equal(code, 0);
     assert.match(
@@ -72,7 +81,7 @@ describe("runProgram", () => {
   });
 
   test("exit in the menu's command line leaves the program", async () => {
-    const keys = [DOWN, DOWN, "\r", "exit\r"].join("");
+    const keys = [DOWN, DOWN, DOWN, DOWN, "\r", "exit\r"].join("");
     const { code, out } = await run(["menu"], keys);
     assert.equal(code, 0);
     const banner = out.indexOf("Command line. Type help");

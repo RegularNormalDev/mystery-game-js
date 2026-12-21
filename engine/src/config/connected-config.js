@@ -6,9 +6,9 @@ import { ScenarioStatus } from "./scenario-status.js";
 import {
   FinalAnswerAction,
   InvalidFinalAnswer,
-} from "../final-answer/final-answer.js";
-import { GuessAction, InvalidGuess } from "../guess/guess.js";
-import { InvalidResponse } from "../guessing-response/guessing-response.js";
+} from "../action/final-answer/final-answer.js";
+import { GuessAction, InvalidGuess } from "../action/guess/guess.js";
+import { InvalidResponse } from "../action/guessing-response/guessing-response.js";
 import { pickRandomItems } from "../shared/randomness.js";
 import { isInvalid } from "../shared/verdict.js";
 import { currentResponder, randomResponse } from "../turn/sub-turn.js";
@@ -25,7 +25,7 @@ import {
 /** @typedef {import("../shared/item-collection.js").Item} Item */
 /** @typedef {import("../shared/item-collection.js").Partition} Partition */
 /** @typedef {import("../shared/randomness.js").RandomInteger} RandomInteger */
-/** @typedef {import("../guessing-response/guessing-response.js").Response} Response */
+/** @typedef {import("../action/guessing-response/guessing-response.js").Response} Response */
 /** @typedef {import("../turn/turn-flow.js").Match} Match */
 /** @typedef {import("../turn/turn-flow.js").ChosenAction} ChosenAction */
 /** @typedef {import("../turn/turn-flow.js").PlayedTurn} PlayedTurn */

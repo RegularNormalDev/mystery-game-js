@@ -16,7 +16,7 @@ export default defineConfig({
       ]
     : "list",
   projects: [
-    { name: "cli", testMatch: "cli.spec.js" },
+    { name: "cli", testMatch: ["cli.spec.js", "web-server.spec.js"] },
     {
       name: "web-terminal",
       testMatch: [

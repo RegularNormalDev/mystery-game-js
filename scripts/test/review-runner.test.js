@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, test } from "node:test";
 
 import { buildPrompt } from "../review/prompt.js";
@@ -97,6 +100,21 @@ describe("parseReport", () => {
     );
     assert.equal(parseReport(report()).fingerprint, null);
   });
+
+  test("reads the model from the stamp, and null for an old stamp", () => {
+    const withModel = stampReport(report(), {
+      fingerprint: "ab12cd",
+      reviewer: "agent",
+      model: "gemini-4-neon-high",
+    });
+    assert.equal(parseReport(withModel).model, "gemini-4-neon-high");
+    assert.equal(parseReport(withModel).reviewer, "agent");
+    const old = stampReport(report(), {
+      fingerprint: "ab12cd",
+      reviewer: "agent",
+    });
+    assert.equal(parseReport(old).model, null);
+  });
 });
 
 describe("reportStatus", () => {
@@ -171,6 +189,20 @@ describe("runReviewer", () => {
     assert.deepEqual(result, { exitCode: 0, output: "the prompt" });
   });
 
+  test("passes the model as --model before the other arguments", () => {
+    const result = runReviewer(
+      {
+        command: "echo",
+        args: ["--print"],
+        promptVia: "argument",
+        model: "m1",
+      },
+      "p",
+      process.cwd(),
+    );
+    assert.equal(result.output, "--model m1 --print p\n");
+  });
+
   test("gives the prompt as the last argument when asked to", () => {
     const result = runReviewer(
       {
@@ -191,6 +223,19 @@ describe("runReviewer", () => {
       process.cwd(),
     );
     assert.equal(result.exitCode, 3);
+  });
+
+  test("starts the reviewer again when it printed no report, up to its attempts", () => {
+    const marker = join(mkdtempSync(join(tmpdir(), "runner-")), "ran");
+    const script = `const fs = require("node:fs");
+      if (fs.existsSync(${JSON.stringify(marker)})) process.stdout.write("## Verdict");
+      else { fs.writeFileSync(${JSON.stringify(marker)}, ""); process.stdout.write("jetski: no output produced"); }`;
+    const config = { command: node, args: ["-e", script], promptVia: "stdin" };
+    const once = runReviewer(config, "x", process.cwd());
+    assert.equal(once.output, "jetski: no output produced");
+    rmSync(marker);
+    const twice = runReviewer({ ...config, attempts: 2 }, "x", process.cwd());
+    assert.equal(twice.output, "## Verdict");
   });
 
   test("says how to set the reviewer up when none is configured", () => {

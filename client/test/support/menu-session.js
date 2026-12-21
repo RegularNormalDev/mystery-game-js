@@ -3,8 +3,8 @@ import { createRandomSource } from "../../src/shared/random-source.js";
 
 /**
  * @param {number} seed
- * @param {import("../../src/shared/key-terminal.js").KeyTerminal} terminal
- * @returns {import("../../src/shared/commands.js").CommandContext}
+ * @param {import("../../src/shared/terminal/key-terminal.js").KeyTerminal} terminal
+ * @returns {import("../../src/commands.js").CommandContext}
  */
 export function makeContext(seed, terminal) {
   return {

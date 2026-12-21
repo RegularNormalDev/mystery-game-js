@@ -47,6 +47,20 @@ test.describe("typed shell", () => {
     await expectTranscript(page, "Shown: 3 by player 2");
   });
 
+  test("a guess ends with what was shown", async ({ page }) => {
+    await typeLine(page, "play-guess --seed 4");
+    await expectTranscript(page, "Your guess");
+    await typeLine(page, "1 2 3");
+    await expectTranscript(page, /Shown: /);
+  });
+
+  test("a match is played turn by turn", async ({ page }) => {
+    await typeLine(page, "play-match --seed 4 --players 2");
+    await expectTranscript(page, "Your turn");
+    await typeLine(page, "answer 1 2 3");
+    await expectTranscript(page, /Winner: player \d/);
+  });
+
   test("a played match ends with one winner", async ({ page }) => {
     await typeLine(page, "play-final-answer --seed 7");
     await expectTranscript(page, "Your final answer");
@@ -63,11 +77,13 @@ test.describe("menu", () => {
     await page.locator("#terminal").click();
   });
 
-  test("shows what the client is and the two flows", async ({ page }) => {
+  test("shows what the client is and every flow", async ({ page }) => {
     const transcript = page.locator("#transcript");
     await expect(transcript).toContainText("Mystery game client");
     await expect(transcript).toContainText("> Play final answer");
     await expect(transcript).toContainText("  Play guessing response");
+    await expect(transcript).toContainText("  Play guess");
+    await expect(transcript).toContainText("  Play match");
   });
 
   test("Enter twice plays a final answer match", async ({ page }) => {
@@ -109,8 +125,38 @@ test.describe("menu", () => {
     );
   });
 
-  test("Command line opens the typed shell", async ({ page }) => {
+  test("the third item plays a guess", async ({ page }) => {
+    await pressKeys(page, "ArrowDown", "ArrowDown", "Enter", "Enter");
+    await expectTranscript(page, "Your guess");
+    await typeLine(page, "1 2 3");
+    await expectTranscript(page, "Repeat: mystery play-guess --global 10");
+  });
+
+  test("Debug is off until turned on in Settings", async ({ page }) => {
+    const transcript = page.locator("#transcript");
     await pressKeys(page, "ArrowDown", "ArrowDown", "Enter");
+    await expect(transcript).toContainText("Debug off");
+    await pressKeys(
+      page,
+      "ArrowDown",
+      "Enter",
+      "ArrowUp",
+      "ArrowUp",
+      "ArrowUp",
+    );
+    await pressKeys(page, "ArrowRight", "ArrowDown", "Enter");
+    await expect(transcript).toContainText('"event":"play.start"');
+  });
+
+  test("Command line opens the typed shell", async ({ page }) => {
+    await pressKeys(
+      page,
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowDown",
+      "Enter",
+    );
     await expectTranscript(page, "mystery> ");
     await typeLine(page, "help");
     await expectTranscript(page, "Commands:");

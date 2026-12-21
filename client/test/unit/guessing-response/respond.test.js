@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { parseCommandLine } from "../../../src/shared/arguments.js";
-import { runCommand } from "../../../src/shared/commands.js";
+import { parseCommandLine } from "../../../src/shared/command-line/arguments.js";
+import { runCommand } from "../../../src/commands.js";
 import { FakeTerminal } from "../../support/fake-terminal.js";
 
 /**
@@ -78,7 +78,7 @@ describe("respond", () => {
     assert.equal(exitCode, 1);
   });
 
-  test("--responder says who answers: player 2 matches what player 2 holds", async () => {
+  test("--responder says who responds: player 2 matches what player 2 holds", async () => {
     const { lines } = await respond(`${BASE} --guessed 1,2,6 --responder 2`);
     assert.ok(lines.includes("Responder: player 2"));
     assert.ok(lines.includes("Player Set: 6"));

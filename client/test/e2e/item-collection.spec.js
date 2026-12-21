@@ -43,7 +43,7 @@ const CASES = {
     ),
     oneRun(
       "T5",
-      "the remaining set is empty when all items are dealt",
+      "the Remaining Item Set is empty when all items are distributed",
       part(`${FA}:1/player-set@1:2,3/player-set@2:4,5`),
       ["Remaining Item Set: (none)"],
     ),
@@ -133,7 +133,7 @@ const CASES = {
     ),
     oneRun(
       "I8",
-      "a remaining set created by hand",
+      "a Remaining Item Set created by hand",
       part("remaining:1"),
       ["Invalid subset: the remaining item set is computed, not created"],
       NO_PARTITION,

@@ -5,16 +5,16 @@ import {
   runScenario,
 } from "mystery-game-engine";
 
-import { combinations } from "../shared/combinations.js";
+import { combinations } from "../shared/command-line/combinations.js";
 import {
   formatGuessingResponseReport,
   formatGuessingResponseResult,
-} from "./output.js";
+} from "./guessing-response-output.js";
 import { clientResponseFor } from "./responses.js";
 import { text } from "../shared/texts.js";
 
-/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
-/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/command-line/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../commands.js").CommandContext} CommandContext */
 
 /**
  * @example

@@ -2,20 +2,20 @@
 // important module can be checked by hand and from Playwright.
 import {
   InvalidFinalAnswer,
-  ScenarioStatus,
   SubsetKind,
   buildGlobalItemSet,
   createSubset,
   evaluateFinalAnswer,
+  isInvalid,
   outcomeOfFinalAnswer,
   partitionItemSet,
 } from "mystery-game-engine";
 
-import { formatItems } from "../shared/output.js";
+import { formatItems } from "../shared/formatting.js";
 import { text } from "../shared/texts.js";
 
-/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
-/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/command-line/arguments.js").CommandOptions} CommandOptions */
 
 const REJECTED_CODE = 1;
 
@@ -60,7 +60,7 @@ export function judgeFinalAnswer(options, context) {
 function judgeInPartition(global, correct, finalAnswer, context) {
   const { terminal, debugLog } = context;
   const partition = partitionWithFinalAnswerSet(global, correct);
-  if (partition.status === ScenarioStatus.Invalid) {
+  if (isInvalid(partition)) {
     terminal.print(text("judge.cannotJudge", { reason: partition.reason }));
     return REJECTED_CODE;
   }
@@ -83,7 +83,7 @@ function partitionWithFinalAnswerSet(global, correct) {
     SubsetKind.FinalAnswerSet,
     correct,
   );
-  if (subset.status === ScenarioStatus.Invalid) {
+  if (isInvalid(subset)) {
     return subset;
   }
   return partitionItemSet(globalItemSet, [subset]);
@@ -91,7 +91,7 @@ function partitionWithFinalAnswerSet(global, correct) {
 
 /**
  * @param {unknown} error
- * @param {import("../shared/commands.js").Terminal} terminal
+ * @param {import("../commands.js").Terminal} terminal
  * @returns {number | void}
  * @throws {unknown} Anything that is not an engine rejection.
  */

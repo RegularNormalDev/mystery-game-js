@@ -6,7 +6,7 @@ import { invalid } from "./verdict.js";
 /** @typedef {(low: number, high: number) => number} RandomInteger Inclusive. */
 
 /**
- * Picks distinct items with equal chance, so a round can draw its Final Answer Set
+ * Picks distinct items with equal chance, so a match can draw its Final Answer Set
  * from the Global Item Set, or from what is left of it while the items are distributed. The set is not
  * modified and the order is random.
  *

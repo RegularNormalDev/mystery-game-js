@@ -4,21 +4,21 @@
 import {
   InvalidResponse,
   ResponseType,
-  ScenarioStatus,
   SubsetKind,
   acceptResponse,
   allowedResponses,
   buildGlobalItemSet,
   createSubset,
+  isInvalid,
   matchingItems,
   partitionItemSet,
 } from "mystery-game-engine";
 
-import { formatItems } from "../shared/output.js";
+import { formatItems } from "../shared/formatting.js";
 import { text } from "../shared/texts.js";
 
-/** @typedef {import("../shared/commands.js").CommandContext} CommandContext */
-/** @typedef {import("../shared/arguments.js").CommandOptions} CommandOptions */
+/** @typedef {import("../commands.js").CommandContext} CommandContext */
+/** @typedef {import("../shared/command-line/arguments.js").CommandOptions} CommandOptions */
 
 const REJECTED_CODE = 1;
 const HELD_POSITION = 1;
@@ -26,7 +26,7 @@ const OTHERS_POSITION = 2;
 
 /**
  * Player 1 holds `--held` and player 2 `--others`; `--responder` says which
- * player answers (default 1). `--correct` is the Final Answer Set; both only make the partition
+ * player responds (default 1). `--correct` is the Final Answer Set; both only make the partition
  * look like a game. Without `--show` or `--skip` it shows the allowed responses.
  *
  * @example
@@ -82,7 +82,7 @@ function chosenResponse({ show, skip }) {
 function respondInPartition(options, response, context) {
   const { terminal } = context;
   const partition = buildPartition(options);
-  if (partition.status === ScenarioStatus.Invalid) {
+  if (isInvalid(partition)) {
     terminal.print(text("respond.cannotRespond", { reason: partition.reason }));
     return REJECTED_CODE;
   }
@@ -143,9 +143,7 @@ function buildPartition({ global, correct, held, others }) {
     .map(([kind, items, owner]) =>
       createSubset(globalItemSet, kind, items, owner),
     );
-  const broken = subsets.find(
-    ({ status }) => status === ScenarioStatus.Invalid,
-  );
+  const broken = subsets.find(isInvalid);
   return broken ?? partitionItemSet(globalItemSet, subsets);
 }
 
@@ -161,7 +159,7 @@ function describeResponse({ type, item }) {
 
 /**
  * @param {unknown} error
- * @param {import("../shared/commands.js").Terminal} terminal
+ * @param {import("../commands.js").Terminal} terminal
  * @returns {number | void}
  * @throws {unknown} Anything that is not an engine rejection.
  */

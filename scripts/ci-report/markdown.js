@@ -19,7 +19,7 @@ import { evidenceCases, summarize } from "./results.js";
 
 // Lets the workflow find its own comment and edit it instead of adding one.
 export const REPORT_MARKER = "<!-- ci-report -->";
-// The three modules of the engine get a section each, ahead of the generic
+// The modules with client evidence get a section each, ahead of the generic
 // tables. Their Playwright cases are named "<prefix>: <kind> › T1 <title>",
 // such as "final-answer: game results › T1 a correct answer is Correct".
 const MODULES = [

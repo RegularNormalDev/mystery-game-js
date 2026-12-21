@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { runCommand } from "../../../src/shared/commands.js";
+import { runCommand } from "../../../src/commands.js";
 import { FakeTerminal } from "../../support/fake-terminal.js";
 
 const GLOBAL_SIZE = 9;
@@ -32,7 +32,7 @@ describe("judge", () => {
     assert.equal(exitCode, undefined);
   });
 
-  test("a wrong answer shows Incorrect and Lost", async () => {
+  test("an incorrect answer shows Incorrect and Lost", async () => {
     const { lines } = await judge([1, 3, 9], [1, 3, 8]);
     assert.ok(lines.includes("Verdict: Incorrect"));
     assert.ok(lines.includes("Outcome: Lost"));

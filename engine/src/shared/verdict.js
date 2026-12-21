@@ -34,7 +34,7 @@ export function isInvalid(result) {
  * It never fixes what it checks.
  *
  * @example
- * firstBrokenRule({ guessSize: 0 }, rules).reason;
+ * firstBrokenRule({ finalAnswerSetSize: 0 }, rules).reason;
  *
  * @param {object} subject
  * @param {Rule[]} rules A test for "broken", and its reason.

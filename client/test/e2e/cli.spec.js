@@ -14,8 +14,8 @@ test.describe("scenario: game results", () => {
     expect(countLines(stdout, /^Winner: player \d+$/)).toBe(1);
   });
 
-  test("a wrong answer is eliminated and an opponent wins", async () => {
-    const { stdout } = await scenario("--answer", "wrong");
+  test("an incorrect answer is eliminated and an opponent wins", async () => {
+    const { stdout } = await scenario("--answer", "incorrect");
     expect(stdout).toContain("Client (player 1): Eliminated");
     expect(stdout).toMatch(/^Winner: player [2-4]$/m);
   });
@@ -103,7 +103,7 @@ test.describe("scale", () => {
       "--players",
       "3",
       "--answer",
-      "wrong",
+      "incorrect",
       "--seed",
       "11",
     ];
@@ -160,14 +160,14 @@ test.describe("menu", () => {
   test("the command line goes back to the menu with back, and exit leaves", async () => {
     const back = await runCli(
       ["menu"],
-      `${DOWN}${DOWN}\rhelp\rback\r${CTRL_C}`,
+      `${DOWN}${DOWN}${DOWN}${DOWN}\rhelp\rback\r${CTRL_C}`,
     );
     expect(back.code).toBe(0);
     expect(back.stdout).toContain("Commands:");
     expect(back.stdout.lastIndexOf("What do you want to try?")).toBeGreaterThan(
       back.stdout.indexOf("Commands:"),
     );
-    const exit = await runCli(["menu"], `${DOWN}${DOWN}\rexit\r`);
+    const exit = await runCli(["menu"], `${DOWN}${DOWN}${DOWN}${DOWN}\rexit\r`);
     const banner = exit.stdout.indexOf("Command line. Type help");
     expect(banner).toBeGreaterThan(0);
     expect(exit.stdout.indexOf("What do you want to try?", banner)).toBe(-1);
@@ -178,4 +178,38 @@ test.describe("menu", () => {
     expect(stdout).toContain("mystery> ");
     expect(stdout).not.toContain("What do you want to try?");
   });
+});
+
+test("play-guess asks again for a refused guess", async () => {
+  const args = ["play-guess", "--seed", "4"];
+  const { stdout, code } = await runCli(args, "1 1 2\n1 2 3\n");
+  expect(stdout).toContain("Invalid guess: duplicate item. Try again.");
+  expect(stdout).toContain("Shown: ");
+  expect(code).toBe(0);
+});
+
+test("play-match is played to a winner through the engine", async () => {
+  const args = ["play-match", "--seed", "4", "--players", "2"];
+  const { stdout, code } = await runCli(args, "answer 1 2\nanswer 1 2 3\n");
+  expect(stdout).toContain("Invalid move: size differs from the Final Answer");
+  expect(stdout).toMatch(/Winner: player \d/);
+  expect(code).toBe(0);
+});
+
+test("help prints the commands and exits successfully", async () => {
+  const { stdout, stderr, code } = await runCli(["help"]);
+  expect(code).toBe(0);
+  expect(stdout).toContain("play-match");
+  expect(stderr).toBe("");
+});
+
+test("Ctrl+C during a round opened from the menu leaves the program", async () => {
+  const toPlayMatch = "\u001b[B\u001b[B\u001b[B\r\r";
+  const { stdout, code } = await runCli(
+    ["menu"],
+    `${toPlayMatch}\u0003\rhelp\r`,
+  );
+  expect(code).toBe(0);
+  const afterInterrupt = stdout.slice(stdout.indexOf("Repeat:"));
+  expect(afterInterrupt).not.toContain("Up/Down");
 });

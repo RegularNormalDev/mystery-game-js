@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { parseCommandLine } from "../../../src/shared/arguments.js";
-import { runCommand } from "../../../src/shared/commands.js";
+import { parseCommandLine } from "../../../src/shared/command-line/arguments.js";
+import { runCommand } from "../../../src/commands.js";
 import { FakeTerminal } from "../../support/fake-terminal.js";
 
 /**

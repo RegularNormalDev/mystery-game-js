@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { GuessAction, InvalidGuess } from "../../src/guess/guess.js";
-import { InvalidResponse } from "../../src/guessing-response/guessing-response.js";
-import { startMainAction } from "../../src/shared/action.js";
+import { GuessAction, InvalidGuess } from "../../src/action/guess/guess.js";
+import { InvalidResponse } from "../../src/action/guessing-response/guessing-response.js";
+import { startMainAction } from "../../src/action/action.js";
 import {
   currentResponder,
   isGuessingResponseRoundOver,

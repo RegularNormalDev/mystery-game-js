@@ -7,7 +7,10 @@
 // run the CLI as a process, so the module has one place in the report.
 //
 // Not reachable from a client: T12 (the partition is unchanged): no output can
-// show a value after the call. The engine tests cover it. The responder is
+// show a value after the call. The engine tests cover it. A1 to A8 and P2 are
+// not reachable either: the engine does not export activeOrPassive,
+// automaticMove or requiredActions, and the client has no command for
+// startMainAction. The responder is
 // player 1 unless --responder says otherwise, so T11 and P1 use it.
 import { expect, test } from "@playwright/test";
 

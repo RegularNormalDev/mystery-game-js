@@ -49,3 +49,22 @@ export const invalidSizes = [
     "final answer set must not be empty",
   ],
 ];
+
+/**
+ * Plays the smallest game once for each guess, 1 to 3.
+ *
+ * @param {(item: number) => { skippedBy: number[], shownBy: number | null, shownItem: number | null }} outcomeOf
+ * @returns {object[]} Who skipped and who showed what, for each guess.
+ */
+export const smallestGameOutcomes = (outcomeOf) =>
+  [1, 2, 3].map((item) => {
+    const { skippedBy, shownBy, shownItem } = outcomeOf(item);
+    return { skippedBy, shownBy, shownItem };
+  });
+
+/** G8 and C5: position 2, the only one asked, skips, skips and shows 3. */
+export const smallestGameExpected = [
+  { skippedBy: [2], shownBy: null, shownItem: null },
+  { skippedBy: [2], shownBy: null, shownItem: null },
+  { skippedBy: [], shownBy: 2, shownItem: 3 },
+];

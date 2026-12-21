@@ -7,9 +7,9 @@ import {
   runMatchScale,
   runMatchScenario,
 } from "../../src/config/connected-config.js";
-import { FinalAnswerAction } from "../../src/final-answer/final-answer.js";
-import { GuessAction, Hidden } from "../../src/guess/guess.js";
-import { GuessingResponseAction } from "../../src/guessing-response/guessing-response.js";
+import { FinalAnswerAction } from "../../src/action/final-answer/final-answer.js";
+import { GuessAction, Hidden } from "../../src/action/guess/guess.js";
+import { GuessingResponseAction } from "../../src/action/guessing-response/guessing-response.js";
 import { invalidSizes, sizes, smallest } from "../support/guess-scenarios.js";
 import {
   OpponentScript,
@@ -58,6 +58,8 @@ describe("a whole match", () => {
     );
     assert.equal(result.clientStatus, "Eliminated");
     assert.equal(result.winnerPosition, 3);
+    assert.equal(result.playedTurns.length, 3);
+    assert.equal(result.playedTurns[1].outcome.shownBy, 1);
     assert.equal(result.playedTurns[1].outcome.shownItem, 3);
     assert.equal(client.views.length, 1);
   });
@@ -104,8 +106,7 @@ describe("a whole match", () => {
   });
 
   test("M8 every match ends with exactly one winner", () => {
-    const randomInteger = (low, high) =>
-      low + Math.floor(Math.random() * (high - low + 1));
+    const { randomInteger } = new SeededRandomSource();
     for (let run = 0; run < 200; run += 1) {
       const client = matchClient([], showFirst);
       const result = runMatchScenario({ ...sizes, ...client }, randomInteger);
@@ -170,8 +171,7 @@ describe("opponents", () => {
   const globalItemSet = Array.from({ length: items }, (_, i) => i + 1);
 
   test("O1 about 1 turn in 5 is a Final Answer", () => {
-    const randomInteger = (low, high) =>
-      low + Math.floor(Math.random() * (high - low + 1));
+    const { randomInteger } = new SeededRandomSource();
     const kinds = Array.from(
       { length: 5000 },
       () => randomOpponentAction(globalItemSet, 2, randomInteger).kind,

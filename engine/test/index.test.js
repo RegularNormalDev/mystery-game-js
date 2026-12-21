@@ -40,6 +40,7 @@ const publicApi = [
   "createSubset",
   "findSubset",
   "partitionItemSet",
+  "isInvalid",
   "pickRandomItems",
   "buildGlobalItemSet",
   "distributeItems",
@@ -51,6 +52,7 @@ const publicApi = [
   "runGuessingResponseScale",
   "runScenario",
   "validateFinalAnswerConfig",
+  "randomOpponentAction",
   "runMatchScale",
   "runMatchScenario",
 ];

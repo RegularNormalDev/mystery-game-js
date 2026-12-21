@@ -8,22 +8,22 @@ export {
   InvalidFinalAnswer,
   evaluateFinalAnswer,
   outcomeOfFinalAnswer,
-} from "./final-answer/final-answer.js";
+} from "./action/final-answer/final-answer.js";
 
-// Guess and guessing response: what may be asked, answered and known.
+// Guess and guessing response: what may be asked, responded to and known.
 export {
   GuessAction,
   Hidden,
   InvalidGuess,
   guessOutcomeSeenBy,
-} from "./guess/guess.js";
+} from "./action/guess/guess.js";
 export {
   InvalidResponse,
   ResponseType,
   acceptResponse,
   allowedResponses,
   matchingItems,
-} from "./guessing-response/guessing-response.js";
+} from "./action/guessing-response/guessing-response.js";
 
 // Turns: a whole match, and the sub turn of one guess.
 export {
@@ -47,13 +47,14 @@ export {
 } from "./turn/sub-turn.js";
 
 // Sets of items and random picks.
-export { startMainAction } from "./shared/action.js";
+export { startMainAction } from "./action/action.js";
 export {
   SubsetKind,
   createSubset,
   findSubset,
   partitionItemSet,
 } from "./shared/item-collection.js";
+export { isInvalid } from "./shared/verdict.js";
 export { pickRandomItems } from "./shared/randomness.js";
 export {
   buildGlobalItemSet,
@@ -70,5 +71,9 @@ export {
   runGuessingResponseScale,
   runScenario,
   validateFinalAnswerConfig,
-} from "./config/isolated-config.js";
-export { runMatchScale, runMatchScenario } from "./config/connected-config.js";
+} from "./config/isolated-config/isolated-config.js";
+export {
+  randomOpponentAction,
+  runMatchScale,
+  runMatchScenario,
+} from "./config/connected-config.js";
